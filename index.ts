@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 import { createServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
-import type { Socket } from 'socket.io-client';
+import type { Socket } from 'socket.io';
 
 import Config from './src/config.js'
 import Player from './src/player.js'
@@ -29,13 +29,16 @@ app.get('/', (req, res) => {
     res.render('index');
 });
 
-let players: Player[] = []
-let matches: Match[] = []
+export let players: Player[] = []
+export let matches: Match[] = []
 
 function authPlayer(socket: Socket) {
     socket.emit('auth');
 
-    socket.once('auth', (id: number) => {
+    let timeout: NodeJS.Timeout;
+
+    // Store the listener so it can be removed
+    const authListener = (id: number) => {
         let activePlayer: Player | undefined;
 
         if (players) {
@@ -47,25 +50,34 @@ function authPlayer(socket: Socket) {
             activePlayer = foo
         }
 
+        if (timeout) clearTimeout(timeout);
         return activePlayer
-    })
+    };
 
-    setTimeout(() => {
-        socket.off('auth')
-        console.log('Auth timeout for socket:', socket.id)
-        return null
-    }, 10 * 1000)
+    socket.once('auth', authListener);
 
+    timeout = setTimeout(() => {
+        socket.off('auth', authListener);
+        console.log('Auth timeout for socket:', socket.id);
+        return null;
+    }, 10 * 1000);
 }
 
-io.on('connection', (socket) => {
+io.on('connection', (socket: Socket) => {
     console.log('A user connected:', socket.id);
 
     socket.on('disconnect', () => {
         console.log('User disconnected:', socket.id);
     });
 
-    let activePlayer = authPlayer(socket)
+    let activePlayer: Player | undefined | void
+
+    while (!activePlayer) {
+        activePlayer = authPlayer(socket)
+    }
+
+    // Now player has been authenticated
+
 });
 
 httpServer.listen(PORT, () => {
