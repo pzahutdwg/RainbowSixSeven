@@ -3,3 +3,5 @@
 *.js.*
 /dist
 *.d*
+*.tsbuildinfo
+tsconfig.tsbuildinfo
