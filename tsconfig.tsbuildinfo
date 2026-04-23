@@ -1,1 +1,1 @@
-{"root":["./index.ts","./dist/config.d.ts","./dist/match.d.ts","./dist/player.d.ts","./public/js/requirements.ts","./src/config.ts","./src/match.ts","./src/player.ts"],"version":"6.0.3"}
+{"root":["./index.ts","./public/js/requirements.ts","./src/config.ts","./src/match.ts","./src/player.ts"],"version":"6.0.3"}

@@ -25,59 +25,70 @@ app.set('views', path.join(publicDir, 'views'))
 app.set('view engine', 'ejs')
 app.use(express.static(publicDir))
 
+
 app.get('/', (req, res) => {
     res.render('index');
 });
 
-export let players: Player[] = []
-export let matches: Match[] = []
-
-function authPlayer(socket: Socket) {
-    socket.emit('auth');
-
-    let timeout: NodeJS.Timeout;
-
-    // Store the listener so it can be removed
-    const authListener = (id: number) => {
-        let activePlayer: Player | undefined;
-
-        if (players) {
-            let foo = players.find(p => p.id == id)
-            if (!foo) return new Player(id, socket);
-
-            foo.socket = socket
-
-            activePlayer = foo
-        }
-
-        if (timeout) clearTimeout(timeout);
-        return activePlayer
-    };
-
-    socket.once('auth', authListener);
-
-    timeout = setTimeout(() => {
-        socket.off('auth', authListener);
-        console.log('Auth timeout for socket:', socket.id);
-        return null;
-    }, 10 * 1000);
+// Helper to get player by cookie id
+function getPlayerById(id: number) {
+    return players.find(p => p.id == id);
 }
 
-io.on('connection', (socket: Socket) => {
-    console.log('A user connected:', socket.id);
+app.get('/game', (req, res) => {
+    // Get id from cookie
+    let id = req.headers.cookie?.split(';').find(c => c.trim().startsWith('id='));
+    if (id) {
+        id = id.split('=')[1];
+        const player = getPlayerById(Number(id));
+        if (player) {
+            return res.render('game');
+        }
+    }
+    res.redirect('/');
+});
 
-    socket.on('disconnect', () => {
-        console.log('User disconnected:', socket.id);
+export let players: Player[] = [];
+export let matches: Match[] = [];
+
+io.on('connection', (socket: Socket) => {
+    let authenticated = false;
+    let authTimeout: NodeJS.Timeout;
+
+    // Ask client to authenticate
+    socket.emit('auth');
+
+
+    socket.once('auth', (id: number) => {
+        let player = players.find(p => p.id == id);
+        if (!player) {
+            player = new Player(id, socket);
+            players.push(player);
+        } else {
+            player.socket = socket;
+        }
+        authenticated = true;
+        console.log(`Player authenticated with id ${id}`);
+        clearTimeout(authTimeout);
     });
 
-    let activePlayer: Player | undefined | void
+    // Timeout if not authenticated in 10s
+    authTimeout = setTimeout(() => {
+        if (!authenticated) {
+            socket.disconnect(true);
+            console.log('Auth timeout for socket:', socket.id);
+        }
+    }, 10 * 1000);
 
-    while (!activePlayer) {
-        activePlayer = authPlayer(socket)
-    }
-
-    // Now player has been authenticated
-
+    socket.on('disconnect', () => {
+        // Remove player on disconnect
+        for (let player of players) {
+            if (player.socket.id === socket.id) {
+                players.splice(players.indexOf(player), 1);
+            }
+        }
+        console.log('User disconnected:', socket.id);
+    });
 });
 
 httpServer.listen(PORT, () => {
