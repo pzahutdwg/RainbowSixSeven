@@ -11,6 +11,12 @@ export default class Player {
 
         players.push(this)
     }
+
+    serialize(): SerializedPlayer {
+        return {
+            
+        }
+    }
 }
 
 export interface SerializedPlayer {
