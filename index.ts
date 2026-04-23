@@ -58,7 +58,6 @@ io.on('connection', (socket: Socket) => {
     // Ask client to authenticate
     socket.emit('auth');
 
-
     socket.once('auth', (id: number) => {
         let player = players.find(p => p.id == id);
         if (!player) {

@@ -37,3 +37,7 @@ socket.on('auth', () => {
     socket.emit('auth', getCookie('id'))
   }
 })
+
+socket.on('redirect', (url) => {
+  window.location.href = url
+})
