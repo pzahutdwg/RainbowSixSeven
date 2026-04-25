@@ -1,1 +1,0 @@
-{"root":["./index.ts","./public/js/gamestate.ts","./public/js/indexlistners.ts","./public/js/main.ts","./public/js/player.ts","./public/js/requirements.ts","./src/config.ts","./src/gamestate.ts","./src/main.ts","./src/match.ts","./src/player.ts"],"errors":true,"version":"6.0.3"}
