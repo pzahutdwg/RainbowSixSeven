@@ -10,10 +10,11 @@ export default class Player {
         this.id = id
         this.socket = socket
 
+        this.setupListeners()
         players.push(this)
     }
 
-    listeners() {
+    setupListeners() {
         this.socket.on('queue1v1', () => {
             findMatch(1).join(this)
         })

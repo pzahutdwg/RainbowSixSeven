@@ -8,20 +8,45 @@ export default class Match {
     players: Player[]
     gameStateInterval: NodeJS.Timeout | null = null
     waiting: boolean
+    startCountdown: NodeJS.Timeout | null = null
 
     constructor(mode: number) {
-        this.mode = mode
+        this.mode = mode // Represents the amount of players on one team. For example, mode would be 1 if you are playing a 1v1.
         this.players = []
         this.waiting = true
+
         matches.push(this)
     }
 
     join(player: Player) {
+        if (this.players.length >= this.mode * 2) return
+
         this.players.push(player)
-        player.socket.emit('joined')
+
+        this.players.forEach(p => {
+            p.socket.emit('playerJoined', player.id)
+            p.socket.emit('gameState', this.serialize())
+        })
+
+        if (this.players.length == this.mode * 2) this.players.forEach(p => p.socket.emit('starting'))
+
+        this.startCountdown = setTimeout(this.start, 5 * 1000)
+        this.waiting = false
+    }
+
+    leave(player: Player) {
+        if (this.startCountdown) clearTimeout(this.startCountdown)
+        this.players.splice(this.players.indexOf(player), 1)
+        this.waiting = true
+
+        this.players.forEach(p => {
+            p.socket.emit('playerLeft', player.id)
+            p.socket.emit('gameState', this.serialize())
+        })
     }
 
     beginStateLoop() {
+        // Send the game-state every so many ms
         this.gameStateInterval = setInterval(() => {
             this.update()
 
@@ -34,6 +59,11 @@ export default class Match {
 
     update() {
         // Do stuff ig
+    }
+
+    start() {
+        this.players.forEach(p => p.socket.emit('started'))
+        this.beginStateLoop()
     }
 
     serialize(): GameState {
