@@ -30,8 +30,10 @@ export default class Match {
 
         if (this.players.length == this.mode * 2) this.players.forEach(p => p.socket.emit('starting'))
 
-        this.startCountdown = setTimeout(this.start, 5 * 1000)
+        this.startCountdown = setTimeout(this.start.bind(this), 5 * 1000)
         this.waiting = false
+
+        console.log(`Player ${player.id} joined.`)
     }
 
     leave(player: Player) {
@@ -43,6 +45,8 @@ export default class Match {
             p.socket.emit('playerLeft', player.id)
             p.socket.emit('gameState', this.serialize())
         })
+
+        console.log(`Player ${player.id} left.`)
     }
 
     beginStateLoop() {
@@ -59,10 +63,21 @@ export default class Match {
 
     update() {
         // Do stuff ig
+        for (let player of this.players) {
+            player.update()
+        }
     }
 
     start() {
-        this.players.forEach(p => p.socket.emit('started'))
+        this.players.forEach(p => {
+            p.socket.emit('started')
+            p.inGame = true
+
+            //! Eventually change these to use some sort of find spawn location function
+            p.x = 0
+            p.y = 0
+        })
+
         this.beginStateLoop()
     }
 
@@ -79,5 +94,7 @@ export function findMatch(mode: number): Match {
     let foo = matches.find(m => m.mode == mode && m.waiting && m.players.length < m.mode * 2)
 
     if (!foo) foo = new Match(mode) // Make a new match if none found
+
+    console.log(`Found match.`)
     return foo
 }

@@ -15,7 +15,8 @@ document.addEventListener('keyup', (e) => {
 })
 
 export let keybinds: Record<string, string> = {
-    aim: 'q'
+    aim: 'q',
+    grenade: 'g'
 }
 
 export default function getKey(key: string): boolean { // Can use something like getKey('q') or getKey('aim')

@@ -65,6 +65,7 @@ io.on('connection', (socket: Socket) => {
             players.push(player);
         } else {
             player.socket = socket;
+            player.setupListeners()
         }
         authenticated = true;
         console.log(`Player authenticated with id ${id}`);
