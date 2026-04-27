@@ -28,10 +28,12 @@ export default class Match {
             p.socket.emit('gameState', this.serialize())
         })
 
-        if (this.players.length == this.mode * 2) this.players.forEach(p => p.socket.emit('starting'))
-
-        this.startCountdown = setTimeout(this.start.bind(this), 5 * 1000)
-        this.waiting = false
+        if (this.players.length == this.mode * 2) {
+            console.log(`Enough players in match.`)
+            this.players.forEach(p => p.socket.emit('starting'))
+            this.startCountdown = setTimeout(this.start.bind(this), 5 * 1000)
+            this.waiting = false
+        }
 
         console.log(`Player ${player.id} joined.`)
     }
@@ -50,6 +52,7 @@ export default class Match {
     }
 
     beginStateLoop() {
+        console.log(`Beginning state loop`)
         // Send the game-state every so many ms
         this.gameStateInterval = setInterval(() => {
             this.update()

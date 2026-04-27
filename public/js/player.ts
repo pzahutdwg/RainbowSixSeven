@@ -12,6 +12,7 @@ export default class Player {
     }
 
     draw() {
+        ctx.fillStyle = 'blue'
         ctx.fillRect(this.x, this.y, 100, 100)
     }
 }
