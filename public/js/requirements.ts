@@ -41,3 +41,5 @@ socket.on('auth', () => {
 socket.on('redirect', (url) => {
   window.location.href = url
 })
+
+socket.onAny(e => console.log(e))

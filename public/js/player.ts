@@ -1,4 +1,4 @@
-import { ctx } from './main.js'
+import { ctx, players } from './main.js'
 
 export default class Player {
     x: number
@@ -9,6 +9,7 @@ export default class Player {
         this.id = id
         this.x = 0
         this.y = 0
+        players.push(this)
     }
 
     draw() {

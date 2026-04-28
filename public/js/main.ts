@@ -2,21 +2,27 @@ import { socket } from "./requirements.js"
 import type GameState from "./gameState.js"
 import Player from "./player.js"
 
-const canvas = document.getElementById('gameCanvas') as HTMLCanvasElement
-export const ctx = canvas.getContext('2d')!
+export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
+export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
+
+export let players: Player[] = []
 
 socket.on('gameState', (state: GameState) => {
     gameState = state
+    for (let player of state.players) {
+        if (!players.some(p => p.id !== player.id)) new Player(player.id)
+    }
 })
 
 let gameState: GameState | null
 
 function main() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+    ctx!.clearRect(0, 0, canvas.width, canvas.height)
 
     if (gameState) {
 
-        for (let player of gameState.players) player.draw()
+        for (let player of players) player.draw()
 
     }
 

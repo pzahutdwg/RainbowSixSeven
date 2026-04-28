@@ -20,6 +20,7 @@ export default class Match {
 
     join(player: Player) {
         if (this.players.length >= this.mode * 2) return
+        if (this.players.some(p => p.id == player.id)) return
 
         this.players.push(player)
 
