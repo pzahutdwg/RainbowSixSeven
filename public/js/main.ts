@@ -8,11 +8,21 @@ export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
 export let players: Player[] = []
 
 socket.on('gameState', (state: GameState) => {
-    gameState = state
+    console.log(state)
+
+    gameState = state;
     for (let player of state.players) {
-        if (!players.some(p => p.id !== player.id)) new Player(player.id)
+        if (!players.some(p => p.id === player.id)) new Player(player.id);
     }
-})
+
+    for (let player of state.players) {
+        let clientPlayer = players.find(p => p.id == player.id);
+        if (clientPlayer) {
+            clientPlayer.x = player.x;
+            clientPlayer.y = player.y;
+        }
+    }
+});
 
 let gameState: GameState | null
 

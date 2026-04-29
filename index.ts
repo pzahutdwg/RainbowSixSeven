@@ -41,7 +41,7 @@ app.get('/game', (req, res) => {
     if (id) {
         id = id.split('=')[1];
         const player = getPlayerById(Number(id));
-        if (player) {
+        if (player && player.inGame) {
             return res.render('game');
         }
     }
@@ -64,8 +64,19 @@ io.on('connection', (socket: Socket) => {
             player = new Player(id, socket);
             players.push(player);
         } else {
+            // Update socket and active flag
             player.socket = socket;
-            player.setupListeners()
+            player.active = true;
+            player.setupListeners();
+
+            // If player is in a match, update the match's player reference
+            if (player.match) {
+                // Find the player in the match and update the reference
+                const idx = player.match.players.findIndex(p => p.id === player!.id);
+                if (idx !== -1) {
+                    player.match.players[idx] = player;
+                }
+            }
         }
         authenticated = true;
         console.log(`Player authenticated with id ${id}`);
@@ -81,13 +92,11 @@ io.on('connection', (socket: Socket) => {
     }, 10 * 1000);
 
     socket.on('disconnect', () => {
-        // Remove player on disconnect
-        for (let player of players) {
-            if (player.socket.id === socket.id) {
-                players.splice(players.indexOf(player), 1);
-            }
-        }
         console.log('User disconnected:', socket.id);
+        let foo = players.find(p => p.socket == socket)
+        if (foo) {
+            foo.active = false
+        }
     });
 });
 

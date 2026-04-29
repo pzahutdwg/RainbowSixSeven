@@ -9,11 +9,14 @@ export default class Match {
     gameStateInterval: NodeJS.Timeout | null = null
     waiting: boolean
     startCountdown: NodeJS.Timeout | null = null
+    tick: number = 0
 
     constructor(mode: number) {
         this.mode = mode // Represents the amount of players on one team. For example, mode would be 1 if you are playing a 1v1.
         this.players = []
         this.waiting = true
+
+        this.tick = 0
 
         matches.push(this)
     }
@@ -36,6 +39,7 @@ export default class Match {
             this.waiting = false
         }
 
+        player.match = this
         console.log(`Player ${player.id} joined.`)
     }
 
@@ -54,28 +58,31 @@ export default class Match {
 
     beginStateLoop() {
         console.log(`Beginning state loop`)
+
         // Send the game-state every so many ms
         this.gameStateInterval = setInterval(() => {
             this.update()
 
             for (let player of this.players) {
-                player.socket.emit('gameState', this.serialize())
+                if (player.active) player.socket.emit('gameState', this.serialize())
             }
 
         }, Config.relayMs)
     }
 
     update() {
+        this.tick++
+
         // Do stuff ig
         for (let player of this.players) {
-            player.update()
+            if (player.active) player.update()
         }
     }
 
     start() {
         this.players.forEach(p => {
-            p.socket.emit('started')
             p.inGame = true
+            p.socket.emit('started')
 
             //! Eventually change these to use some sort of find spawn location function
             p.x = 0
