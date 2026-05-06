@@ -56,13 +56,13 @@ export default class Player {
         this.inGame = true
 
         // Vertical movement
-        if (this.keys.w) this.yVel -= .1
-        else if (this.keys.s) this.yVel += .1
+        if (this.keys.w) this.yVel -= 1
+        else if (this.keys.s) this.yVel += 1
         else this.yVel *= 0.9
 
         // Horizontal movement
-        if (this.keys.a) this.xVel -= .1
-        else if (this.keys.d) this.xVel += .1
+        if (this.keys.a) this.xVel -= 1
+        else if (this.keys.d) this.xVel += 1
         else this.xVel *= 0.9
 
         // Remove all velocity if below threshold
