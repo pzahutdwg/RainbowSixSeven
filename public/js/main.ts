@@ -16,8 +16,6 @@ window.addEventListener('resize', resizeCanvas);
 export let players: Player[] = []
 
 socket.on('gameState', (state: GameState) => {
-    console.log(state)
-
     gameState = state;
     for (let player of state.players) {
         if (!players.some(p => p.id === player.id)) new Player(player.id);
@@ -28,6 +26,7 @@ socket.on('gameState', (state: GameState) => {
         if (clientPlayer) {
             clientPlayer.x = player.x;
             clientPlayer.y = player.y;
+            clientPlayer.team = player.team
         }
     }
 });

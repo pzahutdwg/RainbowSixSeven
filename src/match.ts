@@ -11,10 +11,16 @@ export default class Match {
     startCountdown: NodeJS.Timeout | null = null
     tick: number = 0
 
+    team1: Player[]
+    team2: Player[]
+
     constructor(mode: number) {
         this.mode = mode // Represents the amount of players on one team. For example, mode would be 1 if you are playing a 1v1.
         this.players = []
         this.waiting = true
+
+        this.team1 = []
+        this.team2 = []
 
         this.tick = 0
 
@@ -26,11 +32,17 @@ export default class Match {
         if (this.players.some(p => p.id == player.id)) return
 
         this.players.push(player)
+        player.socket.emit('youJoined')
 
-        this.players.forEach(p => {
-            p.socket.emit('playerJoined', player.id)
-            p.socket.emit('gameState', this.serialize())
-        })
+        if (this.team1.length < this.mode) {
+            this.team1.push(player)
+            player.team = 'team1'
+        }
+
+        else if (this.team2.length < this.mode) {
+            this.team2.push(player)
+            player.team = 'team2'
+        }
 
         if (this.players.length == this.mode * 2) {
             console.log(`Enough players in match.`)
@@ -41,6 +53,11 @@ export default class Match {
 
         player.match = this
         console.log(`Player ${player.id} joined.`)
+
+        this.players.forEach(p => {
+            p.socket.emit('playerJoined', player.id)
+            p.socket.emit('gameState', this.serialize())
+        })
     }
 
     leave(player: Player) {
@@ -95,7 +112,9 @@ export default class Match {
     serialize(): GameState {
         return {
             waiting: this.waiting,
-            players: this.players.map(p => p.serialize())
+            players: this.players.map(p => p.serialize()),
+            team1: this.team1.map(p => p.serialize()),
+            team2: this.team2.map(p => p.serialize())
         }
     }
 }

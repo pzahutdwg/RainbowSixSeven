@@ -78,7 +78,9 @@ io.on('connection', (socket: Socket) => {
                 }
             }
         }
+
         authenticated = true;
+        player.socket.emit('you', player.serialize())
         console.log(`Player authenticated with id ${id}`);
         clearTimeout(authTimeout);
     });

@@ -3,6 +3,7 @@ import { ctx, players } from './main.js'
 export default class Player {
     x: number
     y: number
+    team: string = ''
     id: number
 
     constructor(id: number) {
@@ -13,7 +14,7 @@ export default class Player {
     }
 
     draw() {
-        ctx.fillStyle = 'blue'
+        ctx.fillStyle = this.team == 'team1' ? 'blue' : 'red'
         ctx.fillRect(this.x, this.y, 100, 100)
     }
 }

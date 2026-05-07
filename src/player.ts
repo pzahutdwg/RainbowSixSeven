@@ -2,6 +2,7 @@ import type { Socket } from "socket.io"
 import { players } from "../index.js"
 import { findMatch } from "./match.js"
 import Match from "./match.js"
+import Config from "./config.js"
 
 export default class Player {
     id: number
@@ -10,6 +11,7 @@ export default class Player {
 
     inGame: boolean
     match: Match | null = null
+    team: String | null = null
 
     keys: Record<string, boolean>
 
@@ -52,25 +54,30 @@ export default class Player {
     }
 
     update() {
-        // console.log(this.keys)
         this.inGame = true
+        this.socket.emit('you', this.serialize())
 
         // Vertical movement
-        if (this.keys.w) this.yVel -= 1
-        else if (this.keys.s) this.yVel += 1
-        else this.yVel *= 0.9
+        if (this.keys.w && !this.keys.s) this.yVel -= 5
+        else if (this.keys.s && !this.keys.w) this.yVel += 5
+        else this.yVel *= 0.8
 
         // Horizontal movement
-        if (this.keys.a) this.xVel -= 1
-        else if (this.keys.d) this.xVel += 1
-        else this.xVel *= 0.9
+        if (this.keys.a && !this.keys.d) this.xVel -= 5
+        else if (this.keys.d && !this.keys.a) this.xVel += 5
+        else this.xVel *= 0.8
 
         // Remove all velocity if below threshold
         if (Math.abs(this.yVel) <= 0.1) this.yVel = 0
         if (Math.abs(this.xVel) <= 0.1) this.xVel = 0
 
-        this.x! += this.xVel
-        this.y! += this.yVel
+        this.xVel = this.xVel >= 100 ? 100 : this.xVel
+        this.xVel = this.xVel <= -100 ? -100 : this.xVel
+        this.yVel = this.yVel >= 100 ? 100 : this.yVel
+        this.yVel = this.yVel <= -100 ? -100 : this.yVel
+
+        this.x! += this.xVel * (Config.relayMs / 200)
+        this.y! += this.yVel * (Config.relayMs / 200)
     }
 
     getLineOfSight(): boolean {
@@ -82,7 +89,8 @@ export default class Player {
         return {
             x: this.x,
             y: this.y,
-            id: this.id
+            id: this.id,
+            team: this.team
         }
     }
 }
@@ -91,4 +99,5 @@ export interface SerializedPlayer {
     x: number | null
     y: number | null
     id: number
+    team: String | null
 }
