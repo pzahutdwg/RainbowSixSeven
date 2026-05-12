@@ -46,5 +46,4 @@ export let me = null
 
 socket.on('you', (data) => {
   me = data
-  console.log(me)
 })

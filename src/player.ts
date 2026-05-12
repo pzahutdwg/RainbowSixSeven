@@ -39,6 +39,7 @@ export default class Player {
 
     setupListeners() {
         this.socket.on('queue1v1', () => {
+            if (this.match) return
             console.log(`Player ${this.id} is queueing a 1v1 match`)
             findMatch(1).join(this)
         })

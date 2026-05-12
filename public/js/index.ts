@@ -34,7 +34,7 @@ function populateLeaderboard(state: GameState) {
     }
 
     let waitingDiv = document.createElement('div')
-    waitingDiv.innerHTML = `${state.waiting ? 'Waiting for more players' : 'Starting soon...'}`
+    waitingDiv.innerHTML = `${state.waiting ? 'Waiting for more players...' : 'Starting soon...'}`
 
     leaderboard?.appendChild(waitingDiv)
 }

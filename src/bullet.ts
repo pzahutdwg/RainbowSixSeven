@@ -1,0 +1,78 @@
+import { players } from "../index.js"
+import Player from "./player.js";
+
+interface Segment {
+    x1: number
+    y1: number
+    x2: number
+    y2: number
+}
+
+function intersects(player: Player, segment: Segment) {
+    if (!Number.isFinite(player.x) || !Number.isFinite(player.y)) return
+    // 1. Get vector components
+    const dx = segment.x2 - segment.x1;
+    const dy = segment.y2 - segment.y1;
+
+    // 2. Find the dot product t (normalized projection length)
+    // t = [(cx-x1)*dx + (cy-y1)*dy] / length_squared
+    let t = ((player.x! - segment.x1) * dx + (player.y! - segment.y1) * dy) / (dx * dx + dy * dy);
+
+    // 3. Clamp t to the range [0, 1] to stay on the segment
+    t = Math.max(0, Math.min(1, t));
+
+    // 4. Find the closest point on the segment
+    const closestX = segment.x1 + t * dx;
+    const closestY = segment.y1 + t * dy;
+
+    // 5. Calculate distance from closest point to player center
+    const distDX = player.x! - closestX;
+    const distDY = player.y! - closestY;
+    const distanceSquared = distDX * distDX + distDY * distDY;
+
+    // 6. Intersection occurs if distance is within the radius
+    return distanceSquared <= (100 ** 2);
+} // Thank you random from stack <3
+
+export default class Bullet {
+    direction: number
+    velocity: number
+
+    x: number
+    y: number
+
+    lastX: number
+    lastY: number
+
+    owner: Player
+
+    constructor(x: number, y: number, direction: number, velocity: number, owner: Player) {
+        this.x = x
+        this.y = y
+        this.lastX = x
+        this.lastY = y
+
+        this.direction = direction
+        this.velocity = velocity
+
+        this.owner = owner
+    }
+
+    update() {
+        this.lastX = this.x
+        this.lastY = this.y
+
+        this.x += Math.cos(this.direction) * this.velocity
+        this.y += Math.sin(this.direction) * this.velocity
+
+        for (let player of players) {
+            if (intersects(player, this.toSegment())) {
+                console.log(`Player ${player.id} damaged.`)
+            }
+        }
+    }
+
+    toSegment() {
+        return { x1: this.lastX, y1: this.lastY, x2: this.x, y2: this.y }
+    }
+}

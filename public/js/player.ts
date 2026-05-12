@@ -1,4 +1,5 @@
-import { ctx, players } from './main.js'
+import Camera from './camera.js'
+import { canvas, ctx, players } from './main.js'
 
 export default class Player {
     x: number
@@ -13,8 +14,18 @@ export default class Player {
         players.push(this)
     }
 
-    draw() {
+    draw(camera: Camera | null) {
+        let offX = 0
+        let offY = 0
+
+        if (camera) {
+            offX = camera.x - canvas.width / 2
+            offY = camera.y - canvas.height / 2
+        }
+
         ctx.fillStyle = this.team == 'team1' ? 'blue' : 'red'
-        ctx.fillRect(this.x, this.y, 100, 100)
+        ctx.beginPath()
+        ctx.arc(this.x - offX, this.y - offY, 50, 0, Math.PI * 2)
+        ctx.fill()
     }
 }

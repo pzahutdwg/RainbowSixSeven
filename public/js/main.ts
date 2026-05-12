@@ -1,6 +1,7 @@
-import { socket } from "./requirements.js"
+import { me, socket } from "./requirements.js"
 import type GameState from "./gameState.js"
 import Player from "./player.js"
+import Camera from "./camera.js";
 
 export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -33,13 +34,41 @@ socket.on('gameState', (state: GameState) => {
 
 let gameState: GameState | null
 
+const MainCamera = new Camera(0, 0)
+
 function main() {
 
     ctx!.clearRect(0, 0, canvas.width, canvas.height)
+    ctx.fillStyle = 'grey'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    const gridSize = 50;
 
-    if (gameState) {
+    ctx.strokeStyle = "black";
+    ctx.lineWidth = 1;
 
-        for (let player of players) player.draw()
+    const offsetX = ((MainCamera.x % gridSize) + gridSize) % gridSize;
+    const offsetY = ((MainCamera.y % gridSize) + gridSize) % gridSize;
+
+    for (let x = -offsetX; x <= canvas.width; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+    }
+
+    for (let y = -offsetY; y <= canvas.height; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+    }
+
+    if (gameState && me) {
+
+        MainCamera.focus = me
+        MainCamera.update()
+
+        for (let player of players) player.draw(MainCamera)
 
     }
 
