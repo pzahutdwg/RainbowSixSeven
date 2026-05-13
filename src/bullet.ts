@@ -45,6 +45,7 @@ export default class Bullet {
     lastY: number
 
     owner: Player
+    id: number
 
     constructor(x: number, y: number, direction: number, velocity: number, owner: Player) {
         this.x = x
@@ -56,6 +57,9 @@ export default class Bullet {
         this.velocity = velocity
 
         this.owner = owner
+        this.owner.match!.bullets.push(this)
+        this.owner.match!.bulletIterator++
+        this.id = this.owner.match!.bulletIterator
     }
 
     update() {
@@ -75,4 +79,16 @@ export default class Bullet {
     toSegment() {
         return { x1: this.lastX, y1: this.lastY, x2: this.x, y2: this.y }
     }
+
+    serialize() {
+        return { lastX: this.lastX, lastY: this.lastY, x: this.x, y: this.y, id: this.id }
+    }
+}
+
+export interface SerializedBullet {
+    lastX: number
+    lastY: number
+    x: number
+    y: number
+    id: number
 }

@@ -10,6 +10,9 @@ export default class Gun {
     damageVariation: number
     bulletVelocity: number
     shootCooldown: number
+    fireTimeout: NodeJS.Timeout | null = null
+    onCooldown: boolean = false
+    fullAuto: boolean
 
     constructor(
         name: string,
@@ -19,7 +22,8 @@ export default class Gun {
         damage: number,
         damageVariation: number,
         bulletVelocity: number,
-        shootCooldown: number
+        shootCooldown: number,
+        fullAuto: boolean
     ) { // Constructor too big and looks ugly now :(
         this.name = name
         this.magSize = magSize
@@ -29,11 +33,21 @@ export default class Gun {
         this.damageVariation = damageVariation
         this.bulletVelocity = bulletVelocity
         this.shootCooldown = shootCooldown // ms
+        this.fullAuto = fullAuto
     }
 
     fire(from: Player) {
-        return new Bullet(from.x!, from.y!, 0, this.bulletVelocity, from)
+        if (this.onCooldown) return
+
+        this.onCooldown = true
+        let direction = Math.atan2(from.aimAtY! - from.y!, from.aimAtX! - from.x!)
+
+        let foo = new Bullet(from.x!, from.y!, direction, this.bulletVelocity, from)
+
+        this.fireTimeout = setTimeout(() => { this.onCooldown = false }, this.shootCooldown)
     }
 }
 
-export const Rifle = new Gun('Rifle', 30, 1, 0, 45, 0, 10, 250)
+export class Rifle extends Gun {
+    constructor() { super('Rifle', 30, 1, 0, 35, 0, 20, 250, true) }
+}

@@ -3,6 +3,7 @@ import { players } from "../index.js"
 import { findMatch } from "./match.js"
 import Match from "./match.js"
 import Config from "./config.js"
+import Gun from "./gun.js"
 
 export default class Player {
     id: number
@@ -15,10 +16,18 @@ export default class Player {
 
     keys: Record<string, boolean>
 
-    x: number | null
-    y: number | null
-    xVel: number
-    yVel: number
+    x: number | null = null
+    y: number | null = null
+    xVel: number = 0
+    yVel: number = 0
+
+    aimAtX: number | null = null
+    aimAtY: number | null = null
+
+    leftMouseDown: boolean = false
+
+    //! Change to have primary and secondary gun
+    gun: Gun | null = null
 
     constructor(id: number, socket: any) {
         this.id = id
@@ -28,10 +37,6 @@ export default class Player {
         this.inGame = false
 
         this.keys = {}
-        this.x = null
-        this.y = null
-        this.xVel = 0
-        this.yVel = 0
 
         this.setupListeners()
         players.push(this)
@@ -46,6 +51,20 @@ export default class Player {
 
         this.socket.on('updateInput', keys => {
             this.keys = keys
+        })
+
+        this.socket.on('mousedown', (data) => {
+            if (!(data.button == 0)) return
+            this.leftMouseDown = true
+            this.aimAtX = data.x
+            this.aimAtY = data.y
+        })
+
+        this.socket.on('mouseup', (data) => {
+            if (!(data.button == 0)) return
+            this.leftMouseDown = false
+            this.aimAtX = data.x
+            this.aimAtY = data.y
         })
     }
 
@@ -79,6 +98,9 @@ export default class Player {
 
         this.x! += this.xVel * (Config.relayMs / 200)
         this.y! += this.yVel * (Config.relayMs / 200)
+
+        // Gun stuff
+        if (this.leftMouseDown && this.gun) this.gun.fire(this) //! Change later
     }
 
     getLineOfSight(): boolean {

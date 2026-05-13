@@ -1,4 +1,4 @@
-import { socket } from "./requirements.js"
+import { me, socket } from "./requirements.js"
 
 let keys: Record<string, boolean> = {}
 
@@ -16,6 +16,17 @@ document.addEventListener('keyup', (e) => {
     keys[e.key] = false
     console.log('Sending update input event.')
     socket.emit('updateInput', keys)
+})
+
+document.addEventListener('mousedown', (e) => {
+    e.preventDefault()
+    socket.emit('mousedown', { button: e.button, x: e.clientX, y: e.clientY })
+    console.log('Emitting mousedown event')
+})
+
+document.addEventListener('mouseup', (e) => {
+    e.preventDefault()
+    socket.emit('mouseup', { button: e.button, x: e.clientX, y: e.clientY })
 })
 
 export let keybinds: Record<string, string> = {

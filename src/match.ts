@@ -1,29 +1,25 @@
 import { matches } from "../index.js"
+import Bullet, { SerializedBullet } from "./bullet.js"
 import Config from "./config.js"
-import GameState from "./gameState.js"
-import Player from "./player.js"
+import { Rifle } from "./gun.js"
+import Player, { SerializedPlayer } from "./player.js"
 
 export default class Match {
     mode: number
-    players: Player[]
+    players: Player[] = []
     gameStateInterval: NodeJS.Timeout | null = null
-    waiting: boolean
+    waiting: boolean = true
     startCountdown: NodeJS.Timeout | null = null
     tick: number = 0
 
-    team1: Player[]
-    team2: Player[]
+    team1: Player[] = []
+    team2: Player[] = []
+
+    bullets: Bullet[] = []
+    bulletIterator: number = 0
 
     constructor(mode: number) {
         this.mode = mode // Represents the amount of players on one team. For example, mode would be 1 if you are playing a 1v1.
-        this.players = []
-        this.waiting = true
-
-        this.team1 = []
-        this.team2 = []
-
-        this.tick = 0
-
         matches.push(this)
     }
 
@@ -104,6 +100,9 @@ export default class Match {
             //! Eventually change these to use some sort of find spawn location function
             p.x = 0
             p.y = 0
+
+            //! Also give primary and secondary guns whenever I get to it
+            p.gun = new Rifle()
         })
 
         this.beginStateLoop()
@@ -114,7 +113,8 @@ export default class Match {
             waiting: this.waiting,
             players: this.players.map(p => p.serialize()),
             team1: this.team1.map(p => p.serialize()),
-            team2: this.team2.map(p => p.serialize())
+            team2: this.team2.map(p => p.serialize()),
+            bullets: this.bullets.map(b => b.serialize())
         }
     }
 }
@@ -127,4 +127,12 @@ export function findMatch(mode: number): Match {
 
     console.log(`Found match.`)
     return foo
+}
+
+export interface GameState {
+    waiting: boolean
+    players: SerializedPlayer[]
+    team1: SerializedPlayer[]
+    team2: SerializedPlayer[]
+    bullets: SerializedBullet[]
 }

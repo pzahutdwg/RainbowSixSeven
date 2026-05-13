@@ -14,7 +14,7 @@ export default class Player {
         players.push(this)
     }
 
-    draw(camera: Camera | null) {
+    draw(camera: Camera | null = null) {
         let offX = 0
         let offY = 0
 
