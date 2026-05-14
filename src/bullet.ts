@@ -31,12 +31,14 @@ function intersects(player: Player, segment: Segment) {
     const distanceSquared = distDX * distDX + distDY * distDY;
 
     // 6. Intersection occurs if distance is within the radius
-    return distanceSquared <= (100 ** 2);
+    return distanceSquared <= (50 ** 2);
 } // Thank you random from stack <3
 
 export default class Bullet {
     direction: number
     velocity: number
+
+    damage: number
 
     x: number
     y: number
@@ -47,11 +49,13 @@ export default class Bullet {
     owner: Player
     id: number
 
-    constructor(x: number, y: number, direction: number, velocity: number, owner: Player) {
+    constructor(x: number, y: number, direction: number, velocity: number, damage: number, owner: Player) {
         this.x = x
         this.y = y
         this.lastX = x
         this.lastY = y
+
+        this.damage = damage
 
         this.direction = direction
         this.velocity = velocity
@@ -70,8 +74,20 @@ export default class Bullet {
         this.y += Math.sin(this.direction) * this.velocity
 
         for (let player of players) {
+            if (player === this.owner) continue // You can't shoot yourself
+
             if (intersects(player, this.toSegment())) {
+
                 console.log(`Player ${player.id} damaged.`)
+                player.health -= this.damage
+
+                if (player.health <= 0) console.log(`Player ${player.id} is dead!`)
+
+                const index = this.owner.match!.bullets.indexOf(this)
+                if (index > -1) {
+                    this.owner.match!.bullets.splice(index, 1)
+                }
+
             }
         }
     }

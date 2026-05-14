@@ -40,14 +40,17 @@ export default class Gun {
         if (this.onCooldown) return
 
         this.onCooldown = true
-        let direction = Math.atan2(from.aimAtY! - from.y!, from.aimAtX! - from.x!)
 
-        let foo = new Bullet(from.x!, from.y!, direction, this.bulletVelocity, from)
+        let foo = new Bullet(from.x!, from.y!, from.aimDir, this.bulletVelocity, this.damage, from)
 
         this.fireTimeout = setTimeout(() => { this.onCooldown = false }, this.shootCooldown)
     }
 }
 
 export class Rifle extends Gun {
-    constructor() { super('Rifle', 30, 1, 0, 35, 0, 20, 250, true) }
+    constructor() { super('Rifle', 30, 1, 0, 35, 0, 100, 100, true) }
+}
+
+export class Pistol extends Gun {
+    constructor() { super('Pistol', 10, 1, 1, 25, 0, 50, 100, false) }
 }

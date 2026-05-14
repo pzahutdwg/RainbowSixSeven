@@ -2,6 +2,7 @@ import { matches } from "../index.js"
 import Bullet, { SerializedBullet } from "./bullet.js"
 import Config from "./config.js"
 import { Rifle } from "./gun.js"
+import { Guy } from "./operator.js"
 import Player, { SerializedPlayer } from "./player.js"
 
 export default class Match {
@@ -90,6 +91,10 @@ export default class Match {
         for (let player of this.players) {
             if (player.active) player.update()
         }
+
+        for (let bullet of this.bullets) {
+            bullet.update()
+        }
     }
 
     start() {
@@ -101,8 +106,9 @@ export default class Match {
             p.x = 0
             p.y = 0
 
-            //! Also give primary and secondary guns whenever I get to it
-            p.gun = new Rifle()
+            //! Change this to make it so players choose their own ops
+            p.operator = new Guy()
+            p.operator.setProperties(p)
         })
 
         this.beginStateLoop()

@@ -37,8 +37,13 @@ socket.on('gameState', (state: GameState) => {
 
     // Bullets
     for (let bullet of state.bullets) {
-        if (!bullets.some(b => b.id === bullet.id)) new Bullet(bullet.lastX, bullet.lastY, bullet.x, bullet.y, bullet.id);
+        if (!bullets.some(b => b.id === bullet.id)) new Bullet(bullet.lastX, bullet.lastY, bullet.x, bullet.y, bullet.id)
     }
+
+    // Splice bullets that don't exist on the server anymore
+    bullets.forEach(bullet => {
+        if (!state.bullets.some(b => b.id == bullet.id)) bullets.splice(bullets.indexOf(bullet), 1)
+    })
 
     for (let bullet of state.bullets) {
         let clientBullet = bullets.find(b => b.id == bullet.id);
@@ -53,7 +58,7 @@ socket.on('gameState', (state: GameState) => {
 
 let gameState: GameState | null
 
-const MainCamera = new Camera(0, 0)
+export const MainCamera = new Camera(0, 0)
 
 function main() {
     // Start Grid

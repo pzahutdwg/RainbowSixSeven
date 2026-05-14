@@ -34,6 +34,7 @@ export default class Bullet {
         }
 
         ctx.strokeStyle = '#ffd358'
+        ctx.lineWidth = 2
         ctx.beginPath()
         ctx.moveTo(this.lastX - offX, this.lastY - offY)
         ctx.lineTo(this.x - offX, this.y - offY)

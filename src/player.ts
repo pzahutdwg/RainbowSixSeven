@@ -4,6 +4,7 @@ import { findMatch } from "./match.js"
 import Match from "./match.js"
 import Config from "./config.js"
 import Gun from "./gun.js"
+import { Operator } from "./operator.js"
 
 export default class Player {
     id: number
@@ -21,13 +22,16 @@ export default class Player {
     xVel: number = 0
     yVel: number = 0
 
-    aimAtX: number | null = null
-    aimAtY: number | null = null
+    aimDir: number = 0
 
     leftMouseDown: boolean = false
 
-    //! Change to have primary and secondary gun
-    gun: Gun | null = null
+    primary: Gun | null = null
+    secondary: Gun | null = null
+
+    operator: Operator | null = null
+
+    health: number = 0
 
     constructor(id: number, socket: any) {
         this.id = id
@@ -56,15 +60,17 @@ export default class Player {
         this.socket.on('mousedown', (data) => {
             if (!(data.button == 0)) return
             this.leftMouseDown = true
-            this.aimAtX = data.x
-            this.aimAtY = data.y
+            this.aimDir = data.direction
         })
 
         this.socket.on('mouseup', (data) => {
             if (!(data.button == 0)) return
             this.leftMouseDown = false
-            this.aimAtX = data.x
-            this.aimAtY = data.y
+            this.aimDir = data.direction
+        })
+
+        this.socket.on('mousemove', (data) => {
+            this.aimDir = data.direction
         })
     }
 
@@ -99,8 +105,8 @@ export default class Player {
         this.x! += this.xVel * (Config.relayMs / 200)
         this.y! += this.yVel * (Config.relayMs / 200)
 
-        // Gun stuff
-        if (this.leftMouseDown && this.gun) this.gun.fire(this) //! Change later
+        //! Gun stuff CHANGE LATER
+        if (this.leftMouseDown && this.primary) this.primary.fire(this) //! Change later
     }
 
     getLineOfSight(): boolean {
