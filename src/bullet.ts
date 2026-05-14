@@ -78,15 +78,13 @@ export default class Bullet {
 
             if (intersects(player, this.toSegment())) {
 
-                console.log(`Player ${player.id} damaged.`)
                 player.health -= this.damage
-
-                if (player.health <= 0) console.log(`Player ${player.id} is dead!`)
 
                 const index = this.owner.match!.bullets.indexOf(this)
                 if (index > -1) {
                     this.owner.match!.bullets.splice(index, 1)
                 }
+                return
 
             }
         }

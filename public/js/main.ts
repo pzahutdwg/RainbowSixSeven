@@ -29,9 +29,12 @@ socket.on('gameState', (state: GameState) => {
     for (let player of state.players) {
         let clientPlayer = players.find(p => p.id == player.id);
         if (clientPlayer) {
-            clientPlayer.x = player.x;
-            clientPlayer.y = player.y;
+            clientPlayer.x = player.x
+            clientPlayer.y = player.y
             clientPlayer.team = player.team
+            clientPlayer.health = player.health
+            clientPlayer.maxHealth = player.maxHealth
+            clientPlayer.selectedWeapon = player.selectedWeapon
 
             for (const slot of ['primary', 'secondary'] as const) {
                 const foo = (player as any)[slot]
@@ -124,27 +127,36 @@ function main() {
 
         //! Overlays
         // Show guns & ammo
-        ctx.fillStyle = '#00000015'
-        ctx.fillRect(canvas.width / 2 - 150, canvas.height - 150, 100, 100)
-        ctx.fillRect(canvas.width / 2 + 50, canvas.height - 150, 100, 100)
+        ctx.fillStyle = meObj?.selectedWeapon!.name == meObj?.primary!.name ? '#ffffff3f' : '#00000015'
+        ctx.fillRect(canvas.width - 255, canvas.height - 150, 100, 100)
+        ctx.fillStyle = meObj?.selectedWeapon!.name == meObj?.secondary!.name ? '#ffffff3f' : '#00000015'
+        ctx.fillRect(canvas.width - 150, canvas.height - 150, 100, 100)
 
         ctx.imageSmoothingEnabled = false
-        ctx.drawImage(meObj!.primary!.image, canvas.width / 2 - 148, canvas.height - 148, 96, 96)
-        ctx.drawImage(meObj!.secondary!.image, canvas.width / 2 + 52, canvas.height - 148, 96, 96)
+        ctx.drawImage(meObj!.primary!.image, canvas.width - 253, canvas.height - 148, 96, 96)
+        ctx.drawImage(meObj!.secondary!.image, canvas.width - 148, canvas.height - 148, 96, 96)
         ctx.imageSmoothingEnabled = true
 
         ctx.fillStyle = '#00000075'
-        ctx.fillRect(canvas.width / 2 - 150, canvas.height - 50, 100, 25)
-        ctx.fillRect(canvas.width / 2 + 50, canvas.height - 50, 100, 25)
+        ctx.fillRect(canvas.width - 255, canvas.height - 50, 100, 25)
+        ctx.fillRect(canvas.width - 150, canvas.height - 50, 100, 25)
 
         ctx.fillStyle = '#ffffff'
         ctx.font = '16px sans-serif'
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
-        ctx.fillText(`${meObj!.primary!.bulletsInMag}/${meObj!.primary!.magSize}`, canvas.width / 2 - 100, canvas.height - 37.5)
-        ctx.fillText(`${meObj!.secondary!.bulletsInMag}/${meObj!.secondary!.magSize}`, canvas.width / 2 + 100, canvas.height - 37.5)
+        ctx.fillText(`${meObj!.primary!.bulletsInMag}/${meObj!.primary!.magSize}`, canvas.width - 205, canvas.height - 37.5)
+        ctx.fillText(`${meObj!.secondary!.bulletsInMag}/${meObj!.secondary!.magSize}`, canvas.width - 105, canvas.height - 37.5)
 
-        
+        // Show health bar
+        ctx.fillStyle = '#00000094'
+        ctx.fillRect(50, canvas.height - 70, 200, 20)
+        ctx.fillStyle = 'white'
+        ctx.textAlign = 'left'
+        ctx.fillRect(50, canvas.height - 70, (meObj!.health! / meObj!.maxHealth!) * 200, 20)
+
+        ctx.font = '64px sans-serif'
+        ctx.fillText(`${meObj!.health!} / ${meObj!.maxHealth!}`, 50, canvas.height - 100)
     }
 
     requestAnimationFrame(main)

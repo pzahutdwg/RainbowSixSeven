@@ -109,6 +109,7 @@ export default class Match {
             //! Change this to make it so players choose their own ops
             p.operator = new Guy()
             p.operator.setProperties(p)
+            p.selectedWeapon = p.primary
         })
 
         this.beginStateLoop()

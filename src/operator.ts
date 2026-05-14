@@ -6,11 +6,13 @@ export class Operator {
     primary: Gun
     secondary: Gun
     health: number
+    maxHealth: number
     constructor(name: string, primary: Gun, secondary: Gun, health: number) { //! Add gadgets and stuff later
         this.name = name
         this.primary = primary
         this.secondary = secondary
         this.health = health
+        this.maxHealth = health
     }
 
     setProperties(player: Player) {

@@ -25,13 +25,16 @@ export default class Player {
     aimDir: number = 0
 
     leftMouseDown: boolean = false
+    leftMouseReset: boolean = true
 
     primary: Gun | null = null
     secondary: Gun | null = null
+    selectedWeapon: Gun | null = null
 
     operator: Operator | null = null
 
     health: number = 0
+    maxHealth: number = 0
 
     constructor(id: number, socket: any) {
         this.id = id
@@ -67,6 +70,7 @@ export default class Player {
             if (!(data.button == 0)) return
             this.leftMouseDown = false
             this.aimDir = data.direction
+            this.leftMouseReset = true
         })
 
         this.socket.on('mousemove', (data) => {
@@ -106,9 +110,24 @@ export default class Player {
         this.y! += this.yVel * (Config.relayMs / 200)
 
         //! Gun stuff CHANGE LATER
-        if (this.leftMouseDown && this.primary) this.primary.fire(this) //! Change later
+        // Switch weapon
+        if (this.keys['1']) {
+            this.selectedWeapon = this.primary
+            if (this.secondary?.reloading) clearTimeout(this.secondary!.reloadingTimeout!); this.secondary!.reloading = false
+
+        } else if (this.keys['2']) {
+            this.selectedWeapon = this.secondary
+            if (this.primary?.reloading) clearTimeout(this.primary!.reloadingTimeout!); this.primary!.reloading = false
+        }
+
+        if (this.leftMouseDown && this.selectedWeapon) {
+            if (this.selectedWeapon.fullAuto || this.leftMouseReset) this.selectedWeapon.fire(this) //! Change later
+
+        }
         //! Change to reload selected gun
-        if (this.keys.r) this.primary!.beginReload()
+        if (this.keys.r) this.selectedWeapon!.beginReload()
+
+        if (this.leftMouseDown && this.leftMouseReset) this.leftMouseReset = false
     }
 
     getLineOfSight(): boolean {
@@ -122,8 +141,11 @@ export default class Player {
             y: this.y!,
             id: this.id!,
             team: this.team!,
+            health: this.health,
+            maxHealth: this.maxHealth,
             primary: this.primary?.serialize(),
-            secondary: this.secondary?.serialize()
+            secondary: this.secondary?.serialize(),
+            selectedWeapon: this.selectedWeapon?.serialize()
         }
     }
 }
@@ -133,6 +155,9 @@ export interface SerializedPlayer {
     y: number
     id: number
     team: String
+    health: number
+    maxHealth: number
     primary: SerializedGun | undefined
     secondary: SerializedGun | undefined
+    selectedWeapon: SerializedGun | undefined
 }

@@ -6,8 +6,11 @@ export default class Player {
     x: number
     y: number
     team: string = ''
+    health: number | null = null
+    maxHealth: number | null = null
     primary: Gun | null = null
     secondary: Gun | null = null
+    selectedWeapon: Gun | null = null
     id: number
 
     constructor(id: number) {
