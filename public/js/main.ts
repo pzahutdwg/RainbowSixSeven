@@ -3,6 +3,7 @@ import type GameState from "./gameState.js"
 import Player from "./player.js"
 import Camera from "./camera.js";
 import Bullet from "./bullet.js";
+import Gun from "./gun.js";
 
 export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -19,7 +20,6 @@ export let players: Player[] = []
 export let bullets: Bullet[] = []
 
 socket.on('gameState', (state: GameState) => {
-    console.log(bullets)
     gameState = state
     // Players
     for (let player of state.players) {
@@ -32,6 +32,22 @@ socket.on('gameState', (state: GameState) => {
             clientPlayer.x = player.x;
             clientPlayer.y = player.y;
             clientPlayer.team = player.team
+
+            for (const slot of ['primary', 'secondary'] as const) {
+                const foo = (player as any)[slot]
+                if (!foo) continue
+
+                const clientGun = (clientPlayer as any)[slot]
+                if (!clientGun) {
+                    (clientPlayer as any)[slot] = new Gun(foo.name, foo.magSize, foo.bulletsInMag, foo.fullAuto, foo.reloading, foo.reloadTime)
+                } else {
+                    for (const prop in foo) {
+                        if (prop === 'image') continue
+                        clientGun[prop] = (foo as any)[prop]
+                    }
+                    if (!clientGun.image.src.includes(`${foo.name}.png`)) clientGun.image.src = `./img/${foo.name}.png`
+                }
+            }
         }
     }
 
@@ -98,12 +114,37 @@ function main() {
     */
     if (gameState && me) {
 
-        MainCamera.focus = me
+        let meObj = players.find(p => p.id == (me as any).id)
+
+        MainCamera.focus = meObj
         MainCamera.update()
 
         for (let bullet of bullets) bullet.draw(MainCamera)
         for (let player of players) player.draw(MainCamera)
 
+        //! Overlays
+        // Show guns & ammo
+        ctx.fillStyle = '#00000015'
+        ctx.fillRect(canvas.width / 2 - 150, canvas.height - 150, 100, 100)
+        ctx.fillRect(canvas.width / 2 + 50, canvas.height - 150, 100, 100)
+
+        ctx.imageSmoothingEnabled = false
+        ctx.drawImage(meObj!.primary!.image, canvas.width / 2 - 148, canvas.height - 148, 96, 96)
+        ctx.drawImage(meObj!.secondary!.image, canvas.width / 2 + 52, canvas.height - 148, 96, 96)
+        ctx.imageSmoothingEnabled = true
+
+        ctx.fillStyle = '#00000075'
+        ctx.fillRect(canvas.width / 2 - 150, canvas.height - 50, 100, 25)
+        ctx.fillRect(canvas.width / 2 + 50, canvas.height - 50, 100, 25)
+
+        ctx.fillStyle = '#ffffff'
+        ctx.font = '16px sans-serif'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(`${meObj!.primary!.bulletsInMag}/${meObj!.primary!.magSize}`, canvas.width / 2 - 100, canvas.height - 37.5)
+        ctx.fillText(`${meObj!.secondary!.bulletsInMag}/${meObj!.secondary!.magSize}`, canvas.width / 2 + 100, canvas.height - 37.5)
+
+        
     }
 
     requestAnimationFrame(main)

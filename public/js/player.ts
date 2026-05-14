@@ -1,10 +1,13 @@
 import Camera from './camera.js'
+import Gun from './gun.js'
 import { canvas, ctx, players } from './main.js'
 
 export default class Player {
     x: number
     y: number
     team: string = ''
+    primary: Gun | null = null
+    secondary: Gun | null = null
     id: number
 
     constructor(id: number) {

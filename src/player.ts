@@ -3,7 +3,7 @@ import { players } from "../index.js"
 import { findMatch } from "./match.js"
 import Match from "./match.js"
 import Config from "./config.js"
-import Gun from "./gun.js"
+import Gun, { SerializedGun } from "./gun.js"
 import { Operator } from "./operator.js"
 
 export default class Player {
@@ -107,6 +107,8 @@ export default class Player {
 
         //! Gun stuff CHANGE LATER
         if (this.leftMouseDown && this.primary) this.primary.fire(this) //! Change later
+        //! Change to reload selected gun
+        if (this.keys.r) this.primary!.beginReload()
     }
 
     getLineOfSight(): boolean {
@@ -116,17 +118,21 @@ export default class Player {
 
     serialize(): SerializedPlayer {
         return {
-            x: this.x,
-            y: this.y,
-            id: this.id,
-            team: this.team
+            x: this.x!,
+            y: this.y!,
+            id: this.id!,
+            team: this.team!,
+            primary: this.primary?.serialize(),
+            secondary: this.secondary?.serialize()
         }
     }
 }
 
 export interface SerializedPlayer {
-    x: number | null
-    y: number | null
+    x: number
+    y: number
     id: number
-    team: String | null
+    team: String
+    primary: SerializedGun | undefined
+    secondary: SerializedGun | undefined
 }
