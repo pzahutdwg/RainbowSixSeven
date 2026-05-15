@@ -66,13 +66,8 @@ socket.on('gameState', (state: GameState) => {
     })
 
     for (let bullet of state.bullets) {
-        let clientBullet = bullets.find(b => b.id == bullet.id);
-        if (clientBullet) {
-            clientBullet.lastX = bullet.lastX
-            clientBullet.lastY = bullet.lastY
-            clientBullet.x = bullet.x;
-            clientBullet.y = bullet.y;
-        }
+        let clientBullet = bullets.find(b => b.id == bullet.id)
+        if (clientBullet) for (let prop in bullet as any) (clientBullet as any)[prop] = (bullet as any)[prop];
     }
 })
 
@@ -156,7 +151,7 @@ function main() {
         ctx.textAlign = 'left'
         ctx.fillRect(50, canvas.height - 70, (meObj!.health! / meObj!.maxHealth!) * 200, 20)
 
-        ctx.font = '64px sans-serif'
+        ctx.font = '32px sans-serif'
         ctx.fillText(`${meObj!.health!} / ${meObj!.maxHealth!}`, 50, canvas.height - 100)
     }
 

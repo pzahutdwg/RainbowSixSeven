@@ -112,13 +112,13 @@ export default class Player {
         // Switch weapon
         if (this.keys['1'] && !this.secondary!.racking) {
             this.selectedWeapon = this.primary
-            if (this.secondary?.reloading) clearTimeout(this.secondary!.reloadingTimeout!); this.secondary!.reloading = false
-            if (!this.primary!.bulletInChamber) this.primary?.beginRack()
+            if (this.secondary?.reloading) this.secondary.quitReload()
+            if (this.primary!.bulletsInMag >= 1 && !this.primary!.bulletInChamber) this.primary?.beginRack()
 
         } else if (this.keys['2'] && !this.primary!.racking) {
             this.selectedWeapon = this.secondary
-            if (this.primary?.reloading) clearTimeout(this.primary!.reloadingTimeout!); this.primary!.reloading = false
-            if (!this.secondary!.bulletInChamber) this.secondary?.beginRack()
+            if (this.primary?.reloading) this.primary.quitReload()
+            if (this.secondary!.bulletsInMag >= 1 && !this.secondary!.bulletInChamber) this.secondary?.beginRack()
         }
 
         if (this.leftMouseDown && this.selectedWeapon) {

@@ -1,4 +1,4 @@
-import Gun, { Pistol, Rifle } from "./gun.js"
+import Gun, { Pistol, Rifle, Shotgun } from "./gun.js"
 import Player from "./player.js"
 
 export class Operator {
@@ -23,5 +23,5 @@ export class Operator {
 }
 
 export class Guy extends Operator {
-    constructor() { super('Guy', new Rifle(), new Pistol(), 100) }
+    constructor() { super('Guy', new Shotgun(), new Pistol(), 100) }
 }

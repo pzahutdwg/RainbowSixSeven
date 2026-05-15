@@ -64,7 +64,16 @@ export default class Gun {
         this.bulletsInMag--
         this.bulletInChamber = this.bulletsInMag > 0 ? true : false
 
-        let foo = new Bullet(from.x!, from.y!, from.aimDir, this.bulletVelocity, this.damage, from)
+        for (let i = 0; i < this.bulletCount; i++) {
+            new Bullet(
+                from.x!,
+                from.y!,
+                from.aimDir + ((Math.random() - 0.5) * this.bulletSpread * (Math.PI / 180)),
+                this.bulletVelocity,
+                this.damage,
+                from
+            )
+        }
 
         this.fireTimeout = setTimeout(() => { this.onCooldown = false }, this.shootCooldown)
     }
@@ -74,6 +83,7 @@ export default class Gun {
 
         this.reloading = true
         let extraBullet = this.bulletInChamber
+        this.bulletsInMag = this.bulletInChamber ? 1 : 0
 
         this.reloadingTimeout = setTimeout(() => {
             this.reloading = false
@@ -81,6 +91,11 @@ export default class Gun {
             if (extraBullet) this.bulletsInMag++
             else this.beginRack()
         }, this.reloadTime)
+    }
+
+    quitReload() {
+        clearTimeout(this.reloadingTimeout!)
+        this.reloading = false
     }
 
     beginRack() {
@@ -110,6 +125,20 @@ export default class Gun {
     }
 }
 
+/*
+name: string
+magSize: number
+bulletCount: number
+bulletSpread: number
+damage: number
+damageVariation: number
+bulletVelocity: number
+shootCooldown: number
+fullAuto: boolean
+reloadTime: number
+rackTime: number
+*/
+
 export interface SerializedGun {
     name: string
     magSize: number
@@ -123,9 +152,13 @@ export interface SerializedGun {
 }
 
 export class Rifle extends Gun {
-    constructor() { super('Rifle', 30, 1, 0, 35, 0, 100, 100, true, 1000, 500) }
+    constructor() { super('Rifle', 30, 1, 10, 35, 0, 100, 100, true, 1000, 500) }
 }
 
 export class Pistol extends Gun {
-    constructor() { super('Pistol', 10, 1, 1, 25, 0, 50, 100, false, 1000, 250) }
+    constructor() { super('Pistol', 10, 1, 5, 25, 0, 50, 100, false, 1000, 250) }
+}
+
+export class Shotgun extends Gun {
+    constructor() { super('Shotgun', 8, 10, 20, 10, 0, 100, 300, false, 3000, 750) }
 }
