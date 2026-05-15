@@ -4,6 +4,7 @@ import Config from "./config.js"
 import { Rifle } from "./gun.js"
 import { Guy } from "./operator.js"
 import Player, { SerializedPlayer } from "./player.js"
+import Wall from "./wall.js"
 
 export default class Match {
     mode: number
@@ -19,9 +20,12 @@ export default class Match {
     bullets: Bullet[] = []
     bulletIterator: number = 0
 
+    walls: Wall[] = []
+
     constructor(mode: number) {
         this.mode = mode // Represents the amount of players on one team. For example, mode would be 1 if you are playing a 1v1.
         matches.push(this)
+        this.walls.push(new Wall(2, 0, 2, 5, true)) //! Delete this later
     }
 
     join(player: Player) {
@@ -53,7 +57,7 @@ export default class Match {
 
         this.players.forEach(p => {
             p.socket.emit('playerJoined', player.id)
-            p.socket.emit('gameState', this.serialize())
+            p.socket.emit('gameState', this.serializeFor(p))
         })
     }
 
@@ -64,7 +68,7 @@ export default class Match {
 
         this.players.forEach(p => {
             p.socket.emit('playerLeft', player.id)
-            p.socket.emit('gameState', this.serialize())
+            p.socket.emit('gameState', this.serializeFor(p))
         })
 
         console.log(`Player ${player.id} left.`)
@@ -78,7 +82,7 @@ export default class Match {
             this.update()
 
             for (let player of this.players) {
-                if (player.active) player.socket.emit('gameState', this.serialize())
+                if (player.active) player.socket.emit('gameState', this.serializeFor(player))
             }
 
         }, Config.relayMs)
@@ -116,15 +120,142 @@ export default class Match {
         this.beginStateLoop()
     }
 
-    serialize(): GameState {
+    // Per-player serialization: only include players with line of sight
+    serializeFor(player: Player): GameState {
+        // Only show players with line of sight
+        const visiblePlayers = this.players.filter(target =>
+            target === player || hasLineOfSight(player, target, this.walls)
+        ).map(p => p.serialize());
+        const visibleTeam1 = this.team1.filter(target =>
+            target === player || hasLineOfSight(player, target, this.walls)
+        ).map(p => p.serialize());
+        const visibleTeam2 = this.team2.filter(target =>
+            target === player || hasLineOfSight(player, target, this.walls)
+        ).map(p => p.serialize());
+        // Only show bullets with line of sight
+        const visibleBullets = this.bullets.filter(bullet =>
+            hasLineOfSightToBullet(player, bullet, this.walls)
+        ).map(b => b.serialize());
         return {
             waiting: this.waiting,
-            players: this.players.map(p => p.serialize()),
-            team1: this.team1.map(p => p.serialize()),
-            team2: this.team2.map(p => p.serialize()),
-            bullets: this.bullets.map(b => b.serialize())
+            players: visiblePlayers,
+            team1: visibleTeam1,
+            team2: visibleTeam2,
+            bullets: visibleBullets,
+            walls: this.walls
+        }
+        // Returns true if player has line of sight to any part of the bullet's segment
+        function hasLineOfSightToBullet(player: Player, bullet: Bullet, walls: Wall[]): boolean {
+            if (player.x == null || player.y == null) return false;
+            const px = player.x, py = player.y;
+            // Bullet segment
+            const seg = bullet.toSegment();
+            // Check if any wall blocks the ray from player to any point on the bullet segment
+            // We'll check the endpoints and the midpoint for simplicity
+            const points = [
+                { x: seg.x1, y: seg.y1 },
+                { x: seg.x2, y: seg.y2 },
+                { x: (seg.x1 + seg.x2) / 2, y: (seg.y1 + seg.y2) / 2 }
+            ];
+            for (const pt of points) {
+                let blocked = false;
+                for (const wall of walls) {
+                    const rect = wall.toRectangle();
+                    if (segmentIntersectsRect({ x1: px, y1: py, x2: pt.x, y2: pt.y }, rect)) {
+                        blocked = true;
+                        break;
+                    }
+                }
+                if (!blocked) return true;
+            }
+            return false;
         }
     }
+}
+
+// Returns true if there is line of sight from playerA to playerB (ray hits any part of playerB's circle, not just center)
+function hasLineOfSight(playerA: Player, playerB: Player, walls: Wall[]): boolean {
+    if (playerA === playerB) return true;
+    if (playerA.x == null || playerA.y == null || playerB.x == null || playerB.y == null) return false;
+    const ax = playerA.x, ay = playerA.y;
+    const bx = playerB.x, by = playerB.y;
+    const radius = 50; // Player radius
+    // Cast a ray from A to B, check if it hits the circle of B (not just center)
+    // If any wall blocks the ray before it hits the circle, return false
+    // Ray: (ax,ay) to (bx,by)
+    // 1. Check if any wall blocks the ray
+    for (const wall of walls) {
+        const rect = wall.toRectangle();
+        if (segmentIntersectsRect({ x1: ax, y1: ay, x2: bx, y2: by }, rect)) {
+            return false;
+        }
+    }
+    // 2. Check if the ray hits the circle (playerB)
+    return rayIntersectsCircle(ax, ay, bx, by, bx, by, radius);
+}
+
+// Returns true if a segment intersects a rectangle
+function segmentIntersectsRect(seg: { x1: number, y1: number, x2: number, y2: number }, rect: { xMin: number, yMin: number, xMax: number, yMax: number }) {
+    // Check if either endpoint is inside the rectangle
+    if (
+        (seg.x1 >= rect.xMin && seg.x1 <= rect.xMax && seg.y1 >= rect.yMin && seg.y1 <= rect.yMax) ||
+        (seg.x2 >= rect.xMin && seg.x2 <= rect.xMax && seg.y2 >= rect.yMin && seg.y2 <= rect.yMax)
+    ) {
+        return true;
+    }
+    // Check intersection with each rectangle edge
+    const edges = [
+        { x1: rect.xMin, y1: rect.yMin, x2: rect.xMax, y2: rect.yMin }, // top
+        { x1: rect.xMax, y1: rect.yMin, x2: rect.xMax, y2: rect.yMax }, // right
+        { x1: rect.xMax, y1: rect.yMax, x2: rect.xMin, y2: rect.yMax }, // bottom
+        { x1: rect.xMin, y1: rect.yMax, x2: rect.xMin, y2: rect.yMin }, // left
+    ];
+    for (const edge of edges) {
+        if (segmentsIntersect(seg, edge)) return true;
+    }
+    return false;
+}
+
+// Returns true if two segments intersect
+function segmentsIntersect(a: { x1: number, y1: number, x2: number, y2: number }, b: { x1: number, y1: number, x2: number, y2: number }) {
+    function orientation(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number) {
+        const value = (y2 - y1) * (x3 - x2) - (x2 - x1) * (y3 - y2);
+        if (value === 0) return 0;
+        return value > 0 ? 1 : 2;
+    }
+    function onSegment(x1: number, y1: number, x2: number, y2: number, x: number, y: number) {
+        return x >= Math.min(x1, x2) && x <= Math.max(x1, x2) && y >= Math.min(y1, y2) && y <= Math.max(y1, y2);
+    }
+    const o1 = orientation(a.x1, a.y1, a.x2, a.y2, b.x1, b.y1);
+    const o2 = orientation(a.x1, a.y1, a.x2, a.y2, b.x2, b.y2);
+    const o3 = orientation(b.x1, b.y1, b.x2, b.y2, a.x1, a.y1);
+    const o4 = orientation(b.x1, b.y1, b.x2, b.y2, a.x2, a.y2);
+    if (o1 !== o2 && o3 !== o4) return true;
+    if (o1 === 0 && onSegment(a.x1, a.y1, a.x2, a.y2, b.x1, b.y1)) return true;
+    if (o2 === 0 && onSegment(a.x1, a.y1, a.x2, a.y2, b.x2, b.y2)) return true;
+    if (o3 === 0 && onSegment(b.x1, b.y1, b.x2, b.y2, a.x1, a.y1)) return true;
+    if (o4 === 0 && onSegment(b.x1, b.y1, b.x2, b.y2, a.x2, a.y2)) return true;
+    return false;
+}
+
+// Returns true if a ray from (x1,y1) to (x2,y2) hits a circle at (cx,cy) with radius r
+function rayIntersectsCircle(x1: number, y1: number, x2: number, y2: number, cx: number, cy: number, r: number): boolean {
+    // Vector from x1,y1 to x2,y2
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    // Vector from x1,y1 to circle center
+    const fx = cx - x1;
+    const fy = cy - y1;
+    // Project center onto ray
+    const t = (fx * dx + fy * dy) / (dx * dx + dy * dy);
+    // Clamp t to [0,1] (segment)
+    const tClamped = Math.max(0, Math.min(1, t));
+    // Closest point on segment
+    const closestX = x1 + tClamped * dx;
+    const closestY = y1 + tClamped * dy;
+    // Distance to circle center
+    const distSq = (closestX - cx) * (closestX - cx) + (closestY - cy) * (closestY - cy);
+    return distSq <= r * r;
 }
 
 export function findMatch(mode: number): Match {
@@ -143,4 +274,5 @@ export interface GameState {
     team1: SerializedPlayer[]
     team2: SerializedPlayer[]
     bullets: SerializedBullet[]
+    walls: Wall[]
 }

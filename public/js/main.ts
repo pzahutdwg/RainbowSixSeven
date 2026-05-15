@@ -4,6 +4,7 @@ import Player from "./player.js"
 import Camera from "./camera.js";
 import Bullet from "./bullet.js";
 import Gun from "./gun.js";
+import Wall from "./wall.js";
 
 export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -18,6 +19,7 @@ window.addEventListener('resize', resizeCanvas);
 
 export let players: Player[] = []
 export let bullets: Bullet[] = []
+export let walls: Wall[] = []
 
 socket.on('gameState', (state: GameState) => {
     gameState = state
@@ -69,6 +71,20 @@ socket.on('gameState', (state: GameState) => {
         let clientBullet = bullets.find(b => b.id == bullet.id)
         if (clientBullet) for (let prop in bullet as any) (clientBullet as any)[prop] = (bullet as any)[prop];
     }
+
+    // Walls (compare by coordinates x1, x2, y1, y2)
+    for (let wall of state.walls) {
+        if (!walls.some(w => w.x1 === wall.x1 && w.x2 === wall.x2 && w.y1 === wall.y1 && w.y2 === wall.y2)) {
+            new Wall(wall.x1, wall.y1, wall.x2, wall.y2, wall.destructible)
+        }
+    }
+
+    // Splice walls that don't exist on the server anymore (compare by coords)
+    walls.forEach(localWall => {
+        if (!state.walls.some(w => w.x1 === localWall.x1 && w.x2 === localWall.x2 && w.y1 === localWall.y1 && w.y2 === localWall.y2)) {
+            walls.splice(walls.indexOf(localWall), 1)
+        }
+    })
 })
 
 let gameState: GameState | null
@@ -120,6 +136,7 @@ function main() {
 
         for (let bullet of bullets) bullet.draw(MainCamera)
         for (let player of players) player.draw(MainCamera)
+        for (let wall of walls) wall.draw(MainCamera)
 
         //! Overlays
         // Show guns & ammo

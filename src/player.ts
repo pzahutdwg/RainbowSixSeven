@@ -106,8 +106,45 @@ export default class Player {
         this.yVel = this.yVel >= 100 ? 100 : this.yVel
         this.yVel = this.yVel <= -100 ? -100 : this.yVel
 
-        this.x! += this.xVel * (Config.relayMs / 200)
-        this.y! += this.yVel * (Config.relayMs / 200)
+        // --- Collision and sliding logic ---
+        // Assume player is a circle with radius 50 (same as bullet hitbox)
+        const radius = 50;
+        let newX = this.x! + this.xVel * (Config.relayMs / 200);
+        let newY = this.y! + this.yVel * (Config.relayMs / 200);
+
+        // Slide on X axis
+        let collidedX = false;
+
+        for (const wall of this.match!.walls) {
+            const rect = wall.toRectangle();
+            if (circleIntersectsRect(newX, this.y!, radius, rect)) {
+                collidedX = true;
+                break;
+            }
+        }
+
+        if (!collidedX) {
+            this.x = newX;
+        } else {
+            this.xVel = 0;
+        }
+
+        // Slide on Y axis
+        let collidedY = false;
+        if (this.match) {
+            for (const wall of this.match.walls) {
+                const rect = wall.toRectangle();
+                if (circleIntersectsRect(this.x!, newY, radius, rect)) {
+                    collidedY = true;
+                    break;
+                }
+            }
+        }
+        if (!collidedY) {
+            this.y = newY;
+        } else {
+            this.yVel = 0;
+        }
 
         // Switch weapon
         if (this.keys['1'] && !this.secondary!.racking) {
@@ -149,6 +186,16 @@ export default class Player {
             selectedWeapon: this.selectedWeapon?.serialize()
         }
     }
+}
+
+function circleIntersectsRect(cx: number, cy: number, radius: number, rect: { xMin: number, yMin: number, xMax: number, yMax: number }) {
+    // Find the closest point to the circle within the rectangle
+    const closestX = Math.max(rect.xMin, Math.min(cx, rect.xMax));
+    const closestY = Math.max(rect.yMin, Math.min(cy, rect.yMax));
+    // Calculate the distance between the circle's center and this closest point
+    const dx = cx - closestX;
+    const dy = cy - closestY;
+    return (dx * dx + dy * dy) <= (radius * radius);
 }
 
 export interface SerializedPlayer {

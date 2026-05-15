@@ -8,7 +8,7 @@ interface Segment {
     y2: number
 }
 
-function intersects(player: Player, segment: Segment) {
+function intersectsPlayer(player: Player, segment: Segment) {
     if (!Number.isFinite(player.x) || !Number.isFinite(player.y)) return
     // 1. Get vector components
     const dx = segment.x2 - segment.x1;
@@ -33,6 +33,57 @@ function intersects(player: Player, segment: Segment) {
     // 6. Intersection occurs if distance is within the radius
     return distanceSquared <= (50 ** 2);
 } // Thank you random from stack <3
+
+
+// Returns true if a segment (x1,y1)-(x2,y2) intersects an axis-aligned rectangle {xMin, yMin, xMax, yMax}
+function intersectsRectangle(segment: Segment, rect: { xMin: number, yMin: number, xMax: number, yMax: number }) {
+    // Liang-Barsky algorithm for segment-rectangle intersection
+    let { x1, y1, x2, y2 } = segment;
+    let { xMin, yMin, xMax, yMax } = rect;
+
+    // Check if either endpoint is inside the rectangle
+    if (
+        (x1 >= xMin && x1 <= xMax && y1 >= yMin && y1 <= yMax) ||
+        (x2 >= xMin && x2 <= xMax && y2 >= yMin && y2 <= yMax)
+    ) {
+        return true;
+    }
+
+    // Check intersection with each rectangle edge
+    const edges = [
+        { x1: xMin, y1: yMin, x2: xMax, y2: yMin }, // top
+        { x1: xMax, y1: yMin, x2: xMax, y2: yMax }, // right
+        { x1: xMax, y1: yMax, x2: xMin, y2: yMax }, // bottom
+        { x1: xMin, y1: yMax, x2: xMin, y2: yMin }, // left
+    ];
+    for (const edge of edges) {
+        if (intersectsSegment(segment, edge)) return true;
+    }
+    return false;
+}
+
+// Helper: segment-segment intersection (copied from above)
+function intersectsSegment(a: Segment, b: Segment) {
+    const orientation = (x1: number, y1: number, x2: number, y2: number, x3: number, y3: number) => {
+        const value = (y2 - y1) * (x3 - x2) - (x2 - x1) * (y3 - y2)
+        if (value === 0) return 0
+        return value > 0 ? 1 : 2
+    }
+    const onSegment = (x1: number, y1: number, x2: number, y2: number, x: number, y: number) => {
+        return x >= Math.min(x1, x2) && x <= Math.max(x1, x2) &&
+            y >= Math.min(y1, y2) && y <= Math.max(y1, y2)
+    }
+    const o1 = orientation(a.x1, a.y1, a.x2, a.y2, b.x1, b.y1)
+    const o2 = orientation(a.x1, a.y1, a.x2, a.y2, b.x2, b.y2)
+    const o3 = orientation(b.x1, b.y1, b.x2, b.y2, a.x1, a.y1)
+    const o4 = orientation(b.x1, b.y1, b.x2, b.y2, a.x2, a.y2)
+    if (o1 !== o2 && o3 !== o4) return true
+    if (o1 === 0 && onSegment(a.x1, a.y1, a.x2, a.y2, b.x1, b.y1)) return true
+    if (o2 === 0 && onSegment(a.x1, a.y1, a.x2, a.y2, b.x2, b.y2)) return true
+    if (o3 === 0 && onSegment(b.x1, b.y1, b.x2, b.y2, a.x1, a.y1)) return true
+    if (o4 === 0 && onSegment(b.x1, b.y1, b.x2, b.y2, a.x2, a.y2)) return true
+    return false
+}
 
 export default class Bullet {
     direction: number
@@ -73,20 +124,26 @@ export default class Bullet {
         this.x += Math.cos(this.direction) * this.velocity
         this.y += Math.sin(this.direction) * this.velocity
 
-        for (let player of players) {
+        for (let player of this.owner.match!.players) {
             if (player === this.owner) continue // You can't shoot yourself
 
-            if (intersects(player, this.toSegment())) {
+            if (intersectsPlayer(player, this.toSegment())) {
 
                 player.health -= this.damage
-
-                const index = this.owner.match!.bullets.indexOf(this)
-                if (index > -1) {
-                    this.owner.match!.bullets.splice(index, 1)
-                }
-                return
+                return this.remove()
 
             }
+        }
+
+        for (let wall of this.owner.match!.walls) {
+            if (intersectsRectangle(this.toSegment(), wall.toRectangle())) return this.remove()
+        }
+    }
+
+    remove() {
+        const index = this.owner.match!.bullets.indexOf(this)
+        if (index > -1) {
+            this.owner.match!.bullets.splice(index, 1)
         }
     }
 
