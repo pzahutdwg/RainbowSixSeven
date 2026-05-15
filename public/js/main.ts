@@ -36,13 +36,14 @@ socket.on('gameState', (state: GameState) => {
             clientPlayer.maxHealth = player.maxHealth
             clientPlayer.selectedWeapon = player.selectedWeapon
 
+            // Go through the primary gun and secondary gun and apply the properties from the game-state
             for (const slot of ['primary', 'secondary'] as const) {
                 const foo = (player as any)[slot]
                 if (!foo) continue
 
                 const clientGun = (clientPlayer as any)[slot]
                 if (!clientGun) {
-                    (clientPlayer as any)[slot] = new Gun(foo.name, foo.magSize, foo.bulletsInMag, foo.fullAuto, foo.reloading, foo.reloadTime)
+                    (clientPlayer as any)[slot] = new Gun(foo.name, foo.magSize, foo.bulletsInMag, foo.bulletInChamber, foo.fullAuto, foo.reloading, foo.reloadTime, foo.racking, foo.rackTime)
                 } else {
                     for (const prop in foo) {
                         if (prop === 'image') continue
@@ -145,8 +146,8 @@ function main() {
         ctx.font = '16px sans-serif'
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
-        ctx.fillText(`${meObj!.primary!.bulletsInMag}/${meObj!.primary!.magSize}`, canvas.width - 205, canvas.height - 37.5)
-        ctx.fillText(`${meObj!.secondary!.bulletsInMag}/${meObj!.secondary!.magSize}`, canvas.width - 105, canvas.height - 37.5)
+        ctx.fillText(`${meObj?.primary?.bulletInChamber ? (meObj.primary.bulletsInMag - 1).toString() + ' +1' : meObj?.primary?.bulletsInMag}/${meObj!.primary!.magSize}`, canvas.width - 205, canvas.height - 37.5)
+        ctx.fillText(`${meObj?.secondary?.bulletInChamber ? (meObj.secondary.bulletsInMag - 1).toString() + ' +1' : meObj?.secondary?.bulletsInMag}/${meObj!.secondary!.magSize}`, canvas.width - 105, canvas.height - 37.5)
 
         // Show health bar
         ctx.fillStyle = '#00000094'

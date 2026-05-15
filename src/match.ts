@@ -110,6 +110,7 @@ export default class Match {
             p.operator = new Guy()
             p.operator.setProperties(p)
             p.selectedWeapon = p.primary
+            p.primary?.beginRack()
         })
 
         this.beginStateLoop()

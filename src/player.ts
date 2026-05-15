@@ -109,24 +109,25 @@ export default class Player {
         this.x! += this.xVel * (Config.relayMs / 200)
         this.y! += this.yVel * (Config.relayMs / 200)
 
-        //! Gun stuff CHANGE LATER
         // Switch weapon
-        if (this.keys['1']) {
+        if (this.keys['1'] && !this.secondary!.racking) {
             this.selectedWeapon = this.primary
             if (this.secondary?.reloading) clearTimeout(this.secondary!.reloadingTimeout!); this.secondary!.reloading = false
+            if (!this.primary!.bulletInChamber) this.primary?.beginRack()
 
-        } else if (this.keys['2']) {
+        } else if (this.keys['2'] && !this.primary!.racking) {
             this.selectedWeapon = this.secondary
             if (this.primary?.reloading) clearTimeout(this.primary!.reloadingTimeout!); this.primary!.reloading = false
+            if (!this.secondary!.bulletInChamber) this.secondary?.beginRack()
         }
 
         if (this.leftMouseDown && this.selectedWeapon) {
-            if (this.selectedWeapon.fullAuto || this.leftMouseReset) this.selectedWeapon.fire(this) //! Change later
-
+            if (this.selectedWeapon.fullAuto || this.leftMouseReset) this.selectedWeapon.fire(this)
         }
-        //! Change to reload selected gun
+
         if (this.keys.r) this.selectedWeapon!.beginReload()
 
+        // Reset mouse for semi-auto guns
         if (this.leftMouseDown && this.leftMouseReset) this.leftMouseReset = false
     }
 

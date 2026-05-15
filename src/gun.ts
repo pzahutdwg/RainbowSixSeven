@@ -23,6 +23,10 @@ export default class Gun {
     reloadingTimeout: NodeJS.Timeout | null = null
     reloading: boolean = false
 
+    rackTime: number
+    rackingTimeout: NodeJS.Timeout | null = null
+    racking: boolean = false
+
     fullAuto: boolean
 
     constructor(
@@ -35,7 +39,8 @@ export default class Gun {
         bulletVelocity: number,
         shootCooldown: number,
         fullAuto: boolean,
-        reloadTime: number
+        reloadTime: number,
+        rackTime: number
     ) { // Constructor too big and looks ugly now :(
         this.name = name
         this.magSize = magSize
@@ -48,13 +53,16 @@ export default class Gun {
         this.shootCooldown = shootCooldown // ms
         this.fullAuto = fullAuto
         this.reloadTime = reloadTime // ms
+        this.rackTime = rackTime
     }
 
     fire(from: Player) {
-        if (this.onCooldown || this.reloading || (this.bulletsInMag <= 0 && !this.bulletInChamber)) return
+        if (this.onCooldown || this.reloading || (this.bulletsInMag <= 0 && !this.bulletInChamber) || this.racking) return
+        if (!this.bulletInChamber) return this.beginRack()
 
         this.onCooldown = true
         this.bulletsInMag--
+        this.bulletInChamber = this.bulletsInMag > 0 ? true : false
 
         let foo = new Bullet(from.x!, from.y!, from.aimDir, this.bulletVelocity, this.damage, from)
 
@@ -62,16 +70,29 @@ export default class Gun {
     }
 
     beginReload() {
-        if (this.reloading) return
+        if (this.reloading || (this.bulletsInMag >= this.magSize && !this.bulletInChamber)) return
 
         this.reloading = true
-        let extraBullet = !!this.bulletsInMag // Keep chambered bullet if reloading on a non-empty mag
+        let extraBullet = this.bulletInChamber
 
         this.reloadingTimeout = setTimeout(() => {
             this.reloading = false
             this.bulletsInMag = this.magSize
             if (extraBullet) this.bulletsInMag++
+            else this.beginRack()
         }, this.reloadTime)
+    }
+
+    beginRack() {
+        if (this.racking) return
+
+        this.racking = true
+
+        this.rackingTimeout = setTimeout(() => {
+            this.racking = false
+            if (this.bulletInChamber) this.magSize--
+            this.bulletInChamber = true
+        }, this.rackTime)
     }
 
     serialize(): SerializedGun {
@@ -79,9 +100,12 @@ export default class Gun {
             name: this.name,
             magSize: this.magSize,
             bulletsInMag: this.bulletsInMag,
+            bulletInChamber: this.bulletInChamber,
             fullAuto: this.fullAuto,
             reloading: this.reloading,
-            reloadTime: this.reloadTime
+            reloadTime: this.reloadTime,
+            racking: this.racking,
+            rackTime: this.rackTime
         }
     }
 }
@@ -90,15 +114,18 @@ export interface SerializedGun {
     name: string
     magSize: number
     bulletsInMag: number
+    bulletInChamber: boolean
     fullAuto: boolean
     reloading: boolean
     reloadTime: number
+    racking: boolean
+    rackTime: number
 }
 
 export class Rifle extends Gun {
-    constructor() { super('Rifle', 30, 1, 0, 35, 0, 100, 100, true, 1000) }
+    constructor() { super('Rifle', 30, 1, 0, 35, 0, 100, 100, true, 1000, 500) }
 }
 
 export class Pistol extends Gun {
-    constructor() { super('Pistol', 10, 1, 1, 25, 0, 50, 100, false, 1000) }
+    constructor() { super('Pistol', 10, 1, 1, 25, 0, 50, 100, false, 1000, 250) }
 }
