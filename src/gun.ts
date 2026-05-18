@@ -57,8 +57,10 @@ export default class Gun {
     }
 
     fire(from: Player) {
-        if (this.onCooldown || this.reloading || (this.bulletsInMag <= 0 && !this.bulletInChamber) || this.racking) return
+        if (this.onCooldown || this.bulletsInMag <= 0 || this.racking) return
+        if (this.reloading && !this.bulletInChamber) return
         if (!this.bulletInChamber) return this.beginRack()
+        if (this.reloading && this.bulletInChamber) this.quitReload()
 
         this.onCooldown = true
         this.bulletsInMag--
