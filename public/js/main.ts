@@ -21,7 +21,15 @@ export let players: Player[] = []
 export let bullets: Bullet[] = []
 export let walls: Wall[] = []
 
+let alerted = false
+
 socket.on('gameState', (state: GameState) => {
+
+    if (state.winner && !alerted) {
+        alert(state.winner.id == (me! as Player).id ? 'You win!' : `Player ${state.winner.id} wins!`)
+        alerted = true
+    }
+
     gameState = state
     // Players
     for (let player of state.players) {

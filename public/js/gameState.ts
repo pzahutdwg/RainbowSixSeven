@@ -9,4 +9,5 @@ export default interface GameState {
     team2: Player[]
     bullets: SerializedBullet[]
     walls: Wall[]
+    winner: Player
 }

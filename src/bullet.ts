@@ -136,7 +136,8 @@ export default class Bullet {
         }
 
         for (let wall of this.owner.match!.walls) {
-            if (intersectsRectangle(this.toSegment(), wall.toRectangle())) return this.remove()
+            if (intersectsRectangle(this.toSegment(), wall.toRectangle()) && !wall.destructible) return this.remove()
+            if (wall.destructible) wall.shotAt(this.x, this.y)
         }
     }
 

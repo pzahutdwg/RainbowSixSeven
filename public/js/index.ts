@@ -5,6 +5,10 @@ document.getElementById('1v1')?.addEventListener('click', () => {
     socket.emit('queue1v1')
 })
 
+document.getElementById('2v2')?.addEventListener('click', () => {
+    socket.emit('queue2v2')
+})
+
 socket.on('started', () => window.location.href = '/game')
 
 let gameState: GameState

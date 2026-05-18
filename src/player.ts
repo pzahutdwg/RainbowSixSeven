@@ -34,6 +34,7 @@ export default class Player {
     operator: Operator | null = null
 
     health: number = 0
+    dead: boolean = false
     maxHealth: number = 0
 
     constructor(id: number, socket: any) {
@@ -54,6 +55,12 @@ export default class Player {
             if (this.match) return
             console.log(`Player ${this.id} is queueing a 1v1 match`)
             findMatch(1).join(this)
+        })
+
+        this.socket.on('queue2v2', () => {
+            if (this.match) return
+            console.log(`Player ${this.id} is queueing a 1v1 match`)
+            findMatch(2).join(this)
         })
 
         this.socket.on('updateInput', keys => {
@@ -166,6 +173,9 @@ export default class Player {
 
         // Reset mouse for semi-auto guns
         if (this.leftMouseDown && this.leftMouseReset) this.leftMouseReset = false
+
+        // Check if alive
+        if (this.health <= 0) this.dead = true
     }
 
     getLineOfSight(): boolean {

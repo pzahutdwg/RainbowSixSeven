@@ -27,6 +27,11 @@ export default class Wall {
         }
 
         ctx.fillStyle = '#462d11'
-        ctx.fillRect(this.x1 * 50 - offX, this.y1 * 50 - offY, Math.abs(this.x2 * 50 - this.x1 * 50) + 50, Math.abs(this.y2 * 50 - this.y1 * 50) + 50)
+        ctx.fillRect(
+            this.x1 * 50 - offX,
+            this.y1 * 50 - offY,
+            Math.abs(this.x2 - this.x1) * 50 || 50,
+            Math.abs(this.y2 - this.y1) * 50 || 50
+        )
     }
 }

@@ -8,11 +8,14 @@ import Wall from "./wall.js"
 
 export default class Match {
     mode: number
+    winCondition: string
     players: Player[] = []
     gameStateInterval: NodeJS.Timeout | null = null
     waiting: boolean = true
     startCountdown: NodeJS.Timeout | null = null
     tick: number = 0
+
+    winner: Player | null = null
 
     team1: Player[] = []
     team2: Player[] = []
@@ -22,10 +25,15 @@ export default class Match {
 
     walls: Wall[] = []
 
-    constructor(mode: number) {
+    constructor(mode: number, winCondition: string) {
         this.mode = mode // Represents the amount of players on one team. For example, mode would be 1 if you are playing a 1v1.
+        this.winCondition = winCondition
+        /*
+        LMS (Last Man Standing): Last player alive wins. Players do not respawn
+        */
         matches.push(this)
         this.walls.push(new Wall(2, 0, 2, 5, true)) //! Delete this later
+        this.walls.push(new Wall(10, 0, 10, 5, false)) //! Delete this later
     }
 
     join(player: Player) {
@@ -99,6 +107,15 @@ export default class Match {
         for (let bullet of this.bullets) {
             bullet.update()
         }
+
+        //! Check if win condition is met
+        switch (this.winCondition) {
+            case 'LMS':
+                if (this.players.filter(p => !p.dead).length == 1) {
+                    this.winner = this.players.find(p => !p.dead)!
+                }
+                break
+        }
     }
 
     start() {
@@ -107,8 +124,8 @@ export default class Match {
             p.socket.emit('started')
 
             //! Eventually change these to use some sort of find spawn location function
-            p.x = 0
-            p.y = 0
+            p.x = (Math.random() * 20 - 10) * Config.gridCellSize
+            p.y = (Math.random() * 20 - 10) * Config.gridCellSize
 
             //! Change this to make it so players choose their own ops
             p.operator = new Guy()
@@ -124,13 +141,13 @@ export default class Match {
     serializeFor(player: Player): GameState {
         // Only show players with line of sight
         const visiblePlayers = this.players.filter(target =>
-            target === player || hasLineOfSight(player, target, this.walls)
+            target === player || hasLineOfSight(player, target, this.walls) || !target.inGame
         ).map(p => p.serialize());
         const visibleTeam1 = this.team1.filter(target =>
-            target === player || hasLineOfSight(player, target, this.walls)
+            target === player || hasLineOfSight(player, target, this.walls) || !target.inGame
         ).map(p => p.serialize());
         const visibleTeam2 = this.team2.filter(target =>
-            target === player || hasLineOfSight(player, target, this.walls)
+            target === player || hasLineOfSight(player, target, this.walls) || !target.inGame
         ).map(p => p.serialize());
         // Only show bullets with line of sight
         const visibleBullets = this.bullets.filter(bullet =>
@@ -142,7 +159,8 @@ export default class Match {
             team1: visibleTeam1,
             team2: visibleTeam2,
             bullets: visibleBullets,
-            walls: this.walls
+            walls: this.walls,
+            winner: this.winner?.serialize() || null
         }
         // Returns true if player has line of sight to any part of the bullet's segment
         function hasLineOfSightToBullet(player: Player, bullet: Bullet, walls: Wall[]): boolean {
@@ -262,7 +280,8 @@ export function findMatch(mode: number): Match {
     // Find a match that isn't full and is the right kind and is still waiting to start
     let foo = matches.find(m => m.mode == mode && m.waiting && m.players.length < m.mode * 2)
 
-    if (!foo) foo = new Match(mode) // Make a new match if none found
+    if (!foo) foo = new Match(mode, 'LMS') // Make a new match if none found
+    //! Change this later
 
     console.log(`Found match.`)
     return foo
@@ -275,4 +294,5 @@ export interface GameState {
     team2: SerializedPlayer[]
     bullets: SerializedBullet[]
     walls: Wall[]
+    winner: SerializedPlayer | null
 }
