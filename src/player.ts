@@ -196,6 +196,13 @@ export default class Player {
             selectedWeapon: this.selectedWeapon?.serialize()
         }
     }
+
+    serializeGameInfo() {
+        return {
+            id: this.id!,
+            team: this.team!,
+        }
+    }
 }
 
 function circleIntersectsRect(cx: number, cy: number, radius: number, rect: { xMin: number, yMin: number, xMax: number, yMax: number }) {

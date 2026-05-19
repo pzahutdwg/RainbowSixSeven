@@ -1,3 +1,4 @@
+import { clearInterval } from "timers"
 import { matches } from "../index.js"
 import Bullet, { SerializedBullet } from "./bullet.js"
 import Config from "./config.js"
@@ -9,10 +10,14 @@ import Wall from "./wall.js"
 export default class Match {
     mode: number
     winCondition: string
+
     players: Player[] = []
+
     gameStateInterval: NodeJS.Timeout | null = null
+
     waiting: boolean = true
     startCountdown: NodeJS.Timeout | null = null
+
     tick: number = 0
 
     winner: Player | null = null
@@ -70,14 +75,19 @@ export default class Match {
     }
 
     leave(player: Player) {
-        if (this.startCountdown) clearTimeout(this.startCountdown)
+        if (this.startCountdown) clearTimeout(this.startCountdown); this.waiting = true
         this.players.splice(this.players.indexOf(player), 1)
-        this.waiting = true
+        this.team1.splice(this.team1.indexOf(player), 1)
+        this.team2.splice(this.team2.indexOf(player), 1)
 
         this.players.forEach(p => {
             p.socket.emit('playerLeft', player.id)
             p.socket.emit('gameState', this.serializeFor(p))
         })
+
+        player.match = null
+        player.inGame = false
+        player.team = null
 
         console.log(`Player ${player.id} left.`)
     }
@@ -110,9 +120,25 @@ export default class Match {
 
         //! Check if win condition is met
         switch (this.winCondition) {
-            case 'LMS':
+            case 'LMS': // Last Man Standing
                 if (this.players.filter(p => !p.dead).length == 1) {
+                    console.log('LMS')
                     this.winner = this.players.find(p => !p.dead)!
+
+                    //! Change later
+                    if (this.gameStateInterval) {
+                        clearInterval(this.gameStateInterval)
+                        this.gameStateInterval = null
+                    }
+
+                    // Create a copy to avoid modifying array during iteration
+                    const playersToRemove = [...this.players]
+                    playersToRemove.forEach(p => {
+                        p.socket.emit('redirect', '/')
+                        this.leave(p)
+                    })
+
+                    matches.splice(matches.indexOf(this), 1)
                 }
                 break
         }
@@ -121,6 +147,7 @@ export default class Match {
     start() {
         this.players.forEach(p => {
             p.inGame = true
+            p.dead = false
             p.socket.emit('started')
 
             //! Eventually change these to use some sort of find spawn location function
@@ -134,6 +161,11 @@ export default class Match {
             p.primary?.beginRack()
         })
 
+        // Send initial game state to all players
+        this.players.forEach(p => {
+            p.socket.emit('gameState', this.serializeFor(p))
+        })
+
         this.beginStateLoop()
     }
 
@@ -141,54 +173,54 @@ export default class Match {
     serializeFor(player: Player): GameState {
         // Only show players with line of sight
         const visiblePlayers = this.players.filter(target =>
-            target === player || hasLineOfSight(player, target, this.walls) || !target.inGame
-        ).map(p => p.serialize());
-        const visibleTeam1 = this.team1.filter(target =>
-            target === player || hasLineOfSight(player, target, this.walls) || !target.inGame
-        ).map(p => p.serialize());
-        const visibleTeam2 = this.team2.filter(target =>
-            target === player || hasLineOfSight(player, target, this.walls) || !target.inGame
-        ).map(p => p.serialize());
+            (target === player) ||
+            (target.inGame && hasLineOfSight(player, target, this.walls)) ||
+            (target.team == player.team)
+        ).map(p => p.serialize())
+
+        const players = this.players.map(p => p.serializeGameInfo())
+
         // Only show bullets with line of sight
         const visibleBullets = this.bullets.filter(bullet =>
             hasLineOfSightToBullet(player, bullet, this.walls)
-        ).map(b => b.serialize());
+        ).map(b => b.serialize())
+
         return {
             waiting: this.waiting,
             players: visiblePlayers,
-            team1: visibleTeam1,
-            team2: visibleTeam2,
+            playersInfo: players,
             bullets: visibleBullets,
             walls: this.walls,
             winner: this.winner?.serialize() || null
         }
-        // Returns true if player has line of sight to any part of the bullet's segment
-        function hasLineOfSightToBullet(player: Player, bullet: Bullet, walls: Wall[]): boolean {
-            if (player.x == null || player.y == null) return false;
-            const px = player.x, py = player.y;
-            // Bullet segment
-            const seg = bullet.toSegment();
-            // Check if any wall blocks the ray from player to any point on the bullet segment
-            // We'll check the endpoints and the midpoint for simplicity
-            const points = [
-                { x: seg.x1, y: seg.y1 },
-                { x: seg.x2, y: seg.y2 },
-                { x: (seg.x1 + seg.x2) / 2, y: (seg.y1 + seg.y2) / 2 }
-            ];
-            for (const pt of points) {
-                let blocked = false;
-                for (const wall of walls) {
-                    const rect = wall.toRectangle();
-                    if (segmentIntersectsRect({ x1: px, y1: py, x2: pt.x, y2: pt.y }, rect)) {
-                        blocked = true;
-                        break;
-                    }
-                }
-                if (!blocked) return true;
-            }
-            return false;
-        }
     }
+}
+
+// Returns true if player has line of sight to any part of the bullet's segment
+function hasLineOfSightToBullet(player: Player, bullet: Bullet, walls: Wall[]): boolean {
+    if (player.x == null || player.y == null) return false;
+    const px = player.x, py = player.y;
+    // Bullet segment
+    const seg = bullet.toSegment();
+    // Check if any wall blocks the ray from player to any point on the bullet segment
+    // We'll check the endpoints and the midpoint for simplicity
+    const points = [
+        { x: seg.x1, y: seg.y1 },
+        { x: seg.x2, y: seg.y2 },
+        { x: (seg.x1 + seg.x2) / 2, y: (seg.y1 + seg.y2) / 2 }
+    ];
+    for (const pt of points) {
+        let blocked = false;
+        for (const wall of walls) {
+            const rect = wall.toRectangle();
+            if (segmentIntersectsRect({ x1: px, y1: py, x2: pt.x, y2: pt.y }, rect)) {
+                blocked = true;
+                break;
+            }
+        }
+        if (!blocked) return true;
+    }
+    return false;
 }
 
 // Returns true if there is line of sight from playerA to playerB (ray hits any part of playerB's circle, not just center)
@@ -290,8 +322,7 @@ export function findMatch(mode: number): Match {
 export interface GameState {
     waiting: boolean
     players: SerializedPlayer[]
-    team1: SerializedPlayer[]
-    team2: SerializedPlayer[]
+    playersInfo: any[]
     bullets: SerializedBullet[]
     walls: Wall[]
     winner: SerializedPlayer | null

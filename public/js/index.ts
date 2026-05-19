@@ -23,14 +23,14 @@ const leaderboard = document.getElementById('leaderboard')
 function populateLeaderboard(state: GameState) {
     leaderboard!.innerHTML = ''
 
-    for (let player of state.team1) {
+    for (let player of state.playersInfo.filter(p => p.team == 'team1')) {
         let playerDiv = document.createElement('div')
         playerDiv.innerHTML = `<p>${player.id}</p>`
         playerDiv.classList.add('team1')
         leaderboard!.appendChild(playerDiv)
     }
 
-    for (let player of state.team2) {
+    for (let player of state.playersInfo.filter(p => p.team == 'team2')) {
         let playerDiv = document.createElement('div')
         playerDiv.innerHTML = `<p>${player.id}</p>`
         playerDiv.classList.add('team2')
