@@ -59,20 +59,22 @@ io.on('connection', (socket: Socket) => {
     socket.emit('auth');
 
     socket.once('auth', (id: number) => {
+        // Ensure only one Player per id
         let player = players.find(p => p.id == id);
         if (!player) {
             player = new Player(id, socket);
-            players.push(player);
         } else {
-            // Update socket and active flag
+            // If player was connected elsewhere, disconnect old socket
+            if (player.socket && player.socket !== socket) {
+                player.socket.disconnect(true);
+            }
             player.socket = socket;
             player.active = true;
             player.setupListeners();
 
             // If player is in a match, update the match's player reference
             if (player.match) {
-                // Find the player in the match and update the reference
-                const idx = player.match.players.findIndex(p => p.id === player!.id);
+                const idx = player.match.players.findIndex(p => p.id === player?.id);
                 if (idx !== -1) {
                     player.match.players[idx] = player;
                 }
@@ -80,8 +82,10 @@ io.on('connection', (socket: Socket) => {
         }
 
         authenticated = true;
-        player.socket.emit('you', player.serialize())
+        player.active = true;
+        player.socket.emit('you', player.serialize());
         console.log(`Player authenticated with id ${id}`);
+        io.emit('playersOnline', players.filter(p => p.active).length);
         clearTimeout(authTimeout);
     });
 
@@ -95,10 +99,11 @@ io.on('connection', (socket: Socket) => {
 
     socket.on('disconnect', () => {
         console.log('User disconnected:', socket.id);
-        let foo = players.find(p => p.socket == socket)
-        if (foo) {
-            foo.active = false
+        let player = players.find(p => p.socket === socket);
+        if (player) {
+            player.active = false;
         }
+        io.emit('playersOnline', players.filter(p => p.active).length);
     });
 });
 

@@ -175,7 +175,10 @@ export default class Player {
         if (this.leftMouseDown && this.leftMouseReset) this.leftMouseReset = false
 
         // Check if alive
-        if (this.health <= 0) this.dead = true
+        if (this.health <= 0) {
+            this.dead = true
+            this.health = 0
+        }
     }
 
     getLineOfSight(): boolean {

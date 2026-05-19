@@ -1,5 +1,5 @@
 import GameState from './gameState.js'
-import { socket } from './requirements.js'
+import { me, socket } from './requirements.js'
 
 document.getElementById('1v1')?.addEventListener('click', () => {
     socket.emit('queue1v1')
@@ -10,6 +10,12 @@ document.getElementById('2v2')?.addEventListener('click', () => {
 })
 
 socket.on('started', () => window.location.href = '/game')
+
+const playerCount = document.getElementById('playerCount')
+socket.on('playersOnline', amount => {
+    if (amount <= 1) return playerCount!.innerText = 'You are the only person online, or you are not connected to the server.'
+    else return playerCount!.innerText = `There are ${amount} players online.`
+})
 
 let gameState: GameState
 
@@ -25,7 +31,7 @@ function populateLeaderboard(state: GameState) {
 
     for (let player of state.playersInfo.filter(p => p.team == 'team1')) {
         let playerDiv = document.createElement('div')
-        playerDiv.innerHTML = `<p>${player.id}</p>`
+        playerDiv.innerHTML = `<p>${player.id == (me as any)!.id ? 'You' : player.id}</p>`
         playerDiv.classList.add('team1')
         leaderboard!.appendChild(playerDiv)
     }

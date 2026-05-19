@@ -23,5 +23,5 @@ export class Operator {
 }
 
 export class Guy extends Operator {
-    constructor() { super('Guy', new Shotgun(), new Pistol(), 1000) }
+    constructor() { super('Guy', new Shotgun(), new Pistol(), 100) }
 }
