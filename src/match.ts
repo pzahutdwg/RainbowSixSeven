@@ -134,6 +134,7 @@ export default class Match {
                     // Create a copy to avoid modifying array during iteration
                     const playersToRemove = [...this.players]
                     playersToRemove.forEach(p => {
+                        p.socket.emit('gameState', this.serializeFor(p))
                         p.socket.emit('redirect', '/')
                         this.leave(p)
                     })
@@ -148,6 +149,8 @@ export default class Match {
         this.players.forEach(p => {
             p.inGame = true
             p.dead = false
+            p.keys = {}
+            p.leftMouseDown = false
             p.socket.emit('started')
 
             //! Eventually change these to use some sort of find spawn location function

@@ -127,6 +127,18 @@ export default class Gun {
     }
 }
 
+export interface SerializedGun {
+    name: string
+    magSize: number
+    bulletsInMag: number
+    bulletInChamber: boolean
+    fullAuto: boolean
+    reloading: boolean
+    reloadTime: number
+    racking: boolean
+    rackTime: number
+}
+
 /*
 name: string
 magSize: number
@@ -141,18 +153,6 @@ reloadTime: number
 rackTime: number
 */
 
-export interface SerializedGun {
-    name: string
-    magSize: number
-    bulletsInMag: number
-    bulletInChamber: boolean
-    fullAuto: boolean
-    reloading: boolean
-    reloadTime: number
-    racking: boolean
-    rackTime: number
-}
-
 export class Rifle extends Gun {
     constructor() { super('Rifle', 30, 1, 10, 35, 0, 100, 100, true, 1000, 500) }
 }
@@ -163,4 +163,8 @@ export class Pistol extends Gun {
 
 export class Shotgun extends Gun {
     constructor() { super('Shotgun', 8, 10, 20, 10, 0, 100, 300, false, 3000, 750) }
+}
+
+export class Raygun extends Gun {
+    constructor() { super('Raygun', 1000, 1, 0, 1, 0, 100, 0, true, 5000, 750) }
 }
