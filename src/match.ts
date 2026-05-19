@@ -66,6 +66,7 @@ export default class Match {
         }
 
         player.match = this
+        player.socket.emit('you', player.serialize())
         console.log(`Player ${player.id} joined.`)
 
         this.players.forEach(p => {
@@ -154,8 +155,8 @@ export default class Match {
             p.socket.emit('started')
 
             //! Eventually change these to use some sort of find spawn location function
-            p.x = (Math.random() * 20 - 10) * Config.gridCellSize
-            p.y = (Math.random() * 20 - 10) * Config.gridCellSize
+            p.x = (Math.random() * 40 - 20) * Config.gridCellSize
+            p.y = (Math.random() * 40 - 20) * Config.gridCellSize
 
             //! Change this to make it so players choose their own ops
             p.operator = new Guy()
