@@ -2,10 +2,16 @@ export default class Camera {
     x: number
     y: number
     focus: any
+    draggable: boolean = false
 
-    constructor(x: number, y: number,) {
+    rightMouseDown: boolean = false
+    mouseX: number = 0
+    mouseY: number = 0
+
+    constructor(x: number, y: number, draggable: boolean = false) {
         this.x = x
         this.y = y
+        this.draggable = draggable
     }
 
     update() {
@@ -15,5 +21,40 @@ export default class Camera {
             this.x = this.focus.x
             this.y = this.focus.y
         }
+    }
+
+    setUpDragListeners(document: HTMLDocument) {
+        document.addEventListener('mousemove', (e) => {
+            this.mouseX = e.clientX
+            this.mouseY = e.clientY
+
+            // If right mouse is down and dragging is enabled, move the camera by the mouse delta
+            if (this.draggable && this.rightMouseDown) {
+                const dx = e.movementX ?? (e.clientX - this.mouseX)
+                const dy = e.movementY ?? (e.clientY - this.mouseY)
+
+                // Inverse movement so dragging the view moves the camera oppositely
+                this.x -= dx
+                this.y -= dy
+            }
+        })
+
+        document.addEventListener('mousedown', (e) => {
+            if (e.button !== 2) return
+
+            this.mouseX = e.clientX
+            this.mouseY = e.clientY
+            this.rightMouseDown = true
+        })
+
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault()
+        })
+
+        document.addEventListener('mouseup', (e) => {
+            this.mouseX = e.clientX
+            this.mouseY = e.clientY
+            if (e.button == 2) this.rightMouseDown = false
+        })
     }
 }

@@ -48,6 +48,10 @@ app.get('/game', (req, res) => {
     res.redirect('/');
 });
 
+app.get('/mapMaker', (req, res) => {
+    res.render('mapMaker');
+});
+
 export let players: Player[] = [];
 export let matches: Match[] = [];
 

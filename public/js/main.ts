@@ -21,7 +21,7 @@ export let players: Player[] = []
 export let bullets: Bullet[] = []
 export let walls: Wall[] = []
 
-let alerted = false
+let alerted = false //! Change later
 
 socket.on('gameState', (state: GameState) => {
 

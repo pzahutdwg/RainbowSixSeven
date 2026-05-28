@@ -6,14 +6,17 @@ export default class Wall {
     x2: number
     y2: number
     destructible: boolean
+    material: string = ''
 
-    constructor(x1: number, y1: number, x2: number, y2: number, destructible: boolean) {
+    constructor(x1: number, y1: number, x2: number, y2: number, destructible: boolean, material: string = '') {
         this.x1 = x1
         this.y1 = y1
         this.x2 = x2
         this.y2 = y2
         this.destructible = destructible
+        this.material = material
     }
+
     toSegment() {
         return { x1: this.x1 * Config.gridCellSize, y1: this.y1 * Config.gridCellSize, x2: this.x2 * Config.gridCellSize, y2: this.y2 * Config.gridCellSize }
     }
