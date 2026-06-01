@@ -18,15 +18,19 @@
     <canvas id="canvas"></canvas>
 
     <div id="options">
-        <label for="mapObjectType">Object type:</label>
-        <select id="mapObjectType" name="mapObjectType">
-            <option value="floor area">Floor Area</option>
+        <label for="placeType">Object type:</label>
+        <select id="placeType" name="placeType">
             <option value="wall">Wall</option>
+            <option value="floor area">Floor Area</option>
             <option value="bomb">Bomb</option>
         </select>
+
+        <label for="destructibleWalls">Walls destructible:</label>
+        <input id="destructibleWalls" name="destructibleWalls" type="checkbox" checked>
     </div>
 </body>
 
-<script src="js/mapMaker.js" type="module"></script>
+<%- include('partials/requirements.ejs') %>
+    <script src="js/mapMaker.js" type="module"></script>
 
 </html>

@@ -140,7 +140,7 @@ function main() {
         let meObj = players.find(p => p.id == (me as any).id)
 
         MainCamera.focus = meObj
-        MainCamera.update()
+        MainCamera.update(canvas)
 
         for (let bullet of bullets) bullet.draw(MainCamera)
         for (let player of players) player.draw(MainCamera)

@@ -29,8 +29,8 @@ export default class Bullet {
         let offY = 0
 
         if (camera) {
-            offX = camera.x - canvas.width / 2
-            offY = camera.y - canvas.height / 2
+            offX = camera.x
+            offY = camera.y
         }
 
         ctx.strokeStyle = '#ffd358'

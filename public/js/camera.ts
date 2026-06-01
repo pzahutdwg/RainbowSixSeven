@@ -14,29 +14,37 @@ export default class Camera {
         this.draggable = draggable
     }
 
-    update() {
+    update(canvas: HTMLCanvasElement | null = null) {
         if (this.focus) {
             if (!Number.isFinite(this.focus.x) || !Number.isFinite(this.focus.y)) throw new Error('Camera focus must have valid X and Y values.')
 
             this.x = this.focus.x
             this.y = this.focus.y
         }
+
+        if (canvas) {
+            this.x -= canvas.width / 2
+            this.y -= canvas.height / 2
+        }
     }
 
     setUpDragListeners(document: HTMLDocument) {
         document.addEventListener('mousemove', (e) => {
-            this.mouseX = e.clientX
-            this.mouseY = e.clientY
+            const previousMouseX = this.mouseX
+            const previousMouseY = this.mouseY
 
             // If right mouse is down and dragging is enabled, move the camera by the mouse delta
             if (this.draggable && this.rightMouseDown) {
-                const dx = e.movementX ?? (e.clientX - this.mouseX)
-                const dy = e.movementY ?? (e.clientY - this.mouseY)
+                const dx = e.movementX ?? (e.clientX - previousMouseX)
+                const dy = e.movementY ?? (e.clientY - previousMouseY)
 
                 // Inverse movement so dragging the view moves the camera oppositely
                 this.x -= dx
                 this.y -= dy
             }
+
+            this.mouseX = e.clientX
+            this.mouseY = e.clientY
         })
 
         document.addEventListener('mousedown', (e) => {

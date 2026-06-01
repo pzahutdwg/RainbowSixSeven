@@ -24,7 +24,7 @@ let leftMouseDown = false
 document.addEventListener('mousedown', (e) => {
     e.preventDefault()
     const aimDir = Math.atan2(e.clientY - canvas.height / 2, e.clientX - canvas.width / 2)
-    socket.emit('mousedown', { button: e.button, direction: aimDir})
+    socket.emit('mousedown', { button: e.button, direction: aimDir })
     console.log('Emitting mousedown event')
     leftMouseDown = true
 })
@@ -32,13 +32,13 @@ document.addEventListener('mousedown', (e) => {
 document.addEventListener('mouseup', (e) => {
     e.preventDefault()
     const aimDir = Math.atan2(e.clientY - canvas.height / 2, e.clientX - canvas.width / 2)
-    socket.emit('mouseup', { button: e.button, direction: aimDir})
+    socket.emit('mouseup', { button: e.button, direction: aimDir })
     leftMouseDown = false
 })
 
 document.addEventListener('mousemove', (e) => {
     const aimDir = Math.atan2(e.clientY - canvas.height / 2, e.clientX - canvas.width / 2)
-    socket.emit('mousemove', {direction: aimDir})
+    socket.emit('mousemove', { direction: aimDir })
 })
 
 export let keybinds: Record<string, string> = {

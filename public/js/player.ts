@@ -25,8 +25,8 @@ export default class Player {
         let offY = 0
 
         if (camera) {
-            offX = camera.x - canvas.width / 2
-            offY = camera.y - canvas.height / 2
+            offX = camera.x
+            offY = camera.y
         }
 
         ctx.fillStyle = this.team == 'team1' ? 'blue' : 'red'

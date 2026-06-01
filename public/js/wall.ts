@@ -9,29 +9,30 @@ export default class Wall {
     destructible: boolean
 
     constructor(x1: number, y1: number, x2: number, y2: number, destructible: boolean) {
-        this.x1 = x1
-        this.y1 = y1
-        this.x2 = x2
-        this.y2 = y2
+        this.x1 = Math.min(x1, x2)
+        this.y1 = Math.min(y1, y2)
+        this.x2 = Math.max(x1, x2)
+        this.y2 = Math.max(y1, y2)
         this.destructible = destructible
         walls.push(this)
     }
 
     draw(camera: Camera | null = null) {
+
         let offX = 0
         let offY = 0
 
         if (camera) {
-            offX = camera.x - canvas.width / 2
-            offY = camera.y - canvas.height / 2
+            offX = camera.x
+            offY = camera.y
         }
 
         ctx.fillStyle = '#462d11'
         ctx.fillRect(
             this.x1 * 50 - offX,
             this.y1 * 50 - offY,
-            Math.abs(this.x2 - this.x1) * 50 || 50,
-            Math.abs(this.y2 - this.y1) * 50 || 50
+            ((this.x2 - this.x1) + 1) * 50,
+            ((this.y2 - this.y1) + 1) * 50
         )
     }
 }
