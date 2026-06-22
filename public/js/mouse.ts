@@ -4,6 +4,7 @@ export default class Mouse {
     left: boolean = false
     middle: boolean = false
     right: boolean = false
+    click: boolean = false
 
     constructor(document: HTMLDocument) {
         document.addEventListener('contextmenu', (e) => e.preventDefault())
@@ -26,6 +27,7 @@ export default class Mouse {
             this.x = e.clientX
             this.y = e.clientY
 
+            if (this.left) this.click = true
             if (e.button === 0) this.left = false
             else if (e.button === 1) this.middle = false
             else if (e.button === 2) this.right = false

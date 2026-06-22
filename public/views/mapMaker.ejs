@@ -17,16 +17,22 @@
 <body>
     <canvas id="canvas"></canvas>
 
-    <div id="options">
-        <label for="placeType">Object type:</label>
-        <select id="placeType" name="placeType">
-            <option value="wall">Wall</option>
-            <option value="floor area">Floor Area</option>
-            <option value="bomb">Bomb</option>
-        </select>
+    <div id="underCanvas" style="padding-left: 1em">
+        <div id="options">
+            <label for="placeType">Object type:</label>
+            <select id="placeType" name="placeType">
+                <option value="wall">Wall</option>
+                <option value="floor area">Floor Area</option>
+                <option value="bomb">Bomb</option>
+                <option value="erase">Eraser</option>
+            </select>
 
-        <label for="destructibleWalls">Walls destructible:</label>
-        <input id="destructibleWalls" name="destructibleWalls" type="checkbox" checked>
+            <label for="destructibleWalls">Walls destructible:</label>
+            <input id="destructibleWalls" name="destructibleWalls" type="checkbox" checked>
+        </div>
+
+        <button id="save">Save</button>
+        <input type="text" id="saveName" placeholder="Save Name...">
     </div>
 </body>
 
