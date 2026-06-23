@@ -36,6 +36,14 @@ socket.on('gameState', (state: GameState) => {
     }
 
     gameState = state
+
+    for (let index = players.length - 1; index >= 0; index--) {
+        const localPlayer = players[index]
+        if (!state.players.some(player => player.id === localPlayer!.id)) {
+            players.splice(index, 1)
+        }
+    }
+
     // Players
     for (let player of state.players) {
         if (!players.some(p => p.id === player.id)) new Player(player.id);
