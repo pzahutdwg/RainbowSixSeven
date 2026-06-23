@@ -152,6 +152,35 @@ export default class Match {
         }
     }
 
+    isValidSpawnLocation(x: number, y: number, radius: number = 3): boolean {
+        // Check if position overlaps with any solid walls
+        for (const wall of this.walls) {
+            const rect = wall.toRectangle()
+            // Check if circle at (x, y) with given radius overlaps with wall rectangle
+            const closestX = Math.max(rect.xMin, Math.min(x, rect.xMax))
+            const closestY = Math.max(rect.yMin, Math.min(y, rect.yMax))
+            const distSq = (x - closestX) * (x - closestX) + (y - closestY) * (y - closestY)
+            if (distSq < radius * radius) {
+                return false
+            }
+        }
+        return true
+    }
+
+    findSpawnLocation(): { x: number, y: number } {
+        let x: number, y: number
+        const maxAttempts = 100
+        for (let i = 0; i < maxAttempts; i++) {
+            x = (Math.random() * 40 - 20) * Config.gridCellSize
+            y = (Math.random() * 40 - 20) * Config.gridCellSize
+            if (this.isValidSpawnLocation(x, y)) {
+                return { x, y }
+            }
+        }
+        // Fallback if no valid location found after max attempts
+        return { x: 0, y: 0 }
+    }
+
     start() {
         this.players.forEach(p => {
             p.inGame = true
@@ -160,9 +189,9 @@ export default class Match {
             p.leftMouseDown = false
             p.socket.emit('started')
 
-            //! Eventually change these to use some sort of find spawn location function
-            p.x = (Math.random() * 40 - 20) * Config.gridCellSize
-            p.y = (Math.random() * 40 - 20) * Config.gridCellSize
+            const spawnLoc = this.findSpawnLocation()
+            p.x = spawnLoc.x
+            p.y = spawnLoc.y
 
             //! Change this to make it so players choose their own ops
             p.operator = new Guy()

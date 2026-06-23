@@ -30,6 +30,16 @@ app.use(express.static(publicDir))
 
 
 app.get('/', (req, res) => {
+    // Redirect to game if player is already in an active game
+    let id = req.headers.cookie?.split(';').find(c => c.trim().startsWith('id='));
+    if (id) {
+        id = id.split('=')[1];
+        const player = getPlayerById(Number(id));
+        if (player && player.inGame) {
+            return res.redirect('/game');
+        }
+    }
+
     res.render('index');
 });
 
