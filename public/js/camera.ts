@@ -1,6 +1,7 @@
 export default class Camera {
     x: number
     y: number
+    scale: number = 1
     focus: any
     draggable: boolean = false
 
@@ -12,6 +13,21 @@ export default class Camera {
         this.x = x
         this.y = y
         this.draggable = draggable
+    }
+
+    screenToWorld(screenX: number, screenY: number) {
+        return {
+            x: this.x + (screenX / this.scale),
+            y: this.y + (screenY / this.scale),
+        }
+    }
+
+    zoomTo(scale: number, screenX: number, screenY: number) {
+        const worldPosition = this.screenToWorld(screenX, screenY)
+
+        this.scale = scale
+        this.x = worldPosition.x - (screenX / this.scale)
+        this.y = worldPosition.y - (screenY / this.scale)
     }
 
     update(canvas: HTMLCanvasElement | null = null) {
@@ -39,8 +55,8 @@ export default class Camera {
                 const dy = e.movementY ?? (e.clientY - previousMouseY)
 
                 // Inverse movement so dragging the view moves the camera oppositely
-                this.x -= dx
-                this.y -= dy
+                this.x -= dx / this.scale
+                this.y -= dy / this.scale
             }
 
             this.mouseX = e.clientX

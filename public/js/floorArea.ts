@@ -18,18 +18,20 @@ export default class FloorArea {
     draw(camera: Camera | null = null) {
         let offX = 0
         let offY = 0
+        let scale = 1
 
         if (camera) {
             offX = camera.x
             offY = camera.y
+            scale = camera.scale
         }
 
         ctx.fillStyle = '#8B7355'
         ctx.fillRect(
-            this.x1 * 50 - offX,
-            this.y1 * 50 - offY,
-            (((this.x2 - this.x1) + 1) * 50) + 1,
-            (((this.y2 - this.y1) + 1) * 50) + 1
+            (this.x1 * 50 - offX) * scale,
+            (this.y1 * 50 - offY) * scale,
+            ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
+            ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
         )
     }
 }

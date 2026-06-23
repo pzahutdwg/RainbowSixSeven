@@ -20,6 +20,43 @@ window.addEventListener('resize', resizeCanvas)
 const MainCamera = new Camera(0, 0, true)
 MainCamera.setUpDragListeners(document)
 
+const arrowKeys: Record<string, boolean> = {}
+
+function isTypingTarget(target: EventTarget | null) {
+    return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement || (target instanceof HTMLElement && target.isContentEditable)
+}
+
+document.addEventListener('keydown', (e) => {
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return
+    if (isTypingTarget(e.target)) return
+
+    e.preventDefault()
+    arrowKeys[e.key] = true
+})
+
+document.addEventListener('keyup', (e) => {
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return
+    if (isTypingTarget(e.target)) return
+
+    e.preventDefault()
+    arrowKeys[e.key] = false
+})
+
+const MIN_ZOOM = 0.1
+const MAX_ZOOM = 4
+
+canvas.addEventListener('wheel', (e) => {
+    e.preventDefault()
+
+    const { x: canvasMouseX, y: canvasMouseY } = getCanvasMousePosition()
+    const currentScale = MainCamera.scale
+    const nextScale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, currentScale * Math.exp(-e.deltaY * 0.001)))
+
+    if (nextScale === currentScale) return
+
+    MainCamera.zoomTo(nextScale, canvasMouseX, canvasMouseY)
+}, { passive: false })
+
 const mouse = new Mouse(document)
 
 const placeType = document.getElementById('placeType') as HTMLSelectElement
@@ -57,12 +94,12 @@ function snapToCell(value: number, gridSize: number) {
     return Math.floor(value / gridSize) * gridSize
 }
 
-/*
-name: string
-walls: Wall[]
-floorAreas: any[]
-bombs: Bomb[]
-*/
+
+window.addEventListener('beforeunload', (event) => {
+    // Standardizing the warning message
+    event.preventDefault();
+    event.returnValue = '';
+});
 
 const saveBtn = document.getElementById('save') as HTMLButtonElement
 const saveName = document.getElementById('saveName') as HTMLInputElement
@@ -73,6 +110,13 @@ saveBtn.addEventListener('click', (e) => {
         walls: walls,
         floorAreas: floorAreas,
         bombs: bombs
+    }, (response: { ok: boolean; error?: string }) => {
+        if (!response?.ok) {
+            alert(`Failed to save map: ${response?.error ?? 'unknown error'}`)
+            return
+        }
+
+        console.log('Map saved')
     })
 })
 
@@ -100,25 +144,33 @@ socket.on('loadMap', (map: Map | null) => {
 })
 
 function main() {
+    const arrowPanSpeed = 12 / MainCamera.scale
+
+    if (arrowKeys.ArrowLeft) MainCamera.x -= arrowPanSpeed
+    if (arrowKeys.ArrowRight) MainCamera.x += arrowPanSpeed
+    if (arrowKeys.ArrowUp) MainCamera.y -= arrowPanSpeed
+    if (arrowKeys.ArrowDown) MainCamera.y += arrowPanSpeed
+
     ctx.fillStyle = 'grey'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
 
     const gridSize = 50
     const { x: canvasMouseX, y: canvasMouseY } = getCanvasMousePosition()
-    const worldMouseX = canvasMouseX + MainCamera.x
-    const worldMouseY = canvasMouseY + MainCamera.y
+    const worldMouseX = MainCamera.x + (canvasMouseX / MainCamera.scale)
+    const worldMouseY = MainCamera.y + (canvasMouseY / MainCamera.scale)
     const snappedMouseX = snapToCell(worldMouseX, gridSize)
     const snappedMouseY = snapToCell(worldMouseY, gridSize)
 
-    const offsetX = ((MainCamera.x % gridSize) + gridSize) % gridSize;
-    const offsetY = ((MainCamera.y % gridSize) + gridSize) % gridSize;
+    const offsetX = (((MainCamera.x % gridSize) + gridSize) % gridSize) * MainCamera.scale
+    const offsetY = (((MainCamera.y % gridSize) + gridSize) % gridSize) * MainCamera.scale
+    const scaledGridSize = gridSize * MainCamera.scale
 
     // compute hovered cell in world grid coordinates
     const hoveredCellX = snappedMouseX / gridSize
     const hoveredCellY = snappedMouseY / gridSize
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.42)'
-    ctx.fillRect(hoveredCellX * gridSize - MainCamera.x, hoveredCellY * gridSize - MainCamera.y, gridSize, gridSize)
+    ctx.fillRect((hoveredCellX * gridSize - MainCamera.x) * MainCamera.scale, (hoveredCellY * gridSize - MainCamera.y) * MainCamera.scale, scaledGridSize, scaledGridSize)
 
     if (mouse.left && !dragging && placeType.value != 'bomb' &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
@@ -221,24 +273,40 @@ function main() {
     ctx.lineWidth = 1;
 
     // Black grid lines
-    for (let x = -offsetX; x <= canvas.width; x += gridSize) {
+    for (let x = -offsetX; x <= canvas.width; x += scaledGridSize) {
         ctx.beginPath();
         ctx.moveTo(x, 0);
         ctx.lineTo(x, canvas.height);
         ctx.stroke();
     }
 
-    for (let y = -offsetY; y <= canvas.height; y += gridSize) {
+    for (let y = -offsetY; y <= canvas.height; y += scaledGridSize) {
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(canvas.width, y);
         ctx.stroke();
     }
 
+    // Draw a highlighted box to show drag area
+    if (dragging && Number.isFinite(dragStartX) && Number.isFinite(dragStartY)) {
+        const previewMinX = Math.min(dragStartX!, hoveredCellX) * gridSize
+        const previewMinY = Math.min(dragStartY!, hoveredCellY) * gridSize
+        const previewWidth = (Math.abs(hoveredCellX - dragStartX!) + 1) * gridSize
+        const previewHeight = (Math.abs(hoveredCellY - dragStartY!) + 1) * gridSize
+
+        ctx.fillStyle = 'rgba(255, 255, 255, .25)'
+        ctx.fillRect(
+            (previewMinX - MainCamera.x) * MainCamera.scale,
+            (previewMinY - MainCamera.y) * MainCamera.scale,
+            previewWidth * MainCamera.scale,
+            previewHeight * MainCamera.scale,
+        )
+    }
+
     // Draw a circle to represent the size of a player
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'
     ctx.beginPath()
-    ctx.arc(canvasMouseX, canvasMouseY, 50, 0, Math.PI * 2)
+    ctx.arc(canvasMouseX, canvasMouseY, 50 * MainCamera.scale, 0, Math.PI * 2)
     ctx.stroke()
 
     requestAnimationFrame(main)

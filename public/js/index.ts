@@ -14,7 +14,7 @@ socket.on('started', () => window.location.href = '/game')
 const playerCount = document.getElementById('playerCount')
 socket.on('playersOnline', amount => {
     if (amount <= 1) return playerCount!.innerText = 'You are the only person online, or you are not connected to the server.'
-    else return playerCount!.innerText = `There are ${amount} players online.`
+    else return playerCount!.innerText = `There are ${amount} players online (including you).`
 })
 
 let gameState: GameState

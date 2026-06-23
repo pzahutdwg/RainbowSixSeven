@@ -14,13 +14,15 @@ export default class Bomb {
     draw(camera: Camera | null = null) {
         let offX = 0
         let offY = 0
+        let scale = 1
 
         if (camera) {
             offX = camera.x
             offY = camera.y
+            scale = camera.scale
         }
 
         ctx.fillStyle = 'rgb(250, 195, 65)'
-        ctx.fillRect(this.x * 50 - offX, this.y * 50 - offY, 100, 100)
+        ctx.fillRect((this.x * 50 - offX) * scale, (this.y * 50 - offY) * scale, 100 * scale, 100 * scale)
     }
 }

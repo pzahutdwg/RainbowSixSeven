@@ -21,7 +21,9 @@ const publicDir = path.join(__dirname, 'public')
 const app = express();
 const PORT = process.env.PORT || 3000;
 const httpServer = createServer(app);
-const io = new SocketIOServer(httpServer);
+const io = new SocketIOServer(httpServer, {
+    maxHttpBufferSize: 25 * 1024 * 1024,
+});
 
 // Set EJS as the view engine
 app.set('views', path.join(publicDir, 'views'))
@@ -123,8 +125,14 @@ io.on('connection', (socket: Socket) => {
         io.emit('playersOnline', players.filter(p => p.active).length);
     });
 
-    socket.on('saveMap', (map: Map) => {
-        saveMap(map)
+    socket.on('saveMap', (map: Map, ack?: (response: { ok: boolean; error?: string }) => void) => {
+        try {
+            saveMap(map)
+            ack?.({ ok: true })
+        } catch (error) {
+            console.error('Failed to save map:', error)
+            ack?.({ ok: false, error: error instanceof Error ? error.message : 'Unknown save error' })
+        }
     })
 
     socket.on('requestMap', (name: string) => {
