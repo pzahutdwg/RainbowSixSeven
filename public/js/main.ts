@@ -5,6 +5,9 @@ import Camera from "./camera.js";
 import Bullet from "./bullet.js";
 import Gun from "./gun.js";
 import Wall from "./wall.js";
+import Map from "../../src/map.js";
+import Bomb from "./bomb.js";
+import FloorArea from "./floorArea.js";
 
 export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -20,6 +23,8 @@ window.addEventListener('resize', resizeCanvas);
 export let players: Player[] = []
 export let bullets: Bullet[] = []
 export let walls: Wall[] = []
+export let bombs: Bomb[] = []
+export let floorAreas: FloorArea[] = []
 
 let alerted = false //! Change later
 
@@ -87,6 +92,20 @@ socket.on('gameState', (state: GameState) => {
         }
     }
 
+    // Walls (compare by coordinates x1, x2, y1, y2)
+    for (let bomb of state.bombs) {
+        if (!bombs.some(b => b.x === bomb.x && b.y === bomb.y)) {
+            new Bomb(bomb.x, bomb.y)
+        }
+    }
+
+    // Walls (compare by coordinates x1, x2, y1, y2)
+    for (let floorArea of state.floorAreas) {
+        if (!floorAreas.some(f => f.x1 === floorArea.x1 && f.x2 === floorArea.x2 && f.y1 === floorArea.y1 && f.y2 === floorArea.y2)) {
+            new FloorArea(floorArea.x1, floorArea.y1, floorArea.x2, floorArea.y2)
+        }
+    }
+
     // Splice walls that don't exist on the server anymore (compare by coords)
     walls.forEach(localWall => {
         if (!state.walls.some(w => w.x1 === localWall.x1 && w.x2 === localWall.x2 && w.y1 === localWall.y1 && w.y2 === localWall.y2)) {
@@ -142,6 +161,8 @@ function main() {
         MainCamera.focus = meObj
         MainCamera.update(canvas)
 
+        for (let floorArea of floorAreas) floorArea.draw(MainCamera)
+        for (let bomb of bombs) bomb.draw(MainCamera)
         for (let bullet of bullets) bullet.draw(MainCamera)
         for (let player of players) player.draw(MainCamera)
         for (let wall of walls) wall.draw(MainCamera)

@@ -2,6 +2,7 @@ import Bomb from "./bomb.js"
 import Wall from "./wall.js"
 
 export default class Map {
+    name: string
     walls: Wall[]
     /*
     Future floor area object:
@@ -17,7 +18,8 @@ export default class Map {
     floorAreas: any[]
     bombs: Bomb[]
 
-    constructor(walls: Wall[], floorAreas: any[], bombs: Bomb[]) {
+    constructor(name: string, walls: Wall[], floorAreas: any[], bombs: Bomb[]) {
+        this.name = name
         this.walls = walls
         this.floorAreas = floorAreas
         this.bombs = bombs

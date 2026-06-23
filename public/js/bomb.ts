@@ -1,5 +1,5 @@
 import Camera from "./camera.js"
-import { ctx } from "./main.js"
+import { bombs, ctx } from "./main.js"
 
 export default class Bomb {
     x: number
@@ -8,6 +8,7 @@ export default class Bomb {
     constructor(x: number, y: number) {
         this.x = x
         this.y = y
+        bombs.push(this)
     }
 
     draw(camera: Camera | null = null) {

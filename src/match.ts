@@ -1,4 +1,6 @@
 import { clearInterval } from "timers"
+import fs from 'fs'
+import path from 'path'
 import { matches } from "../index.js"
 import Bullet, { SerializedBullet } from "./bullet.js"
 import Config from "./config.js"
@@ -6,6 +8,8 @@ import { Rifle } from "./gun.js"
 import { Guy } from "./operator.js"
 import Player, { SerializedPlayer } from "./player.js"
 import Wall from "./wall.js"
+import Bomb from "./bomb.js"
+import FloorArea from "./floorArea.js"
 
 export default class Match {
     mode: number
@@ -29,6 +33,8 @@ export default class Match {
     bulletIterator: number = 0
 
     walls: Wall[] = []
+    bombs: Bomb[] = []
+    floorAreas: FloorArea[] = []
 
     constructor(mode: number, winCondition: string) {
         this.mode = mode // Represents the amount of players on one team. For example, mode would be 1 if you are playing a 1v1.
@@ -173,6 +179,59 @@ export default class Match {
         this.beginStateLoop()
     }
 
+    loadMap(name: string): void {
+        try {
+            const mapsDir = path.join(process.cwd(), 'maps')
+            const filePath = path.join(mapsDir, name)
+            if (!fs.existsSync(filePath)) {
+                // try with .json
+                const alt = filePath + '.json'
+                if (fs.existsSync(alt)) {
+                    return this.loadMap(name + '.json')
+                }
+                console.warn(`Map file not found: ${filePath}`)
+                return
+            }
+
+            const raw = fs.readFileSync(filePath, 'utf8')
+            const map = JSON.parse(raw)
+
+            // Load walls if provided
+            this.walls = []
+            if (Array.isArray(map.walls)) {
+                for (const w of map.walls) {
+                    // Expect wall objects to have x1,y1,x2,y2,solid
+                    const wall = new Wall(w.x1, w.y1, w.x2, w.y2, !!w.solid)
+                    this.walls.push(wall)
+                }
+            }
+
+            this.bombs = []
+            if (Array.isArray(map.bombs)) {
+                for (const b of map.bombs) {
+                    const bomb = new Bomb(b.x, b.y, false)
+                    this.bombs.push(bomb)
+                }
+            }
+
+            this.floorAreas = []
+            if (Array.isArray(map.floorAreas)) {
+                for (const f of map.floorAreas) {
+                    const floorArea = new FloorArea(f.x1, f.y1, f.x2, f.y2)
+                    this.floorAreas.push(floorArea)
+                }
+            }
+
+            // clear bullets
+            this.bullets = []
+
+            console.log(`Loaded map ${filePath}`)
+        }
+        catch (e) {
+            console.error('Failed to load map', e)
+        }
+    }
+
     // Per-player serialization: only include players with line of sight
     serializeFor(player: Player): GameState {
         // Only show players with line of sight
@@ -195,6 +254,8 @@ export default class Match {
             playersInfo: players,
             bullets: visibleBullets,
             walls: this.walls,
+            floorAreas: this.floorAreas,
+            bombs: this.bombs,
             winner: this.winner?.serialize() || null
         }
     }
@@ -317,6 +378,7 @@ export function findMatch(mode: number): Match {
     let foo = matches.find(m => m.mode == mode && m.waiting && m.players.length < m.mode * 2)
 
     if (!foo) foo = new Match(mode, 'LMS') // Make a new match if none found
+    foo.loadMap('clubhouse')
     //! Change this later
 
     console.log(`Found match.`)
@@ -329,5 +391,7 @@ export interface GameState {
     playersInfo: any[]
     bullets: SerializedBullet[]
     walls: Wall[]
+    bombs: Bomb[]
+    floorAreas: FloorArea[]
     winner: SerializedPlayer | null
 }

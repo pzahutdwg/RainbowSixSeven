@@ -1,7 +1,9 @@
+import Map from "../../src/map.js"
 import Bomb from "./bomb.js"
 import Camera from "./camera.js"
 import FloorArea from "./floorArea.js"
 import Mouse from "./mouse.js"
+import { socket } from "./requirements.js"
 import Wall from "./wall.js"
 
 const canvas = document.getElementById('canvas') as HTMLCanvasElement
@@ -33,6 +35,14 @@ let walls: Wall[] = []
 let bombs: Bomb[] = []
 let floorAreas: FloorArea[] = []
 
+type Constructor<T extends object> = {
+    prototype: T
+}
+
+function hydrateEntity<T extends object>(constructor: Constructor<T>, data: Partial<T>): T {
+    return Object.assign(Object.create(constructor.prototype), data)
+}
+
 function getCanvasMousePosition() {
     const rect = canvas.getBoundingClientRect()
 
@@ -46,6 +56,48 @@ function snapToCell(value: number, gridSize: number) {
     // return snapped pixel coordinate in world space
     return Math.floor(value / gridSize) * gridSize
 }
+
+/*
+name: string
+walls: Wall[]
+floorAreas: any[]
+bombs: Bomb[]
+*/
+
+const saveBtn = document.getElementById('save') as HTMLButtonElement
+const saveName = document.getElementById('saveName') as HTMLInputElement
+
+saveBtn.addEventListener('click', (e) => {
+    socket.emit('saveMap', {
+        name: saveName.value,
+        walls: walls,
+        floorAreas: floorAreas,
+        bombs: bombs
+    })
+})
+
+const loadBtn = document.getElementById('load') as HTMLButtonElement
+const loadName = document.getElementById('loadName') as HTMLInputElement
+
+loadBtn.addEventListener('click', (e) => {
+    socket.emit('requestMap', loadName.value.trim())
+})
+
+socket.on('loadMap', (map: Map | null) => {
+    if (!map) {
+        alert(`Map "${loadName.value.trim()}" was not found.`)
+        return
+    }
+
+    walls = (map.walls ?? []).map((wall) => hydrateEntity(Wall, wall))
+    floorAreas = (map.floorAreas ?? []).map((floorArea) => hydrateEntity(FloorArea, floorArea))
+    bombs = (map.bombs ?? []).map((bomb) => hydrateEntity(Bomb, bomb))
+
+    if (map.name) {
+        saveName.value = map.name
+        loadName.value = map.name
+    }
+})
 
 function main() {
     ctx.fillStyle = 'grey'

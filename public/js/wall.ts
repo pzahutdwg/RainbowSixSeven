@@ -31,8 +31,8 @@ export default class Wall {
         ctx.fillRect(
             this.x1 * 50 - offX,
             this.y1 * 50 - offY,
-            ((this.x2 - this.x1) + 1) * 50,
-            ((this.y2 - this.y1) + 1) * 50
+            (((this.x2 - this.x1) + 1) * 50) + 1,
+            (((this.y2 - this.y1) + 1) * 50) + 1
         )
     }
 }

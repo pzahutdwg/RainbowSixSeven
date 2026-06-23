@@ -1,5 +1,6 @@
 
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
@@ -10,6 +11,8 @@ import type { Socket } from 'socket.io';
 import Config from './src/config.js'
 import Player from './src/player.js'
 import Match from './src/match.js'
+import Map from './src/map.js';
+import saveMap from './src/saveMap.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -109,6 +112,42 @@ io.on('connection', (socket: Socket) => {
         }
         io.emit('playersOnline', players.filter(p => p.active).length);
     });
+
+    socket.on('saveMap', (map: Map) => {
+        saveMap(map)
+    })
+
+    socket.on('requestMap', (name: string) => {
+        const requestedName = String(name ?? '').trim();
+
+        if (!requestedName) {
+            socket.emit('loadMap', null);
+            return;
+        }
+
+        const mapsDir = path.join(process.cwd(), 'maps');
+        const normalizedName = path.basename(requestedName);
+        const candidates = normalizedName.endsWith('.json')
+            ? [normalizedName]
+            : [normalizedName, `${normalizedName}.json`];
+
+        const mapPath = candidates
+            .map(candidate => path.join(mapsDir, candidate))
+            .find(candidatePath => fs.existsSync(candidatePath) && fs.statSync(candidatePath).isFile());
+
+        if (!mapPath) {
+            socket.emit('loadMap', null);
+            return;
+        }
+
+        try {
+            const mapData = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
+            socket.emit('loadMap', mapData);
+        } catch (error) {
+            console.error(`Failed to read map at ${mapPath}:`, error);
+            socket.emit('loadMap', null);
+        }
+    })
 });
 
 httpServer.listen(PORT, () => {

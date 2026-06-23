@@ -1,5 +1,5 @@
 import Camera from "./camera.js"
-import { ctx } from "./main.js"
+import { ctx, floorAreas } from "./main.js"
 
 export default class FloorArea {
     x1: number
@@ -12,6 +12,7 @@ export default class FloorArea {
         this.y1 = Math.min(y1, y2)
         this.x2 = Math.max(x1, x2)
         this.y2 = Math.max(y1, y2)
+        floorAreas.push(this)
     }
 
     draw(camera: Camera | null = null) {
@@ -27,8 +28,8 @@ export default class FloorArea {
         ctx.fillRect(
             this.x1 * 50 - offX,
             this.y1 * 50 - offY,
-            ((this.x2 - this.x1) + 1) * 50,
-            ((this.y2 - this.y1) + 1) * 50
+            (((this.x2 - this.x1) + 1) * 50) + 1,
+            (((this.y2 - this.y1) + 1) * 50) + 1
         )
     }
 }
