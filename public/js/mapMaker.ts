@@ -5,6 +5,7 @@ import FloorArea from "./floorArea.js"
 import Mouse from "./mouse.js"
 import { socket } from "./requirements.js"
 import Wall from "./wall.js"
+import { SpawnArea } from "../../src/map.js"
 
 const canvas = document.getElementById('canvas') as HTMLCanvasElement
 const ctx = canvas.getContext("2d") as CanvasRenderingContext2D
@@ -67,10 +68,15 @@ let dragStartX: number | null = null
 let dragStartY: number | null = null
 let dragEndX: number | null = null
 let dragEndY: number | null = null
+let spawnAreaRadius: number = 10
+let spawnAreaDragStartRadius: number = spawnAreaRadius
 
 let walls: Wall[] = []
 let bombs: Bomb[] = []
 let floorAreas: FloorArea[] = []
+let spawnAreas: SpawnArea[] = []
+
+const spawnAreaTeam = document.getElementById('spawnAreaTeam') as HTMLInputElement
 
 type Constructor<T extends object> = {
     prototype: T
@@ -109,7 +115,8 @@ saveBtn.addEventListener('click', (e) => {
         name: saveName.value,
         walls: walls,
         floorAreas: floorAreas,
-        bombs: bombs
+        bombs: bombs,
+        spawnAreas: spawnAreas
     }, (response: { ok: boolean; error?: string }) => {
         if (!response?.ok) {
             alert(`Failed to save map: ${response?.error ?? 'unknown error'}`)
@@ -136,6 +143,7 @@ socket.on('loadMap', (map: Map | null) => {
     walls = (map.walls ?? []).map((wall) => hydrateEntity(Wall, wall))
     floorAreas = (map.floorAreas ?? []).map((floorArea) => hydrateEntity(FloorArea, floorArea))
     bombs = (map.bombs ?? []).map((bomb) => hydrateEntity(Bomb, bomb))
+    spawnAreas = (map.spawnAreas ?? []) as SpawnArea[]
 
     if (map.name) {
         saveName.value = map.name
@@ -172,9 +180,51 @@ function main() {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.42)'
     ctx.fillRect((hoveredCellX * gridSize - MainCamera.x) * MainCamera.scale, (hoveredCellY * gridSize - MainCamera.y) * MainCamera.scale, scaledGridSize, scaledGridSize)
 
-    if (mouse.left && !dragging && placeType.value != 'bomb' &&
+    if (
+        mouse.middle && !dragging &&
+        placeType.value == 'spawnArea' &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
-        getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height) {
+        getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
+    ) {
+        dragging = true
+        dragStartX = worldMouseX
+        dragStartY = worldMouseY
+        spawnAreaDragStartRadius = spawnAreaRadius
+    }
+
+    if (
+        dragging && mouse.middle &&
+        placeType.value == 'spawnArea' &&
+        Number.isFinite(dragStartX) && Number.isFinite(dragStartY) &&
+        getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
+        getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
+    ) {
+        spawnAreaRadius = Math.max(
+            10,
+            spawnAreaDragStartRadius + (worldMouseX - dragStartX!)
+        )
+    }
+
+    if (
+        dragging && !mouse.middle &&
+        placeType.value == 'spawnArea' &&
+        Number.isFinite(dragStartX) && Number.isFinite(dragStartY) &&
+        getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
+        getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
+    ) {
+        dragging = false
+        spawnAreaRadius = Math.max(
+            10,
+            spawnAreaDragStartRadius + (worldMouseX - dragStartX!)
+        )
+    }
+
+    if (
+        mouse.left && !dragging &&
+        placeType.value != 'bomb' && placeType.value != 'spawnArea' &&
+        getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
+        getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
+    ) {
 
         dragging = true
         // store start in world coordinates on the grid
@@ -184,9 +234,13 @@ function main() {
         dragEndY = null
     }
 
-    if (dragging && !mouse.left && placeType.value != 'bomb' && Number.isFinite(dragStartX) && Number.isFinite(dragStartY) &&
+    if (
+        dragging && !mouse.left &&
+        placeType.value != 'bomb' && placeType.value != 'spawnArea' &&
+        Number.isFinite(dragStartX) && Number.isFinite(dragStartY) &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
-        getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height) {
+        getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
+    ) {
 
         dragging = false
         dragEndX = hoveredCellX
@@ -211,6 +265,12 @@ function main() {
                 return !overlaps // Keep bombs that don't overlap
             })
 
+            // Remove walls that overlap with erased area
+            walls = walls.filter(wall => {
+                const overlaps = !(wall.x2 < minX || wall.x1 > maxX || wall.y2 < minY || wall.y1 > maxY)
+                return !overlaps
+            })
+
             // Remove floor areas that overlap with erased area
             floorAreas = floorAreas.filter(area => {
                 const areaMinX = area.x1
@@ -223,11 +283,7 @@ function main() {
                 return !overlaps // Keep areas that don't overlap
             })
 
-            // Remove walls that overlap with erased area
-            walls = walls.filter(wall => {
-                const overlaps = !(wall.x2 < minX || wall.x1 > maxX || wall.y2 < minY || wall.y1 > maxY)
-                return !overlaps
-            })
+
         } else if (placeType.value === 'wall') {
             // walls stored in world coordinates
             walls.push(new Wall(
@@ -248,10 +304,19 @@ function main() {
         }
     }
 
-    if (mouse.click && placeType.value == 'bomb' &&
+    if (mouse.click &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height) {
-        bombs.push(new Bomb(hoveredCellX, hoveredCellY))
+        if (placeType.value == 'bomb') bombs.push(new Bomb(hoveredCellX, hoveredCellY))
+        if (placeType.value == 'spawnArea') {
+            spawnAreas.push({
+                centerX: hoveredCellX * 50,
+                centerY: hoveredCellY * 50,
+                radius: spawnAreaRadius,
+                team: spawnAreaTeam.value.trim(),
+            })
+        }
+
     }
 
     mouse.click = false
@@ -259,6 +324,21 @@ function main() {
     // Draw
     for (let floorArea of floorAreas) {
         floorArea.draw(MainCamera)
+    }
+
+    for (let spawnArea of spawnAreas) {
+        const spawnAreaX = (spawnArea.centerX - MainCamera.x) * MainCamera.scale
+        const spawnAreaY = (spawnArea.centerY - MainCamera.y) * MainCamera.scale
+        const spawnAreaRadius = spawnArea.radius * MainCamera.scale
+
+        ctx.fillStyle = 'rgba(255, 0, 0, 0.1)'
+        ctx.beginPath()
+        ctx.arc(spawnAreaX, spawnAreaY, spawnAreaRadius, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.strokeStyle = 'rgba(255, 0, 0, 0.5)'
+        ctx.beginPath()
+        ctx.arc(spawnAreaX, spawnAreaY, spawnAreaRadius, 0, Math.PI * 2)
+        ctx.stroke()
     }
 
     for (let wall of walls) {
@@ -288,7 +368,7 @@ function main() {
     }
 
     // Draw a highlighted box to show drag area
-    if (dragging && Number.isFinite(dragStartX) && Number.isFinite(dragStartY)) {
+    if (dragging && Number.isFinite(dragStartX) && Number.isFinite(dragStartY) && placeType.value != 'spawnArea') {
         const previewMinX = Math.min(dragStartX!, hoveredCellX) * gridSize
         const previewMinY = Math.min(dragStartY!, hoveredCellY) * gridSize
         const previewWidth = (Math.abs(hoveredCellX - dragStartX!) + 1) * gridSize
@@ -303,11 +383,22 @@ function main() {
         )
     }
 
-    // Draw a circle to represent the size of a player
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'
-    ctx.beginPath()
-    ctx.arc(canvasMouseX, canvasMouseY, 50 * MainCamera.scale, 0, Math.PI * 2)
-    ctx.stroke()
+    // Draw a circle to represent the size of a player, or draw a circle to represent the spawn area
+    if (placeType.value == 'spawnArea') {
+        ctx.fillStyle = 'rgba(255, 0, 0, 0.1)'
+        ctx.beginPath()
+        ctx.arc(canvasMouseX, canvasMouseY, spawnAreaRadius * MainCamera.scale, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.strokeStyle = 'rgba(255, 0, 0, 0.5)'
+        ctx.beginPath()
+        ctx.arc(canvasMouseX, canvasMouseY, spawnAreaRadius * MainCamera.scale, 0, Math.PI * 2)
+        ctx.stroke()
+    } else {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'
+        ctx.beginPath()
+        ctx.arc(canvasMouseX, canvasMouseY, 50 * MainCamera.scale, 0, Math.PI * 2)
+        ctx.stroke()
+    }
 
     requestAnimationFrame(main)
 }

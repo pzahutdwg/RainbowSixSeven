@@ -43,8 +43,6 @@ export default class Match {
         LMS (Last Man Standing): Last player alive wins. Players do not respawn
         */
         matches.push(this)
-        this.walls.push(new Wall(2, 0, 2, 5, true)) //! Delete this later
-        this.walls.push(new Wall(10, 0, 10, 5, false)) //! Delete this later
     }
 
     join(player: Player) {
@@ -67,7 +65,7 @@ export default class Match {
         if (this.players.length == this.mode * 2) {
             console.log(`Enough players in match.`)
             this.players.forEach(p => p.socket.emit('starting'))
-            this.startCountdown = setTimeout(this.start.bind(this), 5 * 1000)
+            if (!this.startCountdown) this.startCountdown = setTimeout(this.start.bind(this), 5 * 1000)
             this.waiting = false
         }
 
@@ -183,15 +181,13 @@ export default class Match {
 
     start() {
         this.players.forEach(p => {
+            this.loadMap('clubhouse') //! Change this later
+
             p.inGame = true
             p.dead = false
             p.keys = {}
             p.leftMouseDown = false
             p.socket.emit('started')
-
-            const spawnLoc = this.findSpawnLocation()
-            p.x = spawnLoc.x
-            p.y = spawnLoc.y
 
             //! Change this to make it so players choose their own ops
             p.operator = new Guy()
@@ -235,6 +231,7 @@ export default class Match {
                 }
             }
 
+            // then bombs
             this.bombs = []
             if (Array.isArray(map.bombs)) {
                 for (const b of map.bombs) {
@@ -243,6 +240,7 @@ export default class Match {
                 }
             }
 
+            // and floor areas
             this.floorAreas = []
             if (Array.isArray(map.floorAreas)) {
                 for (const f of map.floorAreas) {
@@ -251,8 +249,33 @@ export default class Match {
                 }
             }
 
-            // clear bullets
+            // Clear bullets
             this.bullets = []
+
+            // Move players to their spawn locations.
+            if (Array.isArray(map.spawnAreas)) {
+                for (let player of this.players) {
+                    for (let sl of map.spawnAreas) {
+                        if (sl.team == player.team) {
+                            // Place the player to any position inside of the spawn location
+                            const angle = Math.random() * 2 * Math.PI
+                            const distance = Math.random() * sl.radius
+                            player.x = sl.centerX + distance * Math.cos(angle)
+                            player.y = sl.centerY + distance * Math.sin(angle)
+
+                            console.log(`Player ${player.id} spawned at (${player.x}, ${player.y}).`)
+
+                            break
+                        }
+                    }
+                }
+            } else {
+                for (let p of this.players) {
+                    const spawnLoc = this.findSpawnLocation()
+                    p.x = spawnLoc.x
+                    p.y = spawnLoc.y
+                }
+            }
 
             console.log(`Loaded map ${filePath}`)
         }
@@ -289,6 +312,16 @@ export default class Match {
         }
     }
 }
+
+/*
+::::::::::: ::::    ::: ::::::::::: :::::::::: :::::::::   ::::::::  :::::::::: :::::::: :::::::::::
+    :+:     :+:+:   :+:     :+:     :+:        :+:    :+: :+:    :+: :+:       :+:    :+:    :+:
+    +:+     :+:+:+  +:+     +:+     +:+        +:+    +:+ +:+        +:+       +:+           +:+
+    +#+     +#+ +:+ +#+     +#+     +#++:++#   +#++:++#:  +#++:++#++ +#++:++#  +#+           +#+
+    +#+     +#+  +#+#+#     +#+     +#+        +#+    +#+        +#+ +#+       +#+           +#+
+    #+#     #+#   #+#+#     #+#     #+#        #+#    #+# #+#    #+# #+#       #+#    #+#    #+#
+########### ###    ####     ###     ########## ###    ###  ########  ########## ########     ###
+*/
 
 // Returns true if player has line of sight to any part of the bullet's segment
 function hasLineOfSightToBullet(player: Player, bullet: Bullet, walls: Wall[]): boolean {
@@ -407,7 +440,6 @@ export function findMatch(mode: number): Match {
     let foo = matches.find(m => m.mode == mode && m.waiting && m.players.length < m.mode * 2)
 
     if (!foo) foo = new Match(mode, 'LMS') // Make a new match if none found
-    foo.loadMap('clubhouse')
     //! Change this later
 
     console.log(`Found match.`)

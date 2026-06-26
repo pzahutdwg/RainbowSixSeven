@@ -25,10 +25,15 @@
                 <option value="floor area">Floor Area</option>
                 <option value="bomb">Bomb</option>
                 <option value="erase">Eraser</option>
+                <option value="spawnArea">Spawn Area</option>
             </select>
 
             <label for="destructibleWalls">Walls destructible:</label>
             <input id="destructibleWalls" name="destructibleWalls" type="checkbox" checked>
+
+            <label for="sat">Spawn Area Teams:</label>
+            <input name='sat' id="spawnAreaTeam" type="text" value="any"
+                placeholder="Teams that can use this spawn area.">
         </div>
 
         <button id="save">Save</button>
