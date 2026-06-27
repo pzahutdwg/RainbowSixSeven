@@ -255,8 +255,9 @@ export default class Match {
             // Move players to their spawn locations.
             if (Array.isArray(map.spawnAreas)) {
                 for (let player of this.players) {
+                    shuffleArray(map.spawnAreas)
                     for (let sl of map.spawnAreas) {
-                        if (sl.team == player.team) {
+                        if (sl.team == player.team || sl.team == 'any') {
                             // Place the player to any position inside of the spawn location
                             const angle = Math.random() * 2 * Math.PI
                             const distance = Math.random() * sl.radius
@@ -455,4 +456,15 @@ export interface GameState {
     bombs: Bomb[]
     floorAreas: FloorArea[]
     winner: SerializedPlayer | null
+}
+
+function shuffleArray(array: any[]) {
+    for (let i = array.length - 1; i > 0; i--) {
+        // Pick a random index from 0 to i
+        const j = Math.floor(Math.random() * (i + 1));
+
+        // Swap elements array[i] and array[j]
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
 }

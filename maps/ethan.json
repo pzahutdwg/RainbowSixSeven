@@ -1,0 +1,429 @@
+{
+  "name": "ethan",
+  "walls": [
+    {
+      "x1": 14,
+      "y1": 8,
+      "x2": 24,
+      "y2": 8,
+      "destructible": true
+    },
+    {
+      "x1": 28,
+      "y1": 8,
+      "x2": 36,
+      "y2": 8,
+      "destructible": true
+    },
+    {
+      "x1": 37,
+      "y1": 8,
+      "x2": 39,
+      "y2": 8,
+      "destructible": true
+    },
+    {
+      "x1": 39,
+      "y1": 4,
+      "x2": 39,
+      "y2": 4,
+      "destructible": true
+    },
+    {
+      "x1": 35,
+      "y1": 4,
+      "x2": 38,
+      "y2": 4,
+      "destructible": true
+    },
+    {
+      "x1": 28,
+      "y1": 4,
+      "x2": 31,
+      "y2": 4,
+      "destructible": true
+    },
+    {
+      "x1": 14,
+      "y1": 4,
+      "x2": 24,
+      "y2": 4,
+      "destructible": true
+    },
+    {
+      "x1": 30,
+      "y1": -4,
+      "x2": 30,
+      "y2": 3,
+      "destructible": true
+    },
+    {
+      "x1": 16,
+      "y1": -4,
+      "x2": 29,
+      "y2": -4,
+      "destructible": true
+    },
+    {
+      "x1": 16,
+      "y1": -3,
+      "x2": 16,
+      "y2": 3,
+      "destructible": true
+    },
+    {
+      "x1": 31,
+      "y1": -4,
+      "x2": 56,
+      "y2": -4,
+      "destructible": true
+    },
+    {
+      "x1": 40,
+      "y1": 4,
+      "x2": 43,
+      "y2": 4,
+      "destructible": true
+    },
+    {
+      "x1": 43,
+      "y1": -3,
+      "x2": 43,
+      "y2": 3,
+      "destructible": true
+    },
+    {
+      "x1": 40,
+      "y1": 8,
+      "x2": 43,
+      "y2": 8,
+      "destructible": true
+    },
+    {
+      "x1": 43,
+      "y1": 9,
+      "x2": 43,
+      "y2": 15,
+      "destructible": true
+    },
+    {
+      "x1": 44,
+      "y1": 15,
+      "x2": 58,
+      "y2": 15,
+      "destructible": true
+    },
+    {
+      "x1": 57,
+      "y1": -4,
+      "x2": 58,
+      "y2": -4,
+      "destructible": true
+    },
+    {
+      "x1": 58,
+      "y1": -3,
+      "x2": 58,
+      "y2": 14,
+      "destructible": true
+    },
+    {
+      "x1": 51,
+      "y1": 10,
+      "x2": 56,
+      "y2": 12,
+      "destructible": true
+    },
+    {
+      "x1": 44,
+      "y1": 12,
+      "x2": 45,
+      "y2": 14,
+      "destructible": true
+    },
+    {
+      "x1": 44,
+      "y1": -3,
+      "x2": 57,
+      "y2": -2,
+      "destructible": true
+    },
+    {
+      "x1": 34,
+      "y1": 9,
+      "x2": 34,
+      "y2": 20,
+      "destructible": true
+    },
+    {
+      "x1": 16,
+      "y1": 20,
+      "x2": 33,
+      "y2": 20,
+      "destructible": true
+    },
+    {
+      "x1": 16,
+      "y1": 9,
+      "x2": 16,
+      "y2": 19,
+      "destructible": true
+    },
+    {
+      "x1": 18,
+      "y1": 15,
+      "x2": 19,
+      "y2": 18,
+      "destructible": true
+    },
+    {
+      "x1": 39,
+      "y1": -2,
+      "x2": 41,
+      "y2": 2,
+      "destructible": true
+    },
+    {
+      "x1": 28,
+      "y1": -3,
+      "x2": 29,
+      "y2": 3,
+      "destructible": true
+    },
+    {
+      "x1": 16,
+      "y1": -9,
+      "x2": 16,
+      "y2": -5,
+      "destructible": true
+    },
+    {
+      "x1": -7,
+      "y1": -8,
+      "x2": -7,
+      "y2": 15,
+      "destructible": true
+    },
+    {
+      "x1": -6,
+      "y1": 15,
+      "x2": 9,
+      "y2": 15,
+      "destructible": true
+    },
+    {
+      "x1": 3,
+      "y1": 1,
+      "x2": 3,
+      "y2": 3,
+      "destructible": true
+    },
+    {
+      "x1": 3,
+      "y1": -8,
+      "x2": 3,
+      "y2": -3,
+      "destructible": true
+    },
+    {
+      "x1": 3,
+      "y1": 4,
+      "x2": 6,
+      "y2": 4,
+      "destructible": true
+    },
+    {
+      "x1": 12,
+      "y1": 4,
+      "x2": 13,
+      "y2": 4,
+      "destructible": true
+    },
+    {
+      "x1": 4,
+      "y1": -8,
+      "x2": 5,
+      "y2": -3,
+      "destructible": true
+    },
+    {
+      "x1": 9,
+      "y1": -5,
+      "x2": 11,
+      "y2": 0,
+      "destructible": true
+    },
+    {
+      "x1": 6,
+      "y1": -8,
+      "x2": 15,
+      "y2": -7,
+      "destructible": true
+    },
+    {
+      "x1": 14,
+      "y1": -6,
+      "x2": 15,
+      "y2": 3,
+      "destructible": true
+    },
+    {
+      "x1": -3,
+      "y1": 7,
+      "x2": -1,
+      "y2": 12,
+      "destructible": true
+    },
+    {
+      "x1": 10,
+      "y1": 15,
+      "x2": 10,
+      "y2": 20,
+      "destructible": true
+    },
+    {
+      "x1": 14,
+      "y1": 15,
+      "x2": 14,
+      "y2": 20,
+      "destructible": true
+    },
+    {
+      "x1": 15,
+      "y1": 15,
+      "x2": 15,
+      "y2": 15,
+      "destructible": true
+    },
+    {
+      "x1": 0,
+      "y1": -9,
+      "x2": 15,
+      "y2": -9,
+      "destructible": true
+    },
+    {
+      "x1": -7,
+      "y1": -9,
+      "x2": -4,
+      "y2": -9,
+      "destructible": true
+    }
+  ],
+  "floorAreas": [
+    {
+      "x1": -6,
+      "y1": -8,
+      "x2": 16,
+      "y2": 14
+    },
+    {
+      "x1": 17,
+      "y1": -3,
+      "x2": 33,
+      "y2": 19
+    },
+    {
+      "x1": 34,
+      "y1": -3,
+      "x2": 57,
+      "y2": 7
+    },
+    {
+      "x1": 44,
+      "y1": 8,
+      "x2": 57,
+      "y2": 14
+    },
+    {
+      "x1": 11,
+      "y1": 15,
+      "x2": 13,
+      "y2": 20
+    },
+    {
+      "x1": -6,
+      "y1": -14,
+      "x2": 4,
+      "y2": -9
+    }
+  ],
+  "bombs": [
+    {
+      "x": 0,
+      "y": 11
+    },
+    {
+      "x": 7,
+      "y": -6
+    }
+  ],
+  "spawnAreas": [
+    {
+      "centerX": 600,
+      "centerY": 1250,
+      "radius": 201.84904267024217,
+      "team": "team1"
+    },
+    {
+      "centerX": 300,
+      "centerY": 1200,
+      "radius": 201.84904267024217,
+      "team": "team1"
+    },
+    {
+      "centerX": 850,
+      "centerY": 1250,
+      "radius": 201.84904267024217,
+      "team": "team1"
+    },
+    {
+      "centerX": -550,
+      "centerY": -750,
+      "radius": 218.25911434429622,
+      "team": "team1"
+    },
+    {
+      "centerX": -200,
+      "centerY": -950,
+      "radius": 218.25911434429622,
+      "team": "team1"
+    },
+    {
+      "centerX": 200,
+      "centerY": -950,
+      "radius": 218.25911434429622,
+      "team": "team1"
+    },
+    {
+      "centerX": 550,
+      "centerY": -750,
+      "radius": 218.25911434429622,
+      "team": "team1"
+    },
+    {
+      "centerX": 1300,
+      "centerY": 700,
+      "radius": 237.93593923355206,
+      "team": "team2"
+    },
+    {
+      "centerX": -100,
+      "centerY": 100,
+      "radius": 178.90546456578534,
+      "team": "team2"
+    },
+    {
+      "centerX": 400,
+      "centerY": 450,
+      "radius": 214.70925730917588,
+      "team": "team2"
+    },
+    {
+      "centerX": 2550,
+      "centerY": 200,
+      "radius": 256.99453495053217,
+      "team": "team2"
+    }
+  ]
+}
