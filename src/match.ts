@@ -181,7 +181,7 @@ export default class Match {
 
     start() {
         this.players.forEach(p => {
-            this.loadMap('ethan') //! Change this later
+            this.loadMap('clubhouse') //! Change this later
 
             p.inGame = true
             p.dead = false
@@ -225,8 +225,9 @@ export default class Match {
             this.walls = []
             if (Array.isArray(map.walls)) {
                 for (const w of map.walls) {
-                    // Expect wall objects to have x1,y1,x2,y2,solid
-                    const wall = new Wall(w.x1, w.y1, w.x2, w.y2, !!w.solid)
+                    // Expect wall objects to have x1,y1,x2,y2,solid,color
+                    console.log(w.color)
+                    const wall = new Wall(w.x1, w.y1, w.x2, w.y2, !!w.destructible, w.color)
                     this.walls.push(wall)
                 }
             }
@@ -244,7 +245,7 @@ export default class Match {
             this.floorAreas = []
             if (Array.isArray(map.floorAreas)) {
                 for (const f of map.floorAreas) {
-                    const floorArea = new FloorArea(f.x1, f.y1, f.x2, f.y2)
+                    const floorArea = new FloorArea(f.x1, f.y1, f.x2, f.y2, f.color)
                     this.floorAreas.push(floorArea)
                 }
             }

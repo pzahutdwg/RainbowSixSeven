@@ -28,7 +28,7 @@ function isTypingTarget(target: EventTarget | null) {
 }
 
 document.addEventListener('keydown', (e) => {
-    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return
+    // if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return
     if (isTypingTarget(e.target)) return
 
     e.preventDefault()
@@ -36,7 +36,7 @@ document.addEventListener('keydown', (e) => {
 })
 
 document.addEventListener('keyup', (e) => {
-    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return
+    // if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return
     if (isTypingTarget(e.target)) return
 
     e.preventDefault()
@@ -109,6 +109,7 @@ window.addEventListener('beforeunload', (event) => {
 
 const saveBtn = document.getElementById('save') as HTMLButtonElement
 const saveName = document.getElementById('saveName') as HTMLInputElement
+const placeColor = document.getElementById('placeColor') as HTMLInputElement
 
 saveBtn.addEventListener('click', (e) => {
     socket.emit('saveMap', {
@@ -154,10 +155,10 @@ socket.on('loadMap', (map: Map | null) => {
 function main() {
     const arrowPanSpeed = 12 / MainCamera.scale
 
-    if (arrowKeys.ArrowLeft) MainCamera.x -= arrowPanSpeed
-    if (arrowKeys.ArrowRight) MainCamera.x += arrowPanSpeed
-    if (arrowKeys.ArrowUp) MainCamera.y -= arrowPanSpeed
-    if (arrowKeys.ArrowDown) MainCamera.y += arrowPanSpeed
+    // if (arrowKeys.ArrowLeft) MainCamera.x -= arrowPanSpeed
+    // if (arrowKeys.ArrowRight) MainCamera.x += arrowPanSpeed
+    // if (arrowKeys.ArrowUp) MainCamera.y -= arrowPanSpeed
+    // if (arrowKeys.ArrowDown) MainCamera.y += arrowPanSpeed
 
     ctx.fillStyle = 'grey'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -298,6 +299,7 @@ function main() {
                 dragEndX!,
                 dragEndY!,
                 destructibleWalls.checked,
+                placeColor.value
             ))
         } else if (placeType.value === 'floor area') {
             // floor areas stored in world coordinates
@@ -306,6 +308,7 @@ function main() {
                 dragStartY!,
                 dragEndX!,
                 dragEndY!,
+                placeColor.value
             ))
         }
     }

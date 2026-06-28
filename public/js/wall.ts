@@ -7,13 +7,15 @@ export default class Wall {
     x2: number
     y2: number
     destructible: boolean
+    color: string
 
-    constructor(x1: number, y1: number, x2: number, y2: number, destructible: boolean) {
+    constructor(x1: number, y1: number, x2: number, y2: number, destructible: boolean, color: string = '') {
         this.x1 = Math.min(x1, x2)
         this.y1 = Math.min(y1, y2)
         this.x2 = Math.max(x1, x2)
         this.y2 = Math.max(y1, y2)
         this.destructible = destructible
+        this.color = color
         walls.push(this)
     }
 
@@ -29,7 +31,7 @@ export default class Wall {
             scale = camera.scale
         }
 
-        ctx.fillStyle = '#462d11'
+        ctx.fillStyle = this.color ? this.color : '#462d11'
         ctx.fillRect(
             (this.x1 * 50 - offX) * scale,
             (this.y1 * 50 - offY) * scale,

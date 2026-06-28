@@ -96,7 +96,7 @@ socket.on('gameState', (state: GameState) => {
     // Walls (compare by coordinates x1, x2, y1, y2)
     for (let wall of state.walls) {
         if (!walls.some(w => w.x1 === wall.x1 && w.x2 === wall.x2 && w.y1 === wall.y1 && w.y2 === wall.y2)) {
-            new Wall(wall.x1, wall.y1, wall.x2, wall.y2, wall.destructible)
+            new Wall(wall.x1, wall.y1, wall.x2, wall.y2, wall.destructible, wall.color)
         }
     }
 
@@ -110,7 +110,7 @@ socket.on('gameState', (state: GameState) => {
     // Walls (compare by coordinates x1, x2, y1, y2)
     for (let floorArea of state.floorAreas) {
         if (!floorAreas.some(f => f.x1 === floorArea.x1 && f.x2 === floorArea.x2 && f.y1 === floorArea.y1 && f.y2 === floorArea.y2)) {
-            new FloorArea(floorArea.x1, floorArea.y1, floorArea.x2, floorArea.y2)
+            new FloorArea(floorArea.x1, floorArea.y1, floorArea.x2, floorArea.y2, floorArea.color)
         }
     }
 
