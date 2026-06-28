@@ -283,6 +283,12 @@ function main() {
                 return !overlaps // Keep areas that don't overlap
             })
 
+            spawnAreas = spawnAreas.filter(area => {
+                const distance = Math.sqrt((area.centerX - worldMouseX) ** 2 + (area.centerY - worldMouseY) ** 2)
+                const overlaps = distance <= area.radius
+                return !overlaps
+            })
+
 
         } else if (placeType.value === 'wall') {
             // walls stored in world coordinates
@@ -310,8 +316,8 @@ function main() {
         if (placeType.value == 'bomb') bombs.push(new Bomb(hoveredCellX, hoveredCellY))
         if (placeType.value == 'spawnArea') {
             spawnAreas.push({
-                centerX: hoveredCellX * 50,
-                centerY: hoveredCellY * 50,
+                centerX: worldMouseX,
+                centerY: worldMouseY,
                 radius: spawnAreaRadius,
                 team: spawnAreaTeam.value.trim(),
             })
@@ -331,11 +337,11 @@ function main() {
         const spawnAreaY = (spawnArea.centerY - MainCamera.y) * MainCamera.scale
         const spawnAreaRadius = spawnArea.radius * MainCamera.scale
 
-        ctx.fillStyle = 'rgba(255, 0, 0, 0.1)'
+        ctx.fillStyle = spawnArea.team == 'team1' ? 'rgba(0, 106, 255, 0.4)' : 'rgba(255, 0, 0, 0.1)'
         ctx.beginPath()
         ctx.arc(spawnAreaX, spawnAreaY, spawnAreaRadius, 0, Math.PI * 2)
         ctx.fill()
-        ctx.strokeStyle = 'rgba(255, 0, 0, 0.5)'
+        ctx.strokeStyle = spawnArea.team == 'team1' ? 'rgba(14, 34, 146, 0.75)' : 'rgba(179, 35, 35, 0.75)'
         ctx.beginPath()
         ctx.arc(spawnAreaX, spawnAreaY, spawnAreaRadius, 0, Math.PI * 2)
         ctx.stroke()
@@ -385,11 +391,11 @@ function main() {
 
     // Draw a circle to represent the size of a player, or draw a circle to represent the spawn area
     if (placeType.value == 'spawnArea') {
-        ctx.fillStyle = 'rgba(255, 0, 0, 0.1)'
+        ctx.fillStyle = spawnAreaTeam.value == 'team1' ? 'rgba(0, 106, 255, 0.4)' : 'rgba(255, 0, 0, 0.1)'
         ctx.beginPath()
         ctx.arc(canvasMouseX, canvasMouseY, spawnAreaRadius * MainCamera.scale, 0, Math.PI * 2)
         ctx.fill()
-        ctx.strokeStyle = 'rgba(255, 0, 0, 0.5)'
+        ctx.strokeStyle = spawnAreaTeam.value == 'team1' ? 'rgba(14, 34, 146, 0.75)' : 'rgba(179, 35, 35, 0.75)'
         ctx.beginPath()
         ctx.arc(canvasMouseX, canvasMouseY, spawnAreaRadius * MainCamera.scale, 0, Math.PI * 2)
         ctx.stroke()

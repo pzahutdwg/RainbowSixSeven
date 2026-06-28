@@ -181,7 +181,7 @@ export default class Match {
 
     start() {
         this.players.forEach(p => {
-            this.loadMap('clubhouse') //! Change this later
+            this.loadMap('ethan') //! Change this later
 
             p.inGame = true
             p.dead = false
