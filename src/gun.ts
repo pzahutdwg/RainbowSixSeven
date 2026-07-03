@@ -168,3 +168,21 @@ export class Shotgun extends Gun {
 export class Raygun extends Gun {
     constructor() { super('Raygun', 1000, 1, 0, 1, 0, 100, 0, true, 5000, 750) }
 }
+
+export class Sniper extends Gun {
+    constructor() {
+        super(
+            'Sniper',
+            15,
+            1,
+            0,
+            150,
+            0,
+            300,
+            1000,
+            false,
+            1500,
+            500
+        )
+    }
+}

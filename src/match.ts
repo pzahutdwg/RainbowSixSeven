@@ -181,13 +181,12 @@ export default class Match {
 
     start() {
         this.players.forEach(p => {
-            this.loadMap('clubhouse') //! Change this later
-
+            p.x = 0
+            p.y = 0
             p.inGame = true
             p.dead = false
             p.keys = {}
             p.leftMouseDown = false
-            p.socket.emit('started')
 
             //! Change this to make it so players choose their own ops
             p.operator = new Guy()
@@ -196,8 +195,11 @@ export default class Match {
             p.primary?.beginRack()
         })
 
+        this.loadMap('clubhouse') //! Change this later
+
         // Send initial game state to all players
         this.players.forEach(p => {
+            p.socket.emit('started')
             p.socket.emit('gameState', this.serializeFor(p))
         })
 
@@ -226,7 +228,6 @@ export default class Match {
             if (Array.isArray(map.walls)) {
                 for (const w of map.walls) {
                     // Expect wall objects to have x1,y1,x2,y2,solid,color
-                    console.log(w.color)
                     const wall = new Wall(w.x1, w.y1, w.x2, w.y2, !!w.destructible, w.color)
                     this.walls.push(wall)
                 }

@@ -163,7 +163,6 @@ function main() {
     ########### ###    ####  ########  ###     ### ###       ### ##########
     */
     if (gameState && me) {
-
         let meObj = players.find(p => p.id == (me as any).id)
 
         MainCamera.focus = meObj
