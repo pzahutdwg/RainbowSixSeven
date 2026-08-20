@@ -1,5 +1,6 @@
 import Camera from "./camera.js"
 import { ctx, floorAreas } from "./main.js"
+import { outlineMode } from "./mapMaker.js"
 
 export default class FloorArea {
     x1: number
@@ -29,11 +30,38 @@ export default class FloorArea {
         }
 
         ctx.fillStyle = this.color ? this.color : '#8B7355'
-        ctx.fillRect(
-            (this.x1 * 50 - offX) * scale,
-            (this.y1 * 50 - offY) * scale,
-            ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
-            ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
-        )
+        ctx.strokeStyle = this.color ? this.color : '#8B7355'
+
+        if (outlineMode && outlineMode.checked) {
+            ctx.globalAlpha = .75
+            ctx.fillRect(
+                (this.x1 * 50 - offX) * scale,
+                (this.y1 * 50 - offY) * scale,
+                ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
+                ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
+            )
+            ctx.globalAlpha = 1
+            ctx.strokeRect(
+                (this.x1 * 50 - offX) * scale,
+                (this.y1 * 50 - offY) * scale,
+                ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
+                ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
+            )
+
+            // Draw a small red box in the center of the floor area
+            ctx.fillStyle = 'red'
+            const centerX = ((this.x1 + this.x2 + 1) * 25 - offX) * scale
+            const centerY = ((this.y1 + this.y2 + 1) * 25 - offY) * scale
+            const boxSize = 10 * scale
+            ctx.fillRect(centerX - boxSize / 2, centerY - boxSize / 2, boxSize, boxSize)
+
+        } else {
+            ctx.fillRect(
+                (this.x1 * 50 - offX) * scale,
+                (this.y1 * 50 - offY) * scale,
+                ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
+                ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
+            )
+        }
     }
 }

@@ -152,6 +152,12 @@ socket.on('loadMap', (map: Map | null) => {
     }
 })
 
+const gridColor = document.getElementById('gridColor') as HTMLInputElement
+gridColor.value = 'rgb(150, 150, 150)'
+
+export let blackWalls = document.getElementById('blackWalls') as HTMLInputElement
+export let outlineMode = document.getElementById('outlineMode') as HTMLInputElement
+
 function main() {
     const arrowPanSpeed = 12 / MainCamera.scale
 
@@ -160,7 +166,7 @@ function main() {
     // if (arrowKeys.ArrowUp) MainCamera.y -= arrowPanSpeed
     // if (arrowKeys.ArrowDown) MainCamera.y += arrowPanSpeed
 
-    ctx.fillStyle = 'grey'
+    ctx.fillStyle = gridColor.value
     ctx.fillRect(0, 0, canvas.width, canvas.height)
 
     const gridSize = 50
@@ -362,18 +368,20 @@ function main() {
     ctx.lineWidth = 1;
 
     // Black grid lines
-    for (let x = -offsetX; x <= canvas.width; x += scaledGridSize) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, canvas.height);
-        ctx.stroke();
-    }
+    if (!outlineMode.checked) {
+        for (let x = -offsetX; x <= canvas.width; x += scaledGridSize) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, canvas.height);
+            ctx.stroke();
+        }
 
-    for (let y = -offsetY; y <= canvas.height; y += scaledGridSize) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(canvas.width, y);
-        ctx.stroke();
+        for (let y = -offsetY; y <= canvas.height; y += scaledGridSize) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(canvas.width, y);
+            ctx.stroke();
+        }
     }
 
     // Draw a highlighted box to show drag area

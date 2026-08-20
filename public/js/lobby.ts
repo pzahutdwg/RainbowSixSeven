@@ -39,3 +39,9 @@ socket.on('gameState', (state) => {
 })
 
 socket.emit('requestGameState')
+
+const matchStatusHeader = document.getElementById('matchStatus') as HTMLHeadElement
+
+socket.on('starting', () => {
+    matchStatusHeader.innerText = 'Match starting.'
+})  

@@ -1,5 +1,6 @@
 import Camera from "./camera.js"
 import { canvas, ctx, walls } from "./main.js"
+import { outlineMode } from "./mapMaker.js"
 
 export default class Wall {
     x1: number
@@ -32,11 +33,32 @@ export default class Wall {
         }
 
         ctx.fillStyle = this.color ? this.color : '#462d11'
-        ctx.fillRect(
-            (this.x1 * 50 - offX) * scale,
-            (this.y1 * 50 - offY) * scale,
-            ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
-            ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
-        )
+        ctx.strokeStyle = this.color ? this.color : '#462d11'
+
+        if (outlineMode && outlineMode.checked) {
+            ctx.globalAlpha = .75
+            ctx.fillRect(
+                (this.x1 * 50 - offX) * scale,
+                (this.y1 * 50 - offY) * scale,
+                ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
+                ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
+            )
+
+            ctx.globalAlpha = 1
+            ctx.strokeRect(
+                (this.x1 * 50 - offX) * scale,
+                (this.y1 * 50 - offY) * scale,
+                ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
+                ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
+            )
+
+        } else {
+            ctx.fillRect(
+                (this.x1 * 50 - offX) * scale,
+                (this.y1 * 50 - offY) * scale,
+                ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
+                ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
+            )
+        }
     }
 }

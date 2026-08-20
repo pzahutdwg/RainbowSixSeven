@@ -30,8 +30,17 @@
 
             <input type="color" id="placeColor">
 
-            <label for="destructibleWalls">Walls destructible:</label>
+            <label for="gridColor">Grid Color</label>
+            <input id="gridColor" name="gridColor" type="color">
+
+            <input id="outlineMode" name="outlineMode" type="checkbox">
+            <label for="outlineMode">Enable Outline Rendering?</label>
+
             <input id="destructibleWalls" name="destructibleWalls" type="checkbox" checked>
+            <label for="destructibleWalls">Walls destructible?</label>
+
+            <input id="blackWalls" name="blackWalls" type="checkbox">
+            <label for="blackWalls">Draw All Walls Black?</label>
 
             <label for="sat">Spawn Area Teams:</label>
             <input name='sat' id="spawnAreaTeam" type="text" value="any"

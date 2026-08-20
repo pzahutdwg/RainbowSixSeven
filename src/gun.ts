@@ -154,35 +154,91 @@ rackTime: number
 */
 
 export class Rifle extends Gun {
-    constructor() { super('Rifle', 30, 1, 10, 35, 0, 100, 100, true, 1000, 500) }
+    constructor() {
+        super(
+            'Rifle', // Name
+            30,      // Mag Size
+            1,       // Bullet Count
+            10,      // Bullet Spread
+            35,      // Damage
+            0,       // Damage Variation
+            200,     // Bullet Velocity
+            100,     // Shoot Cooldown
+            true,    // Full Auto
+            1000,    // Reload Time
+            500      // RackTime
+        )
+    }
 }
 
 export class Pistol extends Gun {
-    constructor() { super('Pistol', 10, 1, 5, 25, 0, 50, 100, false, 1000, 250) }
+    constructor() {
+        super(
+            'Pistol', // Name
+            10,       // Mag Size
+            1,        // Bullet Count
+            5,        // Bullet Spread
+            25,       // Damage
+            0,        // Damage Variation
+            50,       // Bullet Velocity
+            100,      // Shoot Cooldown
+            false,    // Full Auto
+            1000,     // Reload Time
+            250       // RackTime
+        )
+    }
 }
 
 export class Shotgun extends Gun {
-    constructor() { super('Shotgun', 8, 10, 20, 10, 0, 100, 300, false, 3000, 750) }
+    constructor() {
+        super(
+            'Shotgun', // Name
+            8,         // Mag Size
+            10,        // Bullet Count
+            20,        // Bullet Spread
+            10,        // Damage
+            0,         // Damage Variation
+            200,       // Bullet Velocity
+            300,       // Shoot Cooldown
+            false,     // Full Auto
+            3000,      // Reload Time
+            750        // RackTime
+        )
+    }
 }
 
 export class Raygun extends Gun {
-    constructor() { super('Raygun', 1000, 1, 0, 1, 0, 100, 0, true, 5000, 750) }
+    constructor() {
+        super(
+            'Raygun', // Name
+            1000,     // Mag Size
+            1,        // Bullet Count
+            0,        // Bullet Spread
+            1,        // Damage
+            0,        // Damage Variation
+            100,      // Bullet Velocity
+            0,        // Shoot Cooldown
+            true,     // Full Auto
+            5000,     // Reload Time
+            750       // RackTime
+        )
+    }
 }
 
 export class Sniper extends Gun {
     constructor() {
         super(
-            'Sniper',
-            15,
-            1,
-            0,
-            150,
-            0,
-            300,
-            1000,
-            false,
-            1500,
-            500
+            'Sniper', // Name
+            15,       // Mag Size
+            1,        // Bullet Count
+            0,        // Bullet Spread
+            150,      // Damage
+            0,        // Damage Variation
+            300,      // Bullet Velocity
+            1000,     // Shoot Cooldown
+            false,    // Full Auto
+            1500,     // Reload Time
+            500       // RackTime
         )
     }
 }

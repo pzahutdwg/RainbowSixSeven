@@ -68,7 +68,7 @@ export default class Match {
         if (this.players.length == this.mode * 2) {
             console.log(`Enough players in match.`)
             this.players.forEach(p => p.socket.emit('starting'))
-            if (!this.startCountdown) this.startCountdown = setTimeout(this.start.bind(this), 5 * 1000)
+            if (!this.startCountdown) this.startCountdown = setTimeout(this.start.bind(this), 10 * 1000)
             this.waiting = false
         }
 
