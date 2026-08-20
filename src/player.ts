@@ -4,7 +4,15 @@ import { findMatch } from "./match.js"
 import Match from "./match.js"
 import Config from "./config.js"
 import Gun, { SerializedGun } from "./gun.js"
-import { Operator } from "./operator.js"
+import { assignOperatorByName, Operator } from "./operator.js"
+let takenPromptIDs: number[] = []
+
+function getGoodID(): number {
+    let id = 1
+    while (takenPromptIDs.includes(id)) id++
+    takenPromptIDs.push(id)
+    return id
+}
 
 export default class Player {
     id: number
@@ -51,6 +59,17 @@ export default class Player {
     }
 
     setupListeners() {
+        this.socket.on('chooseOp', (opName) => {
+            if (this.inGame) return
+            this.operator = assignOperatorByName(opName)
+            console.log(`Player ${this.id} chose ${this.operator.name}`)
+        })
+
+        this.socket.on('requestGameState', () => {
+            if (!this.match) return
+            this.socket.emit('gameState', this.match.serializeFor(this))
+        })
+
         this.socket.on('queue1v1', () => {
             if (this.match) return
             console.log(`Player ${this.id} is queueing a 1v1 match`)
@@ -88,6 +107,18 @@ export default class Player {
     resetSocketListeners() {
         this.socket.removeAllListeners()
         this.setupListeners()
+    }
+
+    prompt(prompt: string): Promise<any> {
+        const id = getGoodID()
+        this.socket.emit('prompt', prompt, id)
+
+        return new Promise(resolve => {
+            this.socket.once('response', (res: any, respId: number) => {
+                if (respId === id) resolve(res)
+                else resolve(null)
+            })
+        })
     }
 
     update() {

@@ -1,0 +1,41 @@
+import GameState from './gameState.js'
+import { me, socket } from './requirements.js'
+let gameState: GameState
+
+const leaderboard = document.getElementById('leaderboard')
+
+function populateLeaderboard(state: GameState) {
+    leaderboard!.innerHTML = ''
+
+    for (let player of state.playersInfo.filter(p => p.team == 'team1')) {
+        let playerDiv = document.createElement('div')
+        playerDiv.innerHTML = `<p>${player.id == (me as any)?.id ? 'You' : player.id}</p>`
+        playerDiv.classList.add('team1')
+        leaderboard!.appendChild(playerDiv)
+    }
+
+    for (let player of state.playersInfo.filter(p => p.team == 'team2')) {
+        let playerDiv = document.createElement('div')
+        playerDiv.innerHTML = `<p>${player.id == (me as any)?.id ? 'You' : player.id}</p>`
+        playerDiv.classList.add('team2')
+        leaderboard!.appendChild(playerDiv)
+    }
+
+    let waitingDiv = document.createElement('div')
+    waitingDiv.innerHTML = `${state.waiting ? 'Waiting for more players...' : 'Starting soon...'}`
+
+    leaderboard?.appendChild(waitingDiv)
+}
+
+const guyBtn = document.getElementById('guy') as HTMLButtonElement
+const otherGuyBtn = document.getElementById('otherGuy') as HTMLButtonElement
+
+guyBtn.addEventListener('click', () => { socket.emit('chooseOp', 'Guy'); console.log('choosing guy') })
+otherGuyBtn.addEventListener('click', () => socket.emit('chooseOp', 'OtherGuy'))
+
+socket.on('gameState', (state) => {
+    gameState = state
+    populateLeaderboard(state)
+})
+
+socket.emit('requestGameState')

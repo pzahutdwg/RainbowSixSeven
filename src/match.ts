@@ -5,7 +5,7 @@ import { matches } from "../index.js"
 import Bullet, { SerializedBullet } from "./bullet.js"
 import Config from "./config.js"
 import { Rifle } from "./gun.js"
-import { Guy } from "./operator.js"
+import { assignOperatorByName, Guy, Operator, operatorOptions } from "./operator.js"
 import Player, { SerializedPlayer } from "./player.js"
 import Wall from "./wall.js"
 import Bomb from "./bomb.js"
@@ -50,6 +50,7 @@ export default class Match {
         if (this.players.some(p => p.id == player.id)) return
 
         this.players.push(player)
+
         player.socket.emit('youJoined')
 
         if (this.team1.length < this.mode) {
@@ -61,6 +62,8 @@ export default class Match {
             this.team2.push(player)
             player.team = 'team2'
         }
+
+        player.socket.emit('redirect', '/lobby')
 
         if (this.players.length == this.mode * 2) {
             console.log(`Enough players in match.`)
@@ -181,6 +184,7 @@ export default class Match {
 
     start() {
         this.players.forEach(p => {
+            p.socket.off('chooseOp', () => { })
             p.x = 0
             p.y = 0
             p.inGame = true
@@ -188,8 +192,7 @@ export default class Match {
             p.keys = {}
             p.leftMouseDown = false
 
-            //! Change this to make it so players choose their own ops
-            p.operator = new Guy()
+            p.operator = !p.operator ? new Guy() : p.operator
             p.operator.setProperties(p)
             p.selectedWeapon = p.primary
             p.primary?.beginRack()
@@ -199,6 +202,7 @@ export default class Match {
 
         // Send initial game state to all players
         this.players.forEach(p => {
+            p.socket.emit('redirect', '/game')
             p.socket.emit('started')
             p.socket.emit('gameState', this.serializeFor(p))
         })

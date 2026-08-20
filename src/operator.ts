@@ -25,3 +25,15 @@ export class Operator {
 export class Guy extends Operator {
     constructor() { super('Guy', new Rifle(), new Pistol(), 100) }
 }
+
+export class OtherGuy extends Operator {
+    constructor() { super('OtherGuy', new Shotgun(), new Pistol(), 100) }
+}
+
+export const operatorOptions = [Guy, OtherGuy]
+
+export function assignOperatorByName(name: string): Operator {
+    let o = operatorOptions.find(o => o.name == name)
+
+    return o ? new o : new Guy
+}

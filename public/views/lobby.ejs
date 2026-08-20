@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/lobby.css">
+    <title>Rainbow Six Seven - IN LOBBY</title>
+
+</head>
+
+<body>
+    <h1>Pew pew kapow</h1>
+    <h2>Waiting to start your match...</h3>
+
+        <div id="opSelect">
+            <h3>Choose your operator:</h3>
+
+            <ul>
+                <li><button id="guy">Guy</button></li>
+                <li><button id="otherGuy">OtherGuy</button></li>
+            </ul>
+
+        </div>
+
+        <div id="leaderboard"></div>
+        <button id="leave">Quit Matchmaking</button>
+
+</body>
+
+<%- include('partials/requirements.ejs') %>
+    <script src="js/lobby.js" type="module"></script>
+
+</html>

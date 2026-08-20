@@ -47,3 +47,8 @@ export let me = null
 socket.on('you', (data) => {
   me = data
 })
+
+socket.on('prompt', (p, id) => {
+  let response = prompt(p)
+  socket.emit('response', response, id)
+})

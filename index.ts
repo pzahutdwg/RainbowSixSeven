@@ -33,17 +33,41 @@ app.use(express.static(publicDir))
 
 app.get('/', (req, res) => {
     // Redirect to game if player is already in an active game
-    let id = req.headers.cookie?.split(';').find(c => c.trim().startsWith('id='));
+    let id = req.headers.cookie?.split(';').find(c => c.trim().startsWith('id='))
+
     if (id) {
-        id = id.split('=')[1];
-        const player = getPlayerById(Number(id));
-        if (player && player.inGame) {
-            return res.redirect('/game');
+        id = id.split('=')[1]
+        const player = getPlayerById(Number(id))
+
+        if (player) {
+
+            if (player.inGame) return res.redirect('/game')
+            else if (player.match) return res.redirect('/lobby')
+
         }
     }
 
-    res.render('index');
-});
+    res.render('index')
+})
+
+app.get('/lobby', (req, res) => {
+    // Redirect to game if player is already in an active game
+    let id = req.headers.cookie?.split(';').find(c => c.trim().startsWith('id='))
+
+    if (id) {
+        id = id.split('=')[1]
+        const player = getPlayerById(Number(id))
+
+        if (!player || !player.match) return res.redirect('/')
+
+        if (player && player.inGame) {
+            return res.redirect('/game')
+        }
+
+    }
+
+    res.render('lobby')
+})
 
 // Helper to get player by cookie id
 function getPlayerById(id: number) {
@@ -52,20 +76,28 @@ function getPlayerById(id: number) {
 
 app.get('/game', (req, res) => {
     // Get id from cookie
-    let id = req.headers.cookie?.split(';').find(c => c.trim().startsWith('id='));
+    let id = req.headers.cookie?.split(';').find(c => c.trim().startsWith('id='))
+
     if (id) {
         id = id.split('=')[1];
-        const player = getPlayerById(Number(id));
-        if (player && player.inGame) {
-            return res.render('game');
+        const player = getPlayerById(Number(id))
+
+        if (!player || !player.match) return res.redirect('/')
+
+        if (player) {
+            if (player.inGame) {
+                return res.render('game')
+            } else if (player.match) {
+                return res.redirect('lobby')
+            }
         }
     }
-    res.redirect('/');
-});
+    res.redirect('/')
+})
 
 app.get('/mapMaker', (req, res) => {
-    res.render('mapMaker');
-});
+    res.render('mapMaker')
+})
 
 export let players: Player[] = [];
 export let matches: Match[] = [];
