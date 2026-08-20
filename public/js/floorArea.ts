@@ -1,6 +1,6 @@
 import Camera from "./camera.js"
 import { ctx, floorAreas } from "./main.js"
-import { outlineMode } from "./mapMaker.js"
+const outlineMode = document.getElementById('outlineMode') as HTMLInputElement | null
 
 export default class FloorArea {
     x1: number

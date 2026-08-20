@@ -1,4 +1,4 @@
-import Gun, { Pistol, Raygun, Rifle, Shotgun, Sniper } from "./gun.js"
+import Gun, { Pistol, Raygun, Rifle, Shotgun, SMG, Sniper } from "./gun.js"
 import Player from "./player.js"
 
 export class Operator {
@@ -27,10 +27,14 @@ export class Guy extends Operator {
 }
 
 export class OtherGuy extends Operator {
-    constructor() { super('OtherGuy', new Shotgun(), new Pistol(), 100) }
+    constructor() { super('OtherGuy', new Shotgun(), new SMG(), 100) }
 }
 
-export const operatorOptions = [Guy, OtherGuy]
+export class SniperGuy extends Operator {
+    constructor() { super('SniperGuy', new Sniper(), new SMG(), 100) }
+}
+
+export const operatorOptions = [Guy, OtherGuy, SniperGuy]
 
 export function assignOperatorByName(name: string): Operator {
     let o = operatorOptions.find(o => o.name == name)

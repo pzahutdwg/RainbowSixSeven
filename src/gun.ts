@@ -242,3 +242,21 @@ export class Sniper extends Gun {
         )
     }
 }
+
+export class SMG extends Gun {
+    constructor() {
+        super(
+            'SMG',    // Name
+            24,       // Mag Size
+            1,        // Bullet Count
+            15,       // Bullet Spread
+            10,       // Damage
+            3,        // Damage Variation
+            100,      // Bullet Velocity
+            50,        // Shoot Cooldown
+            true,     // Full Auto
+            700,      // Reload Time
+            100       // RackTime
+        )
+    }
+}

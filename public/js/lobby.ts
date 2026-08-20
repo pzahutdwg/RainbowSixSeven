@@ -29,16 +29,18 @@ function populateLeaderboard(state: GameState) {
 
 const guyBtn = document.getElementById('guy') as HTMLButtonElement
 const otherGuyBtn = document.getElementById('otherGuy') as HTMLButtonElement
+const sniperGuyBtn = document.getElementById('sniperGuy') as HTMLButtonElement
 
-guyBtn.addEventListener('click', () => { socket.emit('chooseOp', 'Guy'); console.log('choosing guy') })
+guyBtn.addEventListener('click', () => { socket.emit('chooseOp', 'Guy') })
 otherGuyBtn.addEventListener('click', () => socket.emit('chooseOp', 'OtherGuy'))
+sniperGuyBtn.addEventListener('click', () => socket.emit('chooseOp', 'SniperGuy'))
 
 socket.on('gameState', (state) => {
     gameState = state
     populateLeaderboard(state)
 })
 
-socket.emit('requestGameState')
+socket.once('you', () => socket.emit('requestGameState'))
 
 const matchStatusHeader = document.getElementById('matchStatus') as HTMLHeadElement
 

@@ -1,6 +1,7 @@
 import Camera from "./camera.js"
 import { canvas, ctx, walls } from "./main.js"
-import { outlineMode } from "./mapMaker.js"
+
+const outlineMode = document.getElementById('outlineMode') as HTMLInputElement | null
 
 export default class Wall {
     x1: number
