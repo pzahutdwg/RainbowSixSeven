@@ -19,6 +19,7 @@ export default class Map {
     bombs: Bomb[]
     spawnAreas: SpawnArea[]
     defuseAreas: DefuseArea[] | null
+    siteGroups: any[] = []
 
     constructor(name: string, walls: Wall[], floorAreas: any[], bombs: Bomb[], spawnAreas: SpawnArea[], defuseAreas: DefuseArea[] | null) {
         this.name = name
@@ -41,4 +42,5 @@ export interface DefuseArea {
     centerX: number
     centerY: number
     radius: number
+    for: string
 }

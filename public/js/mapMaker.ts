@@ -76,6 +76,7 @@ let bombs: Bomb[] = []
 let floorAreas: FloorArea[] = []
 let spawnAreas: SpawnArea[] = []
 let defuseAreas: DefuseArea[] = []
+let siteGroups = []
 
 const spawnAreaTeam = document.getElementById('spawnAreaTeam') as HTMLInputElement
 
@@ -162,8 +163,9 @@ gridColor.value = 'rgb(150, 150, 150)'
 export let blackWalls = document.getElementById('blackWalls') as HTMLInputElement
 export let outlineMode = document.getElementById('outlineMode') as HTMLInputElement
 
-const bombName = document.getElementById('bombName')
-const defuseAreaName = document.getElementById('defuseAreaName')
+const bombName = document.getElementById('bombName') as HTMLInputElement
+const defuseAreaName = document.getElementById('defuseAreaName') as HTMLInputElement    
+const siteGroupName = document.getElementById('sites') as HTMLInputElement    
 
 function main() {
     const arrowPanSpeed = 12 / MainCamera.scale
@@ -329,7 +331,7 @@ function main() {
     if (mouse.click &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height) {
-        if (placeType.value == 'bomb') bombs.push(new Bomb(hoveredCellX, hoveredCellY))
+        if (placeType.value == 'bomb') bombs.push(new Bomb(hoveredCellX, hoveredCellY, bombName.value))
         if (placeType.value == 'spawnArea') {
             spawnAreas.push({
                 centerX: worldMouseX,
@@ -342,7 +344,8 @@ function main() {
             defuseAreas.push({
                 centerX: worldMouseX,
                 centerY: worldMouseY,
-                radius: spawnAreaRadius
+                radius: spawnAreaRadius,
+                for: defuseAreaName.value.trim()
             })
         }
 
@@ -414,7 +417,7 @@ function main() {
     }
 
     // Draw a highlighted box to show drag area
-    if (dragging && Number.isFinite(dragStartX) && Number.isFinite(dragStartY) && placeType.value != 'spawnArea') {
+    if (dragging && Number.isFinite(dragStartX) && Number.isFinite(dragStartY) && placeType.value.trim() != 'spawnArea') {
         const previewMinX = Math.min(dragStartX!, hoveredCellX) * gridSize
         const previewMinY = Math.min(dragStartY!, hoveredCellY) * gridSize
         const previewWidth = (Math.abs(hoveredCellX - dragStartX!) + 1) * gridSize

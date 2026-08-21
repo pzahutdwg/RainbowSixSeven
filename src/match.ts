@@ -259,7 +259,7 @@ export default class Match {
             this.bombs = []
             if (Array.isArray(map.bombs)) {
                 for (const b of map.bombs) {
-                    const bomb = new Bomb(b.x, b.y, false)
+                    const bomb = new Bomb(b.x, b.y, b.name)
                     this.bombs.push(bomb)
                 }
             }

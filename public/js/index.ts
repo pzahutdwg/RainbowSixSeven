@@ -20,3 +20,5 @@ const sendUsername = document.getElementById('sendUsername') as HTMLButtonElemen
 sendUsername.addEventListener('click', (e) => {
     socket.emit('changeUsername', (username.value))
 })
+
+socket.once('you', (me) => username.placeholder = `Playing as "${me.username ? me.username : me.id}"`)

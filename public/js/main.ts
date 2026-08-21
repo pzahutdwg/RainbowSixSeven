@@ -105,7 +105,7 @@ socket.on('gameState', (state: GameState) => {
     // Walls (compare by coordinates x1, x2, y1, y2)
     for (let bomb of state.bombs) {
         if (!bombs.some(b => b.x === bomb.x && b.y === bomb.y)) {
-            new Bomb(bomb.x, bomb.y)
+            new Bomb(bomb.x, bomb.y, bomb.name)
         }
     }
 

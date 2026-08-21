@@ -9,7 +9,7 @@ function populateLeaderboard(state: GameState) {
 
     for (let player of state.playersInfo.filter(p => p.team == 'team1')) {
         let playerDiv = document.createElement('div')
-        playerDiv.innerHTML = `<p>${player.id == (me as any)?.id || player.username == (me as any)?.username ? `You (${player.username ? player.username : player.id})` : player.username ? player.username : player.id}</p>`
+        playerDiv.innerHTML = `<p>${player.id == (me as any)?.id ? `You (${player.username ? player.username : player.id})` : player.username ? player.username : player.id}</p>`
         playerDiv.classList.add('team1')
         leaderboard!.appendChild(playerDiv)
     }
