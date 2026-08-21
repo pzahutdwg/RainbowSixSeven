@@ -1,33 +1,119 @@
 {
   "name": "defuse test",
-  "walls": [],
+  "walls": [
+    {
+      "x1": 13,
+      "y1": 8,
+      "x2": 15,
+      "y2": 8,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 14,
+      "y1": 2,
+      "x2": 14,
+      "y2": 7,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 13,
+      "y1": 3,
+      "x2": 13,
+      "y2": 3,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 13,
+      "y1": 15,
+      "x2": 14,
+      "y2": 15,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 15,
+      "y1": 16,
+      "x2": 15,
+      "y2": 18,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 14,
+      "y1": 19,
+      "x2": 14,
+      "y2": 19,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 13,
+      "y1": 20,
+      "x2": 13,
+      "y2": 20,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 13,
+      "y1": 21,
+      "x2": 15,
+      "y2": 21,
+      "destructible": true,
+      "color": "#000000"
+    }
+  ],
   "floorAreas": [],
   "bombs": [
     {
-      "x": 0,
-      "y": 11
+      "x": 5,
+      "y": 5,
+      "name": "a"
     },
     {
-      "x": 12,
-      "y": 3
+      "x": 23,
+      "y": 4,
+      "name": "b"
+    },
+    {
+      "x": 5,
+      "y": 17,
+      "name": "a"
+    },
+    {
+      "x": 23,
+      "y": 17,
+      "name": "b"
     }
   ],
   "spawnAreas": [],
   "defuseAreas": [
     {
-      "centerX": 180.31332966079003,
-      "centerY": 489.84869042012906,
-      "radius": 324
+      "centerX": 297,
+      "centerY": 301,
+      "radius": 370,
+      "for": "a"
     },
     {
-      "centerX": 838.2256889050593,
-      "centerY": 531.9070147553791,
-      "radius": 185.8083628984641
+      "centerX": 1199.4557196137646,
+      "centerY": 252.4990780073738,
+      "radius": 370,
+      "for": "b"
     },
     {
-      "centerX": 633.9423992767017,
-      "centerY": 195.4404200733785,
-      "radius": 68.64588796455291
+      "centerX": 300.0202454702618,
+      "centerY": 900.9780257350919,
+      "radius": 370,
+      "for": "a"
+    },
+    {
+      "centerX": 1196.5026952623925,
+      "centerY": 899.1559069347014,
+      "radius": 370,
+      "for": "b"
     }
   ]
 }

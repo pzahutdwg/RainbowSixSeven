@@ -26,5 +26,12 @@ export default class Bomb {
 
         ctx.fillStyle = 'rgb(250, 195, 65)'
         ctx.fillRect((this.x * 50 - offX) * scale, (this.y * 50 - offY) * scale, 100 * scale, 100 * scale)
+
+        ctx.fillStyle = 'black'
+        ctx.font = `bold ${20 * scale}px sans-serif`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(this.name, (this.x * 50 - offX + 50) * scale, (this.y * 50 - offY + 50) * scale)
+
     }
 }
