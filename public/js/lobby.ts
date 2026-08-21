@@ -9,14 +9,14 @@ function populateLeaderboard(state: GameState) {
 
     for (let player of state.playersInfo.filter(p => p.team == 'team1')) {
         let playerDiv = document.createElement('div')
-        playerDiv.innerHTML = `<p>${player.id == (me as any)?.id ? 'You' : player.id}</p>`
+        playerDiv.innerHTML = `<p>${player.id == (me as any)?.id || player.username == (me as any)?.username ? `You (${player.username ? player.username : player.id})` : player.username ? player.username : player.id}</p>`
         playerDiv.classList.add('team1')
         leaderboard!.appendChild(playerDiv)
     }
 
     for (let player of state.playersInfo.filter(p => p.team == 'team2')) {
         let playerDiv = document.createElement('div')
-        playerDiv.innerHTML = `<p>${player.id == (me as any)?.id ? 'You' : player.id}</p>`
+        playerDiv.innerHTML = `<p>${player.id == (me as any)?.id ? `You (${player.username ? player.username : player.id})` : player.username ? player.username : player.id}</p>`
         playerDiv.classList.add('team2')
         leaderboard!.appendChild(playerDiv)
     }
@@ -43,6 +43,11 @@ socket.on('gameState', (state) => {
 socket.once('you', () => socket.emit('requestGameState'))
 
 const matchStatusHeader = document.getElementById('matchStatus') as HTMLHeadElement
+
+const leaveButton = document.getElementById('leave') as HTMLButtonElement
+leaveButton.addEventListener('click', (e) => {
+    socket.emit('leaveLobby')
+})
 
 socket.on('starting', () => {
     matchStatusHeader.innerText = 'Match starting.'

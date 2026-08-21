@@ -128,9 +128,26 @@ export default class Match {
 
         //! Check if win condition is met
         switch (this.winCondition) {
-            case 'LMS': // Last Man Standing
-                if (this.players.filter(p => !p.dead).length == 1) {
-                    console.log('LMS')
+            case 'LMS': // Last Man / Team Standing
+                if (this.team1.filter(p => !p.dead).length == 0) {
+                    this.winner = this.players.find(p => !p.dead)!
+                    //! Change later
+                    if (this.gameStateInterval) {
+                        clearInterval(this.gameStateInterval)
+                        this.gameStateInterval = null
+                    }
+
+                    // Create a copy to avoid modifying array during iteration
+                    const playersToRemove = [...this.players]
+                    playersToRemove.forEach(p => {
+                        p.socket.emit('gameState', this.serializeFor(p))
+                        p.socket.emit('redirect', '/')
+                        this.leave(p)
+                    })
+
+                    matches.splice(matches.indexOf(this), 1)
+                }
+                if (this.team2.filter(p => !p.dead).length == 0) {
                     this.winner = this.players.find(p => !p.dead)!
 
                     //! Change later
@@ -150,6 +167,7 @@ export default class Match {
                     matches.splice(matches.indexOf(this), 1)
                 }
                 break
+
         }
     }
 

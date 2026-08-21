@@ -159,7 +159,7 @@ export class Rifle extends Gun {
             35,      // Damage
             0,       // Damage Variation
             200,     // Bullet Velocity
-            100,     // Shoot Cooldown
+            80,     // Shoot Cooldown
             true,    // Full Auto
             1000,    // Reload Time
             500      // RackTime
@@ -191,7 +191,7 @@ export class Shotgun extends Gun {
             'Shotgun', // Name
             8,         // Mag Size
             10,        // Bullet Count
-            20,        // Bullet Spread
+            50,        // Bullet Spread
             10,        // Damage
             0,         // Damage Variation
             200,       // Bullet Velocity

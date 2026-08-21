@@ -9,14 +9,17 @@ export default class Player {
     health: number | null = null
     maxHealth: number | null = null
     primary: Gun | null = null
+    dead: boolean
     secondary: Gun | null = null
     selectedWeapon: Gun | null = null
     id: number
+    username: string = ''
 
     constructor(id: number) {
         this.id = id
         this.x = 0
         this.y = 0
+        this.dead = false
         players.push(this)
     }
 
@@ -30,6 +33,7 @@ export default class Player {
         }
 
         ctx.fillStyle = this.team == 'team1' ? 'blue' : 'red'
+        if (this.dead) ctx.fillStyle = 'rgb(73, 73, 73)'
         ctx.beginPath()
         ctx.arc(this.x - offX, this.y - offY, 50, 0, Math.PI * 2)
         ctx.fill()

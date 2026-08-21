@@ -31,7 +31,7 @@ let alerted = false //! Change later
 socket.on('gameState', (state: GameState) => {
 
     if (state.winner && !alerted) {
-        alert(state.winner.id == (me! as Player).id ? 'You win!' : `Player ${state.winner.id} wins!`)
+        alert(state.winner.id == (me! as Player).id ? 'You win!' : `Player ${state.winner.username ? state.winner.username : state.winner.id} wins!`)
         alerted = true
     }
 
@@ -55,6 +55,8 @@ socket.on('gameState', (state: GameState) => {
             clientPlayer.x = player.x
             clientPlayer.y = player.y
             clientPlayer.team = player.team
+            clientPlayer.dead = player.dead
+            clientPlayer.username = player.username
             clientPlayer.health = player.health
             clientPlayer.maxHealth = player.maxHealth
             clientPlayer.selectedWeapon = player.selectedWeapon

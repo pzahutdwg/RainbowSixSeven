@@ -13,3 +13,10 @@ socket.on('playersOnline', amount => {
     if (amount <= 1) return playerCount!.innerText = 'You are the only person online, or you are not connected to the server.'
     else return playerCount!.innerText = `There are ${amount} players online (including you).`
 })
+
+const username = document.getElementById('username') as HTMLInputElement
+const sendUsername = document.getElementById('sendUsername') as HTMLButtonElement
+
+sendUsername.addEventListener('click', (e) => {
+    socket.emit('changeUsername', (username.value))
+})

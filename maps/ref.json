@@ -1,0 +1,185 @@
+{
+  "name": "ref",
+  "walls": [
+    {
+      "x1": 7,
+      "y1": 4,
+      "x2": 7,
+      "y2": 4,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 8,
+      "y1": 4,
+      "x2": 8,
+      "y2": 4,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 9,
+      "y1": 4,
+      "x2": 9,
+      "y2": 4,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 10,
+      "y1": 4,
+      "x2": 10,
+      "y2": 4,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 11,
+      "y1": 4,
+      "x2": 11,
+      "y2": 5,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 12,
+      "y1": 5,
+      "x2": 12,
+      "y2": 5,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 12,
+      "y1": 5,
+      "x2": 12,
+      "y2": 5,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 14,
+      "y1": 5,
+      "x2": 15,
+      "y2": 5,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 16,
+      "y1": 5,
+      "x2": 18,
+      "y2": 5,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 19,
+      "y1": 5,
+      "x2": 19,
+      "y2": 5,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 22,
+      "y1": 6,
+      "x2": 22,
+      "y2": 7,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 12,
+      "y1": 7,
+      "x2": 20,
+      "y2": 7,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 5,
+      "y1": 6,
+      "x2": 11,
+      "y2": 6,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 15,
+      "y1": 2,
+      "x2": 16,
+      "y2": 3,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 13,
+      "y1": 2,
+      "x2": 19,
+      "y2": 2,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 21,
+      "y1": 2,
+      "x2": 22,
+      "y2": 4,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 4,
+      "y1": 6,
+      "x2": 12,
+      "y2": 10,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 8,
+      "y1": 2,
+      "x2": 9,
+      "y2": 3,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 10,
+      "y1": 2,
+      "x2": 10,
+      "y2": 2,
+      "destructible": true,
+      "color": "#000000"
+    },
+    {
+      "x1": 4,
+      "y1": 3,
+      "x2": 5,
+      "y2": 3,
+      "destructible": true,
+      "color": "#e13d3d"
+    },
+    {
+      "x1": 3,
+      "y1": 3,
+      "x2": 4,
+      "y2": 6,
+      "destructible": true,
+      "color": "#e13d3d"
+    },
+    {
+      "x1": 4,
+      "y1": 6,
+      "x2": 22,
+      "y2": 9,
+      "destructible": true,
+      "color": "#e13d3d"
+    }
+  ],
+  "floorAreas": [],
+  "bombs": [],
+  "spawnAreas": [],
+  "defuseAreas": []
+}

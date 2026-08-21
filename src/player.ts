@@ -44,9 +44,11 @@ export default class Player {
     health: number = 0
     dead: boolean = false
     maxHealth: number = 0
+    username: string
 
     constructor(id: number, socket: any) {
         this.id = id
+        this.username = ''
         this.socket = socket
         this.active = true
 
@@ -102,6 +104,16 @@ export default class Player {
         this.socket.on('mousemove', (data) => {
             this.aimDir = data.direction
         })
+
+        this.socket.on('leaveLobby', () => {
+            if (this.inGame || !this.match) return
+            this.match.leave(this)
+            this.socket.emit('redirect', '/')
+        })
+
+        this.socket.on('changeUsername', (name) => {
+            this.username = name
+        })
     }
 
     resetSocketListeners() {
@@ -124,6 +136,8 @@ export default class Player {
     update() {
         this.inGame = true
         this.socket.emit('you', this.serialize())
+
+        if (this.dead) return
 
         // Vertical movement
         if (this.keys.w && !this.keys.s) this.yVel -= 5
@@ -222,9 +236,11 @@ export default class Player {
             x: this.x!,
             y: this.y!,
             id: this.id!,
+            username: this.username,
             team: this.team!,
             health: this.health,
             maxHealth: this.maxHealth,
+            dead: this.dead,
             primary: this.primary?.serialize(),
             secondary: this.secondary?.serialize(),
             selectedWeapon: this.selectedWeapon?.serialize()
@@ -234,6 +250,7 @@ export default class Player {
     serializeGameInfo() {
         return {
             id: this.id!,
+            username: this.username,
             team: this.team!,
         }
     }
@@ -253,8 +270,10 @@ export interface SerializedPlayer {
     x: number
     y: number
     id: number
+    username: string
     team: String
     health: number
+    dead: boolean
     maxHealth: number
     primary: SerializedGun | undefined
     secondary: SerializedGun | undefined
