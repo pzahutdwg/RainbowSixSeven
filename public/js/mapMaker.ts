@@ -118,15 +118,17 @@ saveBtn.addEventListener('click', (e) => {
         walls: walls,
         floorAreas: floorAreas,
         bombs: bombs,
-        spawnAreas: spawnAreas
-    }, (response: { ok: boolean; error?: string }) => {
-        if (!response?.ok) {
-            alert(`Failed to save map: ${response?.error ?? 'unknown error'}`)
-            return
-        }
+        spawnAreas: spawnAreas,
+        defuseAreas: defuseAreas
+    },
+        (response: { ok: boolean; error?: string }) => {
+            if (!response?.ok) {
+                alert(`Failed to save map: ${response?.error ?? 'unknown error'}`)
+                return
+            }
 
-        console.log('Map saved')
-    })
+            console.log('Map saved')
+        })
 })
 
 const loadBtn = document.getElementById('load') as HTMLButtonElement
@@ -146,6 +148,7 @@ socket.on('loadMap', (map: Map | null) => {
     floorAreas = (map.floorAreas ?? []).map((floorArea) => hydrateEntity(FloorArea, floorArea))
     bombs = (map.bombs ?? []).map((bomb) => hydrateEntity(Bomb, bomb))
     spawnAreas = (map.spawnAreas ?? []) as SpawnArea[]
+    defuseAreas = (map.defuseAreas ?? []) as DefuseArea[]
 
     if (map.name) {
         saveName.value = map.name
@@ -190,7 +193,7 @@ function main() {
 
     if (
         mouse.middle && !dragging &&
-        placeType.value == 'spawnArea' &&
+        (placeType.value == 'spawnArea' || placeType.value == 'defuseArea') &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
     ) {
@@ -202,7 +205,7 @@ function main() {
 
     if (
         dragging && mouse.middle &&
-        placeType.value == 'spawnArea' &&
+        (placeType.value == 'spawnArea' || placeType.value == 'defuseArea') &&
         Number.isFinite(dragStartX) && Number.isFinite(dragStartY) &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
@@ -215,7 +218,7 @@ function main() {
 
     if (
         dragging && !mouse.middle &&
-        placeType.value == 'spawnArea' &&
+        (placeType.value == 'spawnArea' || placeType.value == 'defuseArea') &&
         Number.isFinite(dragStartX) && Number.isFinite(dragStartY) &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
@@ -229,7 +232,7 @@ function main() {
 
     if (
         mouse.left && !dragging &&
-        placeType.value != 'bomb' && placeType.value != 'spawnArea' &&
+        placeType.value != 'bomb' && placeType.value != 'spawnArea' && placeType.value != 'defuseArea' &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
     ) {
@@ -244,7 +247,7 @@ function main() {
 
     if (
         dragging && !mouse.left &&
-        placeType.value != 'bomb' && placeType.value != 'spawnArea' &&
+        placeType.value != 'bomb' && placeType.value != 'spawnArea' && placeType.value != 'defuseArea' &&
         Number.isFinite(dragStartX) && Number.isFinite(dragStartY) &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
@@ -332,6 +335,13 @@ function main() {
                 team: spawnAreaTeam.value.trim(),
             })
         }
+        if (placeType.value == 'defuseArea') {
+            defuseAreas.push({
+                centerX: worldMouseX,
+                centerY: worldMouseY,
+                radius: spawnAreaRadius
+            })
+        }
 
     }
 
@@ -362,7 +372,7 @@ function main() {
         const defuseAreaY = (defuseArea.centerY - MainCamera.y) * MainCamera.scale
         const defuseAreaRadius = defuseArea.radius * MainCamera.scale
 
-        ctx.fillStyle = 'rgba(255, 251, 9, 0.47)'
+        ctx.fillStyle = 'rgba(255, 189, 9, 0.2)'
         ctx.beginPath()
         ctx.arc(defuseAreaX, defuseAreaY, defuseAreaRadius, 0, Math.PI * 2)
         ctx.fill()
@@ -423,6 +433,15 @@ function main() {
         ctx.arc(canvasMouseX, canvasMouseY, spawnAreaRadius * MainCamera.scale, 0, Math.PI * 2)
         ctx.fill()
         ctx.strokeStyle = spawnAreaTeam.value == 'team1' ? 'rgba(14, 34, 146, 0.75)' : 'rgba(179, 35, 35, 0.75)'
+        ctx.beginPath()
+        ctx.arc(canvasMouseX, canvasMouseY, spawnAreaRadius * MainCamera.scale, 0, Math.PI * 2)
+        ctx.stroke()
+    } else if (placeType.value == 'defuseArea') {
+        ctx.fillStyle = 'rgba(255, 189, 9, 0.2)'
+        ctx.beginPath()
+        ctx.arc(canvasMouseX, canvasMouseY, spawnAreaRadius * MainCamera.scale, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.strokeStyle = 'rgb(255, 169, 9)'
         ctx.beginPath()
         ctx.arc(canvasMouseX, canvasMouseY, spawnAreaRadius * MainCamera.scale, 0, Math.PI * 2)
         ctx.stroke()
