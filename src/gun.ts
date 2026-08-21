@@ -140,17 +140,13 @@ export interface SerializedGun {
 }
 
 /*
-name: string
-magSize: number
-bulletCount: number
-bulletSpread: number
-damage: number
-damageVariation: number
-bulletVelocity: number
-shootCooldown: number
-fullAuto: boolean
-reloadTime: number
-rackTime: number
+ ::::::::  :::    ::: ::::    :::  ::::::::
+:+:    :+: :+:    :+: :+:+:   :+: :+:    :+:
++:+        +:+    +:+ :+:+:+  +:+ +:+
+:#:        +#+    +:+ +#+ +:+ +#+ +#++:++#++
++#+   +#+# +#+    +#+ +#+  +#+#+#        +#+
+#+#    #+# #+#    #+# #+#   #+#+# #+#    #+#
+ ########   ########  ###    ####  ########
 */
 
 export class Rifle extends Gun {
