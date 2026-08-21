@@ -1,4 +1,5 @@
 
+import 'dotenv/config';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
@@ -28,7 +29,30 @@ const io = new SocketIOServer(httpServer, {
 // Set EJS as the view engine
 app.set('views', path.join(publicDir, 'views'))
 app.set('view engine', 'ejs')
+app.use(express.urlencoded({ extended: false }))
 app.use(express.static(publicDir))
+
+const MAPMAKER_PIN = process.env.MAPMAKER_PIN?.trim() ?? ''
+
+function getCookieValue(cookieHeader: string | undefined, key: string) {
+    if (!cookieHeader) return null
+
+    const match = cookieHeader
+        .split(';')
+        .map(c => c.trim())
+        .find(c => c.startsWith(`${key}=`))
+
+    if (!match) return null
+
+    const [, ...valueParts] = match.split('=')
+    return decodeURIComponent(valueParts.join('='))
+}
+
+function hasValidMapMakerPin(cookieHeader: string | undefined) {
+    if (!MAPMAKER_PIN) return false
+    const submittedPin = getCookieValue(cookieHeader, 'mapmaker_pin')
+    return submittedPin === MAPMAKER_PIN
+}
 
 
 app.get('/', (req, res) => {
@@ -96,7 +120,59 @@ app.get('/game', (req, res) => {
 })
 
 app.get('/mapMaker', (req, res) => {
+    if (!hasValidMapMakerPin(req.headers.cookie)) {
+        return res.redirect('/mapMaker/login')
+    }
+
     res.render('mapMaker')
+})
+
+app.get('/mapMaker/login', (req, res) => {
+    if (!MAPMAKER_PIN) {
+        return res.status(503).send('Map maker PIN is not configured on the server.')
+    }
+
+    if (hasValidMapMakerPin(req.headers.cookie)) {
+        return res.redirect('/mapMaker')
+    }
+
+    return res.send(`<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Map Maker PIN</title>
+</head>
+<body style="font-family: sans-serif; max-width: 420px; margin: 48px auto; padding: 0 16px;">
+    <h1>Enter Map Maker PIN</h1>
+    <form method="post" action="/mapMaker/login">
+        <input name="pin" type="password" placeholder="PIN" autofocus required>
+        <button type="submit">Unlock</button>
+    </form>
+</body>
+</html>`)
+})
+
+app.post('/mapMaker/login', (req, res) => {
+    if (!MAPMAKER_PIN) {
+        return res.status(503).send('Map maker PIN is not configured on the server.')
+    }
+
+    const body = req.body as { pin?: unknown }
+    const submittedPin = String(body.pin ?? '').trim()
+
+    if (submittedPin !== MAPMAKER_PIN) {
+        return res.status(401).send('Invalid PIN. <a href="/mapMaker/login">Try again</a>')
+    }
+
+    const encodedPin = encodeURIComponent(submittedPin)
+    res.setHeader('Set-Cookie', `mapmaker_pin=${encodedPin}; Path=/; HttpOnly; SameSite=Lax`)
+    return res.redirect('/mapMaker')
+})
+
+app.post('/mapMaker/logout', (req, res) => {
+    res.setHeader('Set-Cookie', 'mapmaker_pin=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0')
+    return res.redirect('/')
 })
 
 export let players: Player[] = [];
