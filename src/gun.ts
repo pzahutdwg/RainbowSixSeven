@@ -180,7 +180,7 @@ export class Pistol extends Gun {
             5,        // Bullet Spread
             25,       // Damage
             0,        // Damage Variation
-            50,       // Bullet Velocity
+            150,      // Bullet Velocity
             100,      // Shoot Cooldown
             false,    // Full Auto
             1000,     // Reload Time
@@ -249,11 +249,11 @@ export class SMG extends Gun {
             'SMG',    // Name
             24,       // Mag Size
             1,        // Bullet Count
-            15,       // Bullet Spread
-            10,       // Damage
+            10,       // Bullet Spread
+            4.5,      // Damage
             3,        // Damage Variation
-            100,      // Bullet Velocity
-            50,        // Shoot Cooldown
+            200,      // Bullet Velocity
+            40,       // Shoot Cooldown
             true,     // Full Auto
             700,      // Reload Time
             100       // RackTime
