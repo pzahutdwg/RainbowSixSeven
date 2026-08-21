@@ -162,6 +162,9 @@ gridColor.value = 'rgb(150, 150, 150)'
 export let blackWalls = document.getElementById('blackWalls') as HTMLInputElement
 export let outlineMode = document.getElementById('outlineMode') as HTMLInputElement
 
+const bombName = document.getElementById('bombName')
+const defuseAreaName = document.getElementById('defuseAreaName')
+
 function main() {
     const arrowPanSpeed = 12 / MainCamera.scale
 
