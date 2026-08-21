@@ -34,3 +34,9 @@ export interface SpawnArea {
     radius: number
     team: string
 }
+
+export interface DefuseArea {
+    centerX: number
+    centerY: number
+    radius: number
+}

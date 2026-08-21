@@ -1,4 +1,4 @@
-import Map from "../../src/map.js"
+import Map, { DefuseArea } from "../../src/map.js"
 import Bomb from "./bomb.js"
 import Camera from "./camera.js"
 import FloorArea from "./floorArea.js"
@@ -75,6 +75,7 @@ let walls: Wall[] = []
 let bombs: Bomb[] = []
 let floorAreas: FloorArea[] = []
 let spawnAreas: SpawnArea[] = []
+let defuseAreas: DefuseArea[] = []
 
 const spawnAreaTeam = document.getElementById('spawnAreaTeam') as HTMLInputElement
 
@@ -353,6 +354,21 @@ function main() {
         ctx.strokeStyle = spawnArea.team == 'team1' ? 'rgba(14, 34, 146, 0.75)' : 'rgba(179, 35, 35, 0.75)'
         ctx.beginPath()
         ctx.arc(spawnAreaX, spawnAreaY, spawnAreaRadius, 0, Math.PI * 2)
+        ctx.stroke()
+    }
+
+    for (let defuseArea of defuseAreas) {
+        const defuseAreaX = (defuseArea.centerX - MainCamera.x) * MainCamera.scale
+        const defuseAreaY = (defuseArea.centerY - MainCamera.y) * MainCamera.scale
+        const defuseAreaRadius = defuseArea.radius * MainCamera.scale
+
+        ctx.fillStyle = 'rgba(255, 251, 9, 0.47)'
+        ctx.beginPath()
+        ctx.arc(defuseAreaX, defuseAreaY, defuseAreaRadius, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.strokeStyle = 'rgb(255, 169, 9)'
+        ctx.beginPath()
+        ctx.arc(defuseAreaX, defuseAreaY, defuseAreaRadius, 0, Math.PI * 2)
         ctx.stroke()
     }
 
