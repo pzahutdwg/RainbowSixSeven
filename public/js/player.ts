@@ -3,6 +3,7 @@ import Gun from './gun.js'
 import { canvas, ctx, players } from './main.js'
 
 export default class Player {
+    hasDefuser: boolean = false
     x: number
     y: number
     team: string = ''

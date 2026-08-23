@@ -26,6 +26,10 @@ export let walls: Wall[] = []
 export let bombs: Bomb[] = []
 export let floorAreas: FloorArea[] = []
 
+export let defuserDropped: boolean = false
+export let defuserX: number
+export let defuserY: number
+
 let alerted = false //! Change later
 
 socket.on('gameState', (state: GameState) => {
@@ -122,6 +126,9 @@ socket.on('gameState', (state: GameState) => {
             walls.splice(walls.indexOf(localWall), 1)
         }
     })
+
+    if (state.defuserDropped) { defuserDropped = true; defuserX = state.defuserX; defuserY = state.defuserY }
+    else { defuserDropped = false }
 })
 
 let gameState: GameState | null
@@ -166,8 +173,9 @@ function main() {
     */
     if (gameState && me) {
         let meObj = players.find(p => p.id == (me as any).id)
+        if (meObj!.hasDefuser) console.log('You have the defuser')
 
-        MainCamera.focus = meObj
+        MainCamera.focus = meObj!.dead ? players.filter(p => !p.dead && p.team == meObj!.team)[0] : meObj
         MainCamera.update(canvas)
 
         for (let floorArea of floorAreas) floorArea.draw(MainCamera)
@@ -175,6 +183,18 @@ function main() {
         for (let bullet of bullets) bullet.draw(MainCamera)
         for (let player of players) player.draw(MainCamera)
         for (let wall of walls) wall.draw(MainCamera)
+
+        if (defuserDropped) {
+            ctx.fillStyle = 'yellow'
+            const defuserScreenX = defuserX - MainCamera.x
+            const defuserScreenY = defuserY - MainCamera.y
+            ctx.fillRect(defuserScreenX - 50, defuserScreenY - 50, 100, 100)
+            ctx.fillStyle = 'black'
+            ctx.font = '16px sans-serif'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText('defuser)', defuserScreenX, defuserScreenY)
+        }
 
         //! Overlays
         // Show guns & ammo

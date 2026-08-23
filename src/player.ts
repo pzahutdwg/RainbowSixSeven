@@ -46,6 +46,8 @@ export default class Player {
     maxHealth: number = 0
     username: string
 
+    hasDefuser: boolean = false
+
     constructor(id: number, socket: any) {
         this.id = id
         this.username = ''
@@ -137,7 +139,13 @@ export default class Player {
         this.inGame = true
         this.socket.emit('you', this.serialize())
 
-        if (this.dead) return
+        if (this.dead) {
+            if (this.match && this.hasDefuser) {
+                this.hasDefuser = false
+                this.match.dropDefuser(this)
+            }
+            return
+        }
 
         // Vertical movement
         if (this.keys.w && !this.keys.s) this.yVel -= 5
@@ -233,6 +241,7 @@ export default class Player {
 
     serialize(): SerializedPlayer {
         return {
+            hasDefuser: this.hasDefuser,
             x: this.x!,
             y: this.y!,
             id: this.id!,
@@ -267,6 +276,7 @@ function circleIntersectsRect(cx: number, cy: number, radius: number, rect: { xM
 }
 
 export interface SerializedPlayer {
+    hasDefuser: boolean
     x: number
     y: number
     id: number

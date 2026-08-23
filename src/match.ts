@@ -36,6 +36,10 @@ export default class Match {
     bombs: Bomb[] = []
     floorAreas: FloorArea[] = []
 
+    defuserDropped: boolean = false
+    defuserX: number = 0
+    defuserY: number = 0
+
     constructor(mode: number, winCondition: string) {
         this.mode = mode // Represents the amount of players on one team. For example, mode would be 1 if you are playing a 1v1.
         this.winCondition = winCondition
@@ -169,6 +173,13 @@ export default class Match {
                 break
 
         }
+    }
+
+    dropDefuser(player: Player) {
+        for (let bomb of this.bombs) bomb.quitDefuse()
+        this.defuserX = player.x!
+        this.defuserY = player.y!
+        this.defuserDropped = true
     }
 
     isValidSpawnLocation(x: number, y: number, radius: number = 3): boolean {
@@ -326,6 +337,9 @@ export default class Match {
         ).map(b => b.serialize())
 
         return {
+            defuserDropped: this.defuserDropped,
+            defuserX: this.defuserX,
+            defuserY: this.defuserY,
             waiting: this.waiting,
             players: visiblePlayers,
             playersInfo: players,
@@ -472,6 +486,9 @@ export function findMatch(mode: number): Match {
 }
 
 export interface GameState {
+    defuserDropped: boolean
+    defuserX: number
+    defuserY: number
     waiting: boolean
     players: SerializedPlayer[]
     playersInfo: any[]

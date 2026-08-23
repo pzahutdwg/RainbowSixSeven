@@ -5,6 +5,9 @@ import Bomb from "./bomb.js"
 import FloorArea from "./floorArea.js"
 
 export default interface GameState {
+    defuserDropped: boolean
+    defuserX: number
+    defuserY: number
     waiting: boolean
     players: Player[]
     playersInfo: any[]
