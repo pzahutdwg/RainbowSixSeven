@@ -221,12 +221,15 @@ export default class Match {
             p.keys = {}
             p.leftMouseDown = false
 
+            p.hasDefuser = false
+
             p.operator = !p.operator ? new Guy() : p.operator
             p.operator.setProperties(p)
             p.selectedWeapon = p.primary
             p.primary?.beginRack()
         })
 
+        this.team1[0]!.hasDefuser = true
         this.loadMap('clubhouse') //! Change this later
 
         // Send initial game state to all players

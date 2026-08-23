@@ -64,6 +64,7 @@ socket.on('gameState', (state: GameState) => {
             clientPlayer.health = player.health
             clientPlayer.maxHealth = player.maxHealth
             clientPlayer.selectedWeapon = player.selectedWeapon
+            clientPlayer.hasDefuser = player.hasDefuser
 
             // Go through the primary gun and secondary gun and apply the properties from the game-state
             for (const slot of ['primary', 'secondary'] as const) {
