@@ -31,7 +31,7 @@ let alerted = false //! Change later
 socket.on('gameState', (state: GameState) => {
 
     if (state.winner && !alerted) {
-        alert(state.winner.id == (me! as Player).id ? 'You win!' : `Player ${state.winner.username ? state.winner.username : state.winner.id} wins!`)
+        alert(state.winner.id == (me! as Player).id ? 'You win!' : `${state.winner.username ? state.winner.username : state.winner.id} wins!`)
         alerted = true
     }
 
