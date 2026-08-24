@@ -10,6 +10,7 @@ import Player, { SerializedPlayer } from "./player.js"
 import Wall from "./wall.js"
 import Bomb from "./bomb.js"
 import FloorArea from "./floorArea.js"
+import { DefuseArea } from "./map.js"
 
 export default class Match {
     mode: number
@@ -35,11 +36,16 @@ export default class Match {
     walls: Wall[] = []
     bombs: Bomb[] = []
     floorAreas: FloorArea[] = []
+    defuseAreas: DefuseArea[] = []
     currentSiteGroup: string = ''
 
     defuserDropped: boolean = false
     defuserX: number = 0
     defuserY: number = 0
+    bombDefuseTime: number = 7.5 * 1000 //! Bomb defuse timer
+    defusing: boolean = false
+    defuseTimeout: NodeJS.Timeout | null = null
+    defused: boolean = false
 
     constructor(mode: number, winCondition: string) {
         this.mode = mode // Represents the amount of players on one team. For example, mode would be 1 if you are playing a 1v1.
@@ -49,6 +55,35 @@ export default class Match {
         bomb: Team 1 defuses the bomb to win.
         */
         matches.push(this)
+    }
+
+    beginDefuse(player: Player) {
+        const canDefuse = player.hasDefuser &&
+            this.bombs // Check to see if the player with the defuser is in a valid defuse area
+                .filter(bomb => bomb.siteGroup === this.currentSiteGroup)
+                .some(bomb =>
+                    this.defuseAreas.some(area =>
+                        area.for === bomb.name &&
+                        (player.x! - area.centerX) ** 2 +
+                        (player.y! - area.centerY) ** 2 <= area.radius ** 2
+                    )
+                ) && !this.defusing // Can't defuse if already defusing
+
+        if (!canDefuse) return
+
+        this.defusing = true
+        this.defuseTimeout = setTimeout(() => {
+            this.defusing = false
+            this.defused = true
+            //! Win the game ig
+        }, this.bombDefuseTime)
+    }
+
+    quitDefuse() {
+        if (!this.defusing || !this.defuseTimeout) return
+
+        clearTimeout(this.defuseTimeout)
+        this.defusing = false
     }
 
     join(player: Player) {
@@ -193,7 +228,7 @@ export default class Match {
                 break
 
             case 'bomb':
-                if (this.bombs.filter(b => b.siteGroup == this.currentSiteGroup && b.defused).length >= 1) {
+                if (this.defused) {
                     this.winner = this.team1[0]!
 
                     //! Change later
@@ -217,7 +252,7 @@ export default class Match {
     }
 
     dropDefuser(player: Player) {
-        for (let bomb of this.bombs) bomb.quitDefuse()
+        this.quitDefuse()
         this.defuserX = player.x!
         this.defuserY = player.y!
         this.defuserDropped = true
@@ -327,6 +362,10 @@ export default class Match {
                     this.floorAreas.push(floorArea)
                 }
             }
+
+            // Defuse areas
+
+            this.defuseAreas = Array.isArray(map.defuseAreas) ? map.defuseAreas : []
 
             // Clear bullets
             this.bullets = []

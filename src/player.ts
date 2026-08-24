@@ -148,8 +148,8 @@ export default class Player {
             if (this.dead) return
         }
 
-        if (this.match?.winCondition == 'bomb' && this.hasDefuser && this.keys.f) {
-
+        if (this.match?.winCondition == 'bomb' && this.hasDefuser && this.keys.f && !this.match.defusing) {
+            this.match.beginDefuse(this)
         }
 
         // Vertical movement
