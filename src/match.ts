@@ -35,6 +35,7 @@ export default class Match {
     walls: Wall[] = []
     bombs: Bomb[] = []
     floorAreas: FloorArea[] = []
+    currentSiteGroup: string = ''
 
     defuserDropped: boolean = false
     defuserX: number = 0
@@ -44,7 +45,8 @@ export default class Match {
         this.mode = mode // Represents the amount of players on one team. For example, mode would be 1 if you are playing a 1v1.
         this.winCondition = winCondition
         /*
-        LMS (Last Man Standing): Last player alive wins. Players do not respawn
+        LMS (Last Man Standing): Last player alive wins. Players do not respawn.
+        bomb: Team 1 defuses the bomb to win.
         */
         matches.push(this)
     }
@@ -130,6 +132,22 @@ export default class Match {
             bullet.update()
         }
 
+        // Check if player can pick up the defuser
+
+        if (this.defuserDropped) {
+            const player = this.players.find(p =>
+                p.active && !p.dead &&
+                (p.x! - this.defuserX) * (p.x! - this.defuserX) +
+                (p.y! - this.defuserY) * (p.y! - this.defuserY) <= 50 * 50 &&
+                p.keys.f && p.team == 'team1'
+            )
+
+            if (player) {
+                player.hasDefuser = true
+                this.defuserDropped = false
+            }
+        }
+
         //! Check if win condition is met
         switch (this.winCondition) {
             case 'LMS': // Last Man / Team Standing
@@ -151,6 +169,7 @@ export default class Match {
 
                     matches.splice(matches.indexOf(this), 1)
                 }
+
                 if (this.team2.filter(p => !p.dead).length == 0) {
                     this.winner = this.players.find(p => !p.dead)!
 
@@ -170,8 +189,30 @@ export default class Match {
 
                     matches.splice(matches.indexOf(this), 1)
                 }
+
                 break
 
+            case 'bomb':
+                if (this.bombs.filter(b => b.siteGroup == this.currentSiteGroup && b.defused).length >= 1) {
+                    this.winner = this.team1[0]!
+
+                    //! Change later
+                    if (this.gameStateInterval) {
+                        clearInterval(this.gameStateInterval)
+                        this.gameStateInterval = null
+                    }
+
+                    const playersToRemove = [...this.players]
+                    playersToRemove.forEach(p => {
+                        p.socket.emit('gameState', this.serializeFor(p))
+                        p.socket.emit('redirect', '/')
+                        this.leave(p)
+                    })
+
+                    matches.splice(matches.indexOf(this), 1)
+                }
+
+                break
         }
     }
 
@@ -273,7 +314,7 @@ export default class Match {
             this.bombs = []
             if (Array.isArray(map.bombs)) {
                 for (const b of map.bombs) {
-                    const bomb = new Bomb(b.x, b.y, b.name)
+                    const bomb = new Bomb(b.x, b.y, b.name, b.siteGroup)
                     this.bombs.push(bomb)
                 }
             }
@@ -349,7 +390,7 @@ export default class Match {
             bullets: visibleBullets,
             walls: this.walls,
             floorAreas: this.floorAreas,
-            bombs: this.bombs,
+            bombs: this.bombs.filter(b => b.siteGroup == this.currentSiteGroup),
             winner: this.winner?.serialize() || null
         }
     }

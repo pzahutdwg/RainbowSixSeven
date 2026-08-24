@@ -2,16 +2,19 @@ export default class Bomb {
     x: number
     y: number
     name: string
+    siteGroup: string
 
-    bombDefuseTime: number = 7.5 * 1000 //!
+    bombDefuseTime: number = 7.5 * 1000 //! Bomb defuse timer
 
     defusing: boolean = false
     defuseTimeout: NodeJS.Timeout | null = null
+    defused: boolean = false
 
-    constructor(x: number, y: number, name: string) {
+    constructor(x: number, y: number, name: string, siteGroup: string) {
         this.x = x
         this.y = y
         this.name = name
+        this.siteGroup = siteGroup
     }
 
     beginDefuse() {

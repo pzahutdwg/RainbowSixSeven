@@ -139,12 +139,17 @@ export default class Player {
         this.inGame = true
         this.socket.emit('you', this.serialize())
 
-        if (this.dead) {
-            if (this.match && this.hasDefuser) {
+        if (this.dead || this.keys.x) {
+            if (this.match && this.match.winCondition == 'bomb' && this.hasDefuser) {
                 this.hasDefuser = false
                 this.match.dropDefuser(this)
             }
-            return
+
+            if (this.dead) return
+        }
+
+        if (this.match?.winCondition == 'bomb' && this.hasDefuser && this.keys.f) {
+
         }
 
         // Vertical movement

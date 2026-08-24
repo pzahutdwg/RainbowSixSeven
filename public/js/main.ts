@@ -110,7 +110,7 @@ socket.on('gameState', (state: GameState) => {
     // Walls (compare by coordinates x1, x2, y1, y2)
     for (let bomb of state.bombs) {
         if (!bombs.some(b => b.x === bomb.x && b.y === bomb.y)) {
-            new Bomb(bomb.x, bomb.y, bomb.name)
+            new Bomb(bomb.x, bomb.y, bomb.name, bomb.siteGroup)
         }
     }
 
@@ -189,12 +189,12 @@ function main() {
             ctx.fillStyle = 'yellow'
             const defuserScreenX = defuserX - MainCamera.x
             const defuserScreenY = defuserY - MainCamera.y
-            ctx.fillRect(defuserScreenX - 50, defuserScreenY - 50, 100, 100)
+            ctx.fillRect(defuserScreenX - 30, defuserScreenY - 20, 60, 40)
             ctx.fillStyle = 'black'
             ctx.font = '16px sans-serif'
             ctx.textAlign = 'center'
             ctx.textBaseline = 'middle'
-            ctx.fillText('defuser)', defuserScreenX, defuserScreenY)
+            ctx.fillText('defuser', defuserScreenX, defuserScreenY)
         }
 
         //! Overlays

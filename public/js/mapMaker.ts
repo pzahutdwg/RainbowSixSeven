@@ -164,8 +164,8 @@ export let blackWalls = document.getElementById('blackWalls') as HTMLInputElemen
 export let outlineMode = document.getElementById('outlineMode') as HTMLInputElement
 
 const bombName = document.getElementById('bombName') as HTMLInputElement
-const defuseAreaName = document.getElementById('defuseAreaName') as HTMLInputElement    
-const siteGroupName = document.getElementById('sites') as HTMLInputElement    
+const defuseAreaName = document.getElementById('defuseAreaName') as HTMLInputElement
+const siteGroupName = document.getElementById('sites') as HTMLInputElement
 
 function main() {
     const arrowPanSpeed = 12 / MainCamera.scale
@@ -331,7 +331,7 @@ function main() {
     if (mouse.click &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height) {
-        if (placeType.value == 'bomb') bombs.push(new Bomb(hoveredCellX, hoveredCellY, bombName.value))
+        if (placeType.value == 'bomb') bombs.push(new Bomb(hoveredCellX, hoveredCellY, bombName.value, siteGroupName.value))
         if (placeType.value == 'spawnArea') {
             spawnAreas.push({
                 centerX: worldMouseX,
