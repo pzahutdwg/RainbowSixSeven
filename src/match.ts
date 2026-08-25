@@ -11,6 +11,7 @@ import Wall from "./wall.js"
 import Bomb from "./bomb.js"
 import FloorArea from "./floorArea.js"
 import { DefuseArea } from "./map.js"
+import GameState from "../shared/gameState.js"
 
 export default class Match {
     mode: number
@@ -154,7 +155,15 @@ export default class Match {
 
         }, Config.relayMs)
     }
-
+    /*
+    :::    ::: :::::::::  :::::::::      ::: ::::::::::: ::::::::::
+    :+:    :+: :+:    :+: :+:    :+:   :+: :+:   :+:     :+:
+    +:+    +:+ +:+    +:+ +:+    +:+  +:+   +:+  +:+     +:+
+    +#+    +:+ +#++:++#+  +#+    +:+ +#++:++#++: +#+     +#++:++#
+    +#+    +#+ +#+        +#+    +#+ +#+     +#+ +#+     +#+
+    #+#    #+# #+#        #+#    #+# #+#     #+# #+#     #+#
+     ########  ###        #########  ###     ### ###     ##########
+    */
     update() {
         this.tick++
 
@@ -182,47 +191,27 @@ export default class Match {
                 this.defuserDropped = false
             }
         }
-
+        /*
+        :::       ::: ::::::::::: ::::    :::
+        :+:       :+:     :+:     :+:+:   :+:
+        +:+       +:+     +:+     :+:+:+  +:+
+        +#+  +:+  +#+     +#+     +#+ +:+ +#+
+        +#+ +#+#+ +#+     +#+     +#+  +#+#+#
+         #+#+# #+#+#      #+#     #+#   #+#+#
+          ###   ###   ########### ###    ####
+        */
         //! Check if win condition is met
         switch (this.winCondition) {
             case 'LMS': // Last Man / Team Standing
                 if (this.team1.filter(p => !p.dead).length == 0) {
                     this.winner = this.players.find(p => !p.dead)!
-                    //! Change later
-                    if (this.gameStateInterval) {
-                        clearInterval(this.gameStateInterval)
-                        this.gameStateInterval = null
-                    }
-
-                    // Create a copy to avoid modifying array during iteration
-                    const playersToRemove = [...this.players]
-                    playersToRemove.forEach(p => {
-                        p.socket.emit('gameState', this.serializeFor(p))
-                        p.socket.emit('redirect', '/')
-                        this.leave(p)
-                    })
-
-                    matches.splice(matches.indexOf(this), 1)
+                    this.end()
                 }
 
                 if (this.team2.filter(p => !p.dead).length == 0) {
                     this.winner = this.players.find(p => !p.dead)!
 
-                    //! Change later
-                    if (this.gameStateInterval) {
-                        clearInterval(this.gameStateInterval)
-                        this.gameStateInterval = null
-                    }
-
-                    // Create a copy to avoid modifying array during iteration
-                    const playersToRemove = [...this.players]
-                    playersToRemove.forEach(p => {
-                        p.socket.emit('gameState', this.serializeFor(p))
-                        p.socket.emit('redirect', '/')
-                        this.leave(p)
-                    })
-
-                    matches.splice(matches.indexOf(this), 1)
+                    this.end()
                 }
 
                 break
@@ -230,25 +219,34 @@ export default class Match {
             case 'bomb':
                 if (this.defused) {
                     this.winner = this.team1[0]!
-
-                    //! Change later
-                    if (this.gameStateInterval) {
-                        clearInterval(this.gameStateInterval)
-                        this.gameStateInterval = null
-                    }
-
-                    const playersToRemove = [...this.players]
-                    playersToRemove.forEach(p => {
-                        p.socket.emit('gameState', this.serializeFor(p))
-                        p.socket.emit('redirect', '/')
-                        this.leave(p)
-                    })
-
-                    matches.splice(matches.indexOf(this), 1)
+                    this.end()
+                } else if (!this.defusing && !this.defused && this.team1.every(p => p.dead) && this.team2.some(p => !p.dead)) {
+                    this.winner = this.team2[0]!
+                    this.end()
+                } else if (this.team2.every(p => p.dead)) {
+                    this.winner = this.team1[0]!
+                    this.end()
                 }
 
                 break
         }
+    }
+
+    end() {
+        //! Change later
+        if (this.gameStateInterval) {
+            clearInterval(this.gameStateInterval)
+            this.gameStateInterval = null
+        }
+
+        const playersToRemove = [...this.players]
+        playersToRemove.forEach(p => {
+            p.socket.emit('gameState', this.serializeFor(p))
+            p.socket.emit('redirect', '/')
+            this.leave(p)
+        })
+
+        matches.splice(matches.indexOf(this), 1)
     }
 
     dropDefuser(player: Player) {
@@ -286,7 +284,15 @@ export default class Match {
         // Fallback if no valid location found after max attempts
         return { x: 0, y: 0 }
     }
-
+    /*
+     :::::::: ::::::::::: :::     ::::::::: :::::::::::
+    :+:    :+:    :+:   :+: :+:   :+:    :+:    :+:
+    +:+           +:+  +:+   +:+  +:+    +:+    +:+
+    +#++:++#++    +#+ +#++:++#++: +#++:++#:     +#+
+           +#+    +#+ +#+     +#+ +#+    +#+    +#+
+    #+#    #+#    #+# #+#     #+# #+#    #+#    #+#
+     ########     ### ###     ### ###    ###    ###
+    */
     start() {
         this.players.forEach(p => {
             p.socket.off('chooseOp', () => { })
@@ -305,8 +311,13 @@ export default class Match {
             p.primary?.beginRack()
         })
 
+
+
         this.team1[0]!.hasDefuser = true
         this.loadMap('clubhouse') //! Change this later
+
+        const siteGroups = [...new Set(this.bombs.map(bomb => bomb.siteGroup))]
+        this.currentSiteGroup = siteGroups[Math.floor(Math.random() * siteGroups.length)]!
 
         // Send initial game state to all players
         this.players.forEach(p => {
@@ -423,6 +434,7 @@ export default class Match {
             defuserDropped: this.defuserDropped,
             defuserX: this.defuserX,
             defuserY: this.defuserY,
+            defusing: this.defusing,
             waiting: this.waiting,
             players: visiblePlayers,
             playersInfo: players,
@@ -557,29 +569,14 @@ function rayIntersectsCircle(x1: number, y1: number, x2: number, y2: number, cx:
     return distSq <= r * r;
 }
 
-export function findMatch(mode: number): Match {
+export function findMatch(mode: number, winCondition: string): Match {
     // Find a match that isn't full and is the right kind and is still waiting to start
-    let foo = matches.find(m => m.mode == mode && m.waiting && m.players.length < m.mode * 2)
+    let foo = matches.find(m => m.mode == mode && m.waiting && m.players.length < m.mode * 2 && m.winCondition == winCondition)
 
-    if (!foo) foo = new Match(mode, 'LMS') // Make a new match if none found
-    //! Change this later
+    if (!foo) foo = new Match(mode, winCondition) // Make a new match if none found
 
     console.log(`Found match.`)
     return foo
-}
-
-export interface GameState {
-    defuserDropped: boolean
-    defuserX: number
-    defuserY: number
-    waiting: boolean
-    players: SerializedPlayer[]
-    playersInfo: any[]
-    bullets: SerializedBullet[]
-    walls: Wall[]
-    bombs: Bomb[]
-    floorAreas: FloorArea[]
-    winner: SerializedPlayer | null
 }
 
 function shuffleArray(array: any[]) {

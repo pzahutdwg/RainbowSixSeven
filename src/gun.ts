@@ -1,5 +1,6 @@
 import Bullet from "./bullet.js"
 import Player from "./player.js"
+import SerializedGun from "../shared/serializedGun.js"
 
 export default class Gun {
     name: string
@@ -125,18 +126,6 @@ export default class Gun {
             rackTime: this.rackTime
         }
     }
-}
-
-export interface SerializedGun {
-    name: string
-    magSize: number
-    bulletsInMag: number
-    bulletInChamber: boolean
-    fullAuto: boolean
-    reloading: boolean
-    reloadTime: number
-    racking: boolean
-    rackTime: number
 }
 
 /*

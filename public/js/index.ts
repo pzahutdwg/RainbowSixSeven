@@ -1,11 +1,12 @@
 import { me, socket } from './requirements.js'
+const winCondition = document.getElementById('winCondition') as HTMLSelectElement
 
 document.getElementById('1v1')?.addEventListener('click', () => {
-    socket.emit('queue1v1')
+    socket.emit('queueMatch', 1, winCondition.value)
 })
 
 document.getElementById('2v2')?.addEventListener('click', () => {
-    socket.emit('queue2v2')
+    socket.emit('queueMatch', 2, winCondition.value)
 })
 
 const playerCount = document.getElementById('playerCount')

@@ -19,15 +19,16 @@ export default class Map {
     bombs: Bomb[]
     spawnAreas: SpawnArea[]
     defuseAreas: DefuseArea[] | null
-    siteGroups: any[] = []
+    siteGroup: any[] = []
 
-    constructor(name: string, walls: Wall[], floorAreas: any[], bombs: Bomb[], spawnAreas: SpawnArea[], defuseAreas: DefuseArea[] | null) {
+    constructor(name: string, walls: Wall[], floorAreas: any[], bombs: Bomb[], spawnAreas: SpawnArea[], defuseAreas: DefuseArea[] | null, siteGroup: any[]) {
         this.name = name
         this.walls = walls
         this.floorAreas = floorAreas
         this.bombs = bombs
         this.spawnAreas = spawnAreas
         this.defuseAreas = defuseAreas
+        this.siteGroup = siteGroup
     }
 }
 

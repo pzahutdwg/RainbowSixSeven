@@ -305,6 +305,12 @@ function main() {
                 return !overlaps
             })
 
+            defuseAreas = defuseAreas.filter(area => {
+                const distance = Math.sqrt((area.centerX - worldMouseX) ** 2 + (area.centerY - worldMouseY) ** 2)
+                const overlaps = distance <= area.radius
+                return !overlaps
+            })
+
 
         } else if (placeType.value === 'wall') {
             // walls stored in world coordinates
@@ -417,7 +423,7 @@ function main() {
     }
 
     // Draw a highlighted box to show drag area
-    if (dragging && Number.isFinite(dragStartX) && Number.isFinite(dragStartY) && placeType.value.trim() != 'spawnArea') {
+    if (dragging && Number.isFinite(dragStartX) && Number.isFinite(dragStartY) && placeType.value.trim() != 'spawnArea' && placeType.value.trim() != 'defuseArea') {
         const previewMinX = Math.min(dragStartX!, hoveredCellX) * gridSize
         const previewMinY = Math.min(dragStartY!, hoveredCellY) * gridSize
         const previewWidth = (Math.abs(hoveredCellX - dragStartX!) + 1) * gridSize

@@ -1,5 +1,5 @@
 import { me, socket } from "./requirements.js"
-import type GameState from "./gameState.js"
+import type GameState from "../../shared/gameState.js";
 import Player from "./player.js"
 import Camera from "./camera.js";
 import Bullet from "./bullet.js";
@@ -63,24 +63,51 @@ socket.on('gameState', (state: GameState) => {
             clientPlayer.username = player.username
             clientPlayer.health = player.health
             clientPlayer.maxHealth = player.maxHealth
-            clientPlayer.selectedWeapon = player.selectedWeapon
             clientPlayer.hasDefuser = player.hasDefuser
 
             // Go through the primary gun and secondary gun and apply the properties from the game-state
             for (const slot of ['primary', 'secondary'] as const) {
-                const foo = (player as any)[slot]
-                if (!foo) continue
+                const serializedGun = player[slot]
 
-                const clientGun = (clientPlayer as any)[slot]
-                if (!clientGun) {
-                    (clientPlayer as any)[slot] = new Gun(foo.name, foo.magSize, foo.bulletsInMag, foo.bulletInChamber, foo.fullAuto, foo.reloading, foo.reloadTime, foo.racking, foo.rackTime)
-                } else {
-                    for (const prop in foo) {
-                        if (prop === 'image') continue
-                        clientGun[prop] = (foo as any)[prop]
-                    }
-                    if (!clientGun.image.src.includes(`${foo.name}.png`)) clientGun.image.src = `./img/${foo.name}.png`
+                if (!serializedGun) {
+                    clientPlayer[slot] = null
+                    continue
                 }
+
+                const clientGun = clientPlayer[slot]
+                if (!clientGun) {
+                    clientPlayer[slot] = new Gun(
+                        serializedGun.name,
+                        serializedGun.magSize,
+                        serializedGun.bulletsInMag,
+                        serializedGun.bulletInChamber,
+                        serializedGun.fullAuto,
+                        serializedGun.reloading,
+                        serializedGun.reloadTime,
+                        serializedGun.racking,
+                        serializedGun.rackTime
+                    )
+                } else {
+                    clientGun.magSize = serializedGun.magSize
+                    clientGun.bulletsInMag = serializedGun.bulletsInMag
+                    clientGun.bulletInChamber = serializedGun.bulletInChamber
+                    clientGun.fullAuto = serializedGun.fullAuto
+                    clientGun.reloading = serializedGun.reloading
+                    clientGun.reloadTime = serializedGun.reloadTime
+                    clientGun.racking = serializedGun.racking
+                    clientGun.rackTime = serializedGun.rackTime
+                    if (!clientGun.image.src.includes(`${serializedGun.name}.png`)) {
+                        clientGun.image.src = `./img/${serializedGun.name}.png`
+                    }
+                }
+            }
+
+            if (player.selectedWeapon?.name === clientPlayer.primary?.name) {
+                clientPlayer.selectedWeapon = clientPlayer.primary
+            } else if (player.selectedWeapon?.name === clientPlayer.secondary?.name) {
+                clientPlayer.selectedWeapon = clientPlayer.secondary
+            } else {
+                clientPlayer.selectedWeapon = null
             }
         }
     }
@@ -184,6 +211,16 @@ function main() {
         for (let bullet of bullets) bullet.draw(MainCamera)
         for (let player of players) player.draw(MainCamera)
         for (let wall of walls) wall.draw(MainCamera)
+
+        if (gameState.defusing) {
+            ctx.fillStyle = '#00000099'
+            ctx.fillRect((canvas.width / 2) - 180, 20, 360, 44)
+            ctx.fillStyle = '#ffffff'
+            ctx.font = '28px sans-serif'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText('Team 1 is defusing the bomb', canvas.width / 2, 42)
+        }
 
         if (defuserDropped) {
             ctx.fillStyle = 'yellow'
