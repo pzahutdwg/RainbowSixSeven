@@ -150,6 +150,12 @@ export default class Player {
         this.inGame = true
         this.socket.emit('you', this.serialize())
 
+        // Check if alive
+        if (this.health <= 0) {
+            this.dead = true
+            this.health = 0
+        }
+
         if (this.dead || this.keys.x) {
             if (this.match && this.match.winCondition == 'bomb' && this.hasDefuser) {
                 this.hasDefuser = false
@@ -245,12 +251,6 @@ export default class Player {
 
         // Reset mouse for semi-auto guns
         if (this.leftMouseDown && this.leftMouseReset) this.leftMouseReset = false
-
-        // Check if alive
-        if (this.health <= 0) {
-            this.dead = true
-            this.health = 0
-        }
     }
 
     getLineOfSight(): boolean {

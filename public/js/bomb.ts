@@ -34,6 +34,7 @@ export default class Bomb {
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
         ctx.fillText(this.name, (this.x * 50 - offX + 50) * scale, (this.y * 50 - offY + 50) * scale)
+        ctx.fillText(`(${this.siteGroup})`, (this.x * 50 - offX + 50) * scale, (this.y * 50 - offY + 70) * scale)
 
     }
 }

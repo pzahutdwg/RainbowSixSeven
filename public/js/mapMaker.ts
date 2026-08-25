@@ -369,14 +369,22 @@ function main() {
         const spawnAreaY = (spawnArea.centerY - MainCamera.y) * MainCamera.scale
         const spawnAreaRadius = spawnArea.radius * MainCamera.scale
 
-        ctx.fillStyle = spawnArea.team == 'team1' ? 'rgba(0, 106, 255, 0.4)' : 'rgba(255, 0, 0, 0.1)'
+        ctx.fillStyle = spawnArea.team == 'team1' ? 'rgba(0, 106, 255, 0.1)' : 'rgba(255, 0, 0, 0.1)'
+        ctx.fillStyle = spawnArea.team != 'team2' ? 'rgba(16, 143, 22, 0.1)' : 'rgba(179, 35, 35, 0.1)'
         ctx.beginPath()
         ctx.arc(spawnAreaX, spawnAreaY, spawnAreaRadius, 0, Math.PI * 2)
         ctx.fill()
         ctx.strokeStyle = spawnArea.team == 'team1' ? 'rgba(14, 34, 146, 0.75)' : 'rgba(179, 35, 35, 0.75)'
+        ctx.strokeStyle = spawnArea.team != 'team2' ? 'rgba(16, 143, 22, 0.75)' : 'rgba(179, 35, 35, 0.75)'
         ctx.beginPath()
         ctx.arc(spawnAreaX, spawnAreaY, spawnAreaRadius, 0, Math.PI * 2)
         ctx.stroke()
+
+        ctx.fillStyle = 'black'
+        ctx.font = `bold ${40 * MainCamera.scale}px sans-serif`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(spawnArea.team, (spawnArea.centerX - MainCamera.x) * MainCamera.scale, (spawnArea.centerY - MainCamera.y) * MainCamera.scale)
     }
 
     for (let defuseArea of defuseAreas) {
@@ -392,6 +400,12 @@ function main() {
         ctx.beginPath()
         ctx.arc(defuseAreaX, defuseAreaY, defuseAreaRadius, 0, Math.PI * 2)
         ctx.stroke()
+
+        ctx.fillStyle = 'black'
+        ctx.font = `bold ${20 * MainCamera.scale}px sans-serif`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(defuseArea.for, (defuseArea.centerX - MainCamera.x) * MainCamera.scale, (defuseArea.centerY - MainCamera.y) * MainCamera.scale)
     }
 
     for (let wall of walls) {
@@ -440,11 +454,13 @@ function main() {
 
     // Draw a circle to represent the size of a player, or draw a circle to represent the spawn area
     if (placeType.value == 'spawnArea') {
-        ctx.fillStyle = spawnAreaTeam.value == 'team1' ? 'rgba(0, 106, 255, 0.4)' : 'rgba(255, 0, 0, 0.1)'
+        ctx.fillStyle = spawnAreaTeam.value == 'team1' ? 'rgba(0, 106, 255, 0.1)' : 'rgba(255, 0, 0, 0.1)'
+        ctx.fillStyle = spawnAreaTeam.value != 'team2' ? 'rgba(16, 143, 22, 0.1)' : 'rgba(179, 35, 35, 0.1)'
         ctx.beginPath()
         ctx.arc(canvasMouseX, canvasMouseY, spawnAreaRadius * MainCamera.scale, 0, Math.PI * 2)
         ctx.fill()
         ctx.strokeStyle = spawnAreaTeam.value == 'team1' ? 'rgba(14, 34, 146, 0.75)' : 'rgba(179, 35, 35, 0.75)'
+        ctx.strokeStyle = spawnAreaTeam.value != 'team2' ? 'rgba(16, 143, 22, 0.75)' : 'rgba(179, 35, 35, 0.75)'
         ctx.beginPath()
         ctx.arc(canvasMouseX, canvasMouseY, spawnAreaRadius * MainCamera.scale, 0, Math.PI * 2)
         ctx.stroke()
