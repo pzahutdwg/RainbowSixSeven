@@ -127,8 +127,8 @@ export default class Match {
     leave(player: Player) {
         if (this.startCountdown) clearTimeout(this.startCountdown); this.waiting = true; this.startCountdown = null
         this.players.splice(this.players.indexOf(player), 1)
-        this.team1.splice(this.team1.indexOf(player), 1)
-        this.team2.splice(this.team2.indexOf(player), 1)
+        if (player.team = 'team1') this.team1.splice(this.team1.indexOf(player), 1)
+        else this.team2.splice(this.team2.indexOf(player), 1)
 
         this.players.forEach(p => {
             p.socket.emit('playerLeft', player.id)
