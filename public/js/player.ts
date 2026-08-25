@@ -3,13 +3,14 @@ import Gun from './gun.js'
 import { canvas, ctx, players } from './main.js'
 
 export default class Player {
+    hasDefuser: boolean = false
     x: number
     y: number
     team: string = ''
-    health: number | null = null
-    maxHealth: number | null = null
-    primary: Gun | null = null
+    health: number | undefined = undefined
+    maxHealth: number | undefined = undefined
     dead: boolean
+    primary: Gun | null = null
     secondary: Gun | null = null
     selectedWeapon: Gun | null = null
     id: number

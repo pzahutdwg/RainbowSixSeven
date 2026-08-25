@@ -1,5 +1,5 @@
 import { me, socket } from "./requirements.js"
-import type GameState from "./gameState.js"
+import type GameState from "../../shared/gameState.js";
 import Player from "./player.js"
 import Camera from "./camera.js";
 import Bullet from "./bullet.js";
@@ -25,6 +25,10 @@ export let bullets: Bullet[] = []
 export let walls: Wall[] = []
 export let bombs: Bomb[] = []
 export let floorAreas: FloorArea[] = []
+
+export let defuserDropped: boolean = false
+export let defuserX: number
+export let defuserY: number
 
 let alerted = false //! Change later
 
@@ -59,23 +63,51 @@ socket.on('gameState', (state: GameState) => {
             clientPlayer.username = player.username
             clientPlayer.health = player.health
             clientPlayer.maxHealth = player.maxHealth
-            clientPlayer.selectedWeapon = player.selectedWeapon
+            clientPlayer.hasDefuser = player.hasDefuser
 
             // Go through the primary gun and secondary gun and apply the properties from the game-state
             for (const slot of ['primary', 'secondary'] as const) {
-                const foo = (player as any)[slot]
-                if (!foo) continue
+                const serializedGun = player[slot]
 
-                const clientGun = (clientPlayer as any)[slot]
-                if (!clientGun) {
-                    (clientPlayer as any)[slot] = new Gun(foo.name, foo.magSize, foo.bulletsInMag, foo.bulletInChamber, foo.fullAuto, foo.reloading, foo.reloadTime, foo.racking, foo.rackTime)
-                } else {
-                    for (const prop in foo) {
-                        if (prop === 'image') continue
-                        clientGun[prop] = (foo as any)[prop]
-                    }
-                    if (!clientGun.image.src.includes(`${foo.name}.png`)) clientGun.image.src = `./img/${foo.name}.png`
+                if (!serializedGun) {
+                    clientPlayer[slot] = null
+                    continue
                 }
+
+                const clientGun = clientPlayer[slot]
+                if (!clientGun) {
+                    clientPlayer[slot] = new Gun(
+                        serializedGun.name,
+                        serializedGun.magSize,
+                        serializedGun.bulletsInMag,
+                        serializedGun.bulletInChamber,
+                        serializedGun.fullAuto,
+                        serializedGun.reloading,
+                        serializedGun.reloadTime,
+                        serializedGun.racking,
+                        serializedGun.rackTime
+                    )
+                } else {
+                    clientGun.magSize = serializedGun.magSize
+                    clientGun.bulletsInMag = serializedGun.bulletsInMag
+                    clientGun.bulletInChamber = serializedGun.bulletInChamber
+                    clientGun.fullAuto = serializedGun.fullAuto
+                    clientGun.reloading = serializedGun.reloading
+                    clientGun.reloadTime = serializedGun.reloadTime
+                    clientGun.racking = serializedGun.racking
+                    clientGun.rackTime = serializedGun.rackTime
+                    if (!clientGun.image.src.includes(`${serializedGun.name}.png`)) {
+                        clientGun.image.src = `./img/${serializedGun.name}.png`
+                    }
+                }
+            }
+
+            if (player.selectedWeapon?.name === clientPlayer.primary?.name) {
+                clientPlayer.selectedWeapon = clientPlayer.primary
+            } else if (player.selectedWeapon?.name === clientPlayer.secondary?.name) {
+                clientPlayer.selectedWeapon = clientPlayer.secondary
+            } else {
+                clientPlayer.selectedWeapon = null
             }
         }
     }
@@ -105,7 +137,7 @@ socket.on('gameState', (state: GameState) => {
     // Walls (compare by coordinates x1, x2, y1, y2)
     for (let bomb of state.bombs) {
         if (!bombs.some(b => b.x === bomb.x && b.y === bomb.y)) {
-            new Bomb(bomb.x, bomb.y, bomb.name)
+            new Bomb(bomb.x, bomb.y, bomb.name, bomb.siteGroup)
         }
     }
 
@@ -122,6 +154,9 @@ socket.on('gameState', (state: GameState) => {
             walls.splice(walls.indexOf(localWall), 1)
         }
     })
+
+    if (state.defuserDropped) { defuserDropped = true; defuserX = state.defuserX; defuserY = state.defuserY }
+    else { defuserDropped = false }
 })
 
 let gameState: GameState | null
@@ -166,8 +201,9 @@ function main() {
     */
     if (gameState && me) {
         let meObj = players.find(p => p.id == (me as any).id)
+        if (meObj!.hasDefuser) console.log('You have the defuser')
 
-        MainCamera.focus = meObj
+        MainCamera.focus = meObj!.dead ? players.filter(p => !p.dead && p.team == meObj!.team)[0] : meObj
         MainCamera.update(canvas)
 
         for (let floorArea of floorAreas) floorArea.draw(MainCamera)
@@ -175,6 +211,28 @@ function main() {
         for (let bullet of bullets) bullet.draw(MainCamera)
         for (let player of players) player.draw(MainCamera)
         for (let wall of walls) wall.draw(MainCamera)
+
+        if (gameState.defusing) {
+            ctx.fillStyle = '#00000099'
+            ctx.fillRect((canvas.width / 2) - 180, 20, 360, 44)
+            ctx.fillStyle = '#ffffff'
+            ctx.font = '28px sans-serif'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText('Team 1 is defusing the bomb', canvas.width / 2, 42)
+        }
+
+        if (defuserDropped) {
+            ctx.fillStyle = 'yellow'
+            const defuserScreenX = defuserX - MainCamera.x
+            const defuserScreenY = defuserY - MainCamera.y
+            ctx.fillRect(defuserScreenX - 30, defuserScreenY - 20, 60, 40)
+            ctx.fillStyle = 'black'
+            ctx.font = '16px sans-serif'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText('defuser', defuserScreenX, defuserScreenY)
+        }
 
         //! Overlays
         // Show guns & ammo

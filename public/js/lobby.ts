@@ -1,4 +1,4 @@
-import GameState from './gameState.js'
+import GameState from '../../shared/gameState.js'
 import { me, socket } from './requirements.js'
 let gameState: GameState
 

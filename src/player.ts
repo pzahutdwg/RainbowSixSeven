@@ -3,7 +3,8 @@ import { players } from "../index.js"
 import { findMatch } from "./match.js"
 import Match from "./match.js"
 import Config from "./config.js"
-import Gun, { SerializedGun } from "./gun.js"
+import Gun from "./gun.js"
+import SerializedGun from "../shared/serializedGun.js"
 import { assignOperatorByName, Operator } from "./operator.js"
 let takenPromptIDs: number[] = []
 
@@ -21,7 +22,7 @@ export default class Player {
 
     inGame: boolean
     match: Match | null = null
-    team: String | null = null
+    team: string | null = null
 
     keys: Record<string, boolean>
 
@@ -46,6 +47,8 @@ export default class Player {
     maxHealth: number = 0
     username: string
 
+    hasDefuser: boolean = false
+
     constructor(id: number, socket: any) {
         this.id = id
         this.username = ''
@@ -59,7 +62,15 @@ export default class Player {
         this.setupListeners()
         players.push(this)
     }
-
+    /*
+     ::::::::   ::::::::   ::::::::  :::    ::: :::::::::: :::::::::::
+    :+:    :+: :+:    :+: :+:    :+: :+:   :+:  :+:            :+:
+    +:+        +:+    +:+ +:+        +:+  +:+   +:+            +:+
+    +#++:++#++ +#+    +:+ +#+        +#++:++    +#++:++#       +#+
+           +#+ +#+    +#+ +#+        +#+  +#+   +#+            +#+
+    #+#    #+# #+#    #+# #+#    #+# #+#   #+#  #+#            #+#
+     ########   ########   ########  ###    ### ##########     ###
+    */
     setupListeners() {
         this.socket.on('chooseOp', (opName) => {
             if (this.inGame) return
@@ -72,16 +83,10 @@ export default class Player {
             this.socket.emit('gameState', this.match.serializeFor(this))
         })
 
-        this.socket.on('queue1v1', () => {
-            if (this.match) return
-            console.log(`Player ${this.id} is queueing a 1v1 match`)
-            findMatch(1).join(this)
-        })
-
-        this.socket.on('queue2v2', () => {
-            if (this.match) return
-            console.log(`Player ${this.id} is queueing a 1v1 match`)
-            findMatch(2).join(this)
+        this.socket.on('queueMatch', (mode = 1, winCondition = 'LMS') => {
+            if (this.match || !mode) return
+            console.log(`Player ${this.id} is queueing s ${mode}v${mode} match of ${winCondition}.`)
+            findMatch(mode, winCondition).join(this)
         })
 
         this.socket.on('updateInput', keys => {
@@ -132,12 +137,34 @@ export default class Player {
             })
         })
     }
-
+    /*
+    :::    ::: :::::::::  :::::::::      ::: ::::::::::: ::::::::::
+    :+:    :+: :+:    :+: :+:    :+:   :+: :+:   :+:     :+:
+    +:+    +:+ +:+    +:+ +:+    +:+  +:+   +:+  +:+     +:+
+    +#+    +:+ +#++:++#+  +#+    +:+ +#++:++#++: +#+     +#++:++#
+    +#+    +#+ +#+        +#+    +#+ +#+     +#+ +#+     +#+
+    #+#    #+# #+#        #+#    #+# #+#     #+# #+#     #+#
+     ########  ###        #########  ###     ### ###     ##########
+    */
     update() {
         this.inGame = true
         this.socket.emit('you', this.serialize())
 
-        if (this.dead) return
+        if (this.dead || this.keys.x) {
+            if (this.match && this.match.winCondition == 'bomb' && this.hasDefuser) {
+                this.hasDefuser = false
+                this.match.dropDefuser(this)
+            }
+
+            if (this.dead) return
+        }
+
+        if (this.match?.winCondition == 'bomb' && this.hasDefuser) {
+            if (this.keys.f && !this.match.defusing) this.match.beginDefuse(this)
+            if (!this.keys.f && this.match.defusing) this.match.quitDefuse()
+        }
+
+        if (this.match?.winCondition == 'bomb' && this.hasDefuser && this.match.defusing) return
 
         // Vertical movement
         if (this.keys.w && !this.keys.s) this.yVel -= 5
@@ -233,6 +260,7 @@ export default class Player {
 
     serialize(): SerializedPlayer {
         return {
+            hasDefuser: this.hasDefuser,
             x: this.x!,
             y: this.y!,
             id: this.id!,
@@ -267,11 +295,12 @@ function circleIntersectsRect(cx: number, cy: number, radius: number, rect: { xM
 }
 
 export interface SerializedPlayer {
+    hasDefuser: boolean
     x: number
     y: number
     id: number
     username: string
-    team: String
+    team: string
     health: number
     dead: boolean
     maxHealth: number

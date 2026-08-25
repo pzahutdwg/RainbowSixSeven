@@ -164,8 +164,8 @@ export let blackWalls = document.getElementById('blackWalls') as HTMLInputElemen
 export let outlineMode = document.getElementById('outlineMode') as HTMLInputElement
 
 const bombName = document.getElementById('bombName') as HTMLInputElement
-const defuseAreaName = document.getElementById('defuseAreaName') as HTMLInputElement    
-const siteGroupName = document.getElementById('sites') as HTMLInputElement    
+const defuseAreaName = document.getElementById('defuseAreaName') as HTMLInputElement
+const siteGroupName = document.getElementById('sites') as HTMLInputElement
 
 function main() {
     const arrowPanSpeed = 12 / MainCamera.scale
@@ -305,6 +305,12 @@ function main() {
                 return !overlaps
             })
 
+            defuseAreas = defuseAreas.filter(area => {
+                const distance = Math.sqrt((area.centerX - worldMouseX) ** 2 + (area.centerY - worldMouseY) ** 2)
+                const overlaps = distance <= area.radius
+                return !overlaps
+            })
+
 
         } else if (placeType.value === 'wall') {
             // walls stored in world coordinates
@@ -331,7 +337,7 @@ function main() {
     if (mouse.click &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height) {
-        if (placeType.value == 'bomb') bombs.push(new Bomb(hoveredCellX, hoveredCellY, bombName.value))
+        if (placeType.value == 'bomb') bombs.push(new Bomb(hoveredCellX, hoveredCellY, bombName.value, siteGroupName.value))
         if (placeType.value == 'spawnArea') {
             spawnAreas.push({
                 centerX: worldMouseX,
@@ -417,7 +423,7 @@ function main() {
     }
 
     // Draw a highlighted box to show drag area
-    if (dragging && Number.isFinite(dragStartX) && Number.isFinite(dragStartY) && placeType.value.trim() != 'spawnArea') {
+    if (dragging && Number.isFinite(dragStartX) && Number.isFinite(dragStartY) && placeType.value.trim() != 'spawnArea' && placeType.value.trim() != 'defuseArea') {
         const previewMinX = Math.min(dragStartX!, hoveredCellX) * gridSize
         const previewMinY = Math.min(dragStartY!, hoveredCellY) * gridSize
         const previewWidth = (Math.abs(hoveredCellX - dragStartX!) + 1) * gridSize
