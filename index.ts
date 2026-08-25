@@ -230,6 +230,7 @@ io.on('connection', (socket: Socket) => {
         if (player) {
             player.active = false;
         }
+
         io.emit('playersOnline', players.filter(p => p.active).length);
     });
 
