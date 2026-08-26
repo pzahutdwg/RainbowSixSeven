@@ -26,10 +26,6 @@ export let walls: Wall[] = []
 export let bombs: Bomb[] = []
 export let floorAreas: FloorArea[] = []
 
-export let defuserDropped: boolean = false
-export let defuserX: number
-export let defuserY: number
-
 let alerted = false //! Change later
 
 socket.on('gameState', (state: GameState) => {
@@ -154,9 +150,6 @@ socket.on('gameState', (state: GameState) => {
             walls.splice(walls.indexOf(localWall), 1)
         }
     })
-
-    if (state.defuserDropped) { defuserDropped = true; defuserX = state.defuserX; defuserY = state.defuserY }
-    else { defuserDropped = false }
 })
 
 let gameState: GameState | null
@@ -219,13 +212,30 @@ function main() {
             ctx.font = '28px sans-serif'
             ctx.textAlign = 'center'
             ctx.textBaseline = 'middle'
-            ctx.fillText('Team 1 is defusing the bomb', canvas.width / 2, 42)
+            ctx.fillText('Team 1 is planting the defuser.', canvas.width / 2, 42)
+        } else if (gameState.disablingDefuser) {
+            ctx.fillStyle = '#00000099'
+            ctx.fillRect((canvas.width / 2) - 180, 20, 360, 44)
+            ctx.fillStyle = '#ffffff'
+            ctx.font = '28px sans-serif'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText('Team 2 is disabling the defuser.', canvas.width / 2, 42)
+        } else if (gameState.defuserPlanted) {
+            ctx.fillStyle = '#00000099'
+            ctx.fillRect((canvas.width / 2) - 180, 20, 360, 44)
+            ctx.fillStyle = '#ff0000'
+            ctx.font = '28px sans-serif'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText('Team 1 has planted the defuser.', canvas.width / 2, 42)
         }
 
-        if (defuserDropped) {
+
+        if (gameState.defuserDropped || gameState.defuserPlanted) {
             ctx.fillStyle = 'yellow'
-            const defuserScreenX = defuserX - MainCamera.x
-            const defuserScreenY = defuserY - MainCamera.y
+            const defuserScreenX = gameState.defuserX - MainCamera.x
+            const defuserScreenY = gameState.defuserY - MainCamera.y
             ctx.fillRect(defuserScreenX - 30, defuserScreenY - 20, 60, 40)
             ctx.fillStyle = 'black'
             ctx.font = '16px sans-serif'

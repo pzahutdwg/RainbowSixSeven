@@ -165,12 +165,18 @@ export default class Player {
             if (this.dead) return
         }
 
-        if (this.match?.winCondition == 'bomb' && this.hasDefuser) {
+        if (this.match?.winCondition == 'bomb' && this.hasDefuser) { // Plant the defuser
             if (this.keys.f && !this.match.defusing) this.match.beginDefuse(this)
             if (!this.keys.f && this.match.defusing) this.match.quitDefuse()
         }
 
+        if (this.match?.winCondition == 'bomb' && this.team == 'team2') { // Disable the defuser
+            if (this.keys.f && !this.match.disablingDefuser) this.match.beginDisableDefuser(this)
+            if (!this.keys.f && this.match.disablingDefuser && this.match.disabler == this) this.match.quitDisableDefuser()
+        }
+
         if (this.match?.winCondition == 'bomb' && this.hasDefuser && this.match.defusing) return
+        if (this.match?.winCondition == 'bomb' && this.match.disabler == this && this.match.disablingDefuser) return
 
         // Vertical movement
         if (this.keys.w && !this.keys.s) this.yVel -= 5

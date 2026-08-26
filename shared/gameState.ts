@@ -9,6 +9,8 @@ export default interface GameState {
     defuserX: number
     defuserY: number
     defusing: boolean
+    disablingDefuser: boolean
+    defuserPlanted: boolean
     waiting: boolean
     players: SerializedPlayer[]
     playersInfo: any[]

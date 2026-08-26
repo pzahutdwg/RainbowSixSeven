@@ -43,10 +43,20 @@ export default class Match {
     defuserDropped: boolean = false
     defuserX: number = 0
     defuserY: number = 0
-    bombDefuseTime: number = 7.5 * 1000 //! Bomb defuse timer
+
+    plantDefuserTime: number = 7.5 * 1000 // Time it takes to plant the defuser
     defusing: boolean = false
-    defuseTimeout: NodeJS.Timeout | null = null
+    plantDefuserTimeout: NodeJS.Timeout | null = null
     defused: boolean = false
+
+    bombDefuseTime: number = 30 * 1000 // Time it takes for the bombs to be defused after the defuser is planted
+    bombDefuseTimeout: NodeJS.Timeout | null = null
+    defuserPlanted: boolean = false
+
+    disableDefuserTimeout: NodeJS.Timeout | null = null
+    disablingDefuser: boolean = false
+    defuserDisabled: boolean = false
+    disabler: Player | null = null
 
     constructor(mode: number, winCondition: string) {
         this.mode = mode // Represents the amount of players on one team. For example, mode would be 1 if you are playing a 1v1.
@@ -57,7 +67,15 @@ export default class Match {
         */
         matches.push(this)
     }
-
+    /*
+    :::::::::  :::::::::: :::::::::: :::    :::  ::::::::  :::::::::: :::::::::
+    :+:    :+: :+:        :+:        :+:    :+: :+:    :+: :+:        :+:    :+:
+    +:+    +:+ +:+        +:+        +:+    +:+ +:+        +:+        +:+    +:+
+    +#+    +:+ +#++:++#   :#::+::#   +#+    +:+ +#++:++#++ +#++:++#   +#++:++#:
+    +#+    +#+ +#+        +#+        +#+    +#+        +#+ +#+        +#+    +#+
+    #+#    #+# #+#        #+#        #+#    #+# #+#    #+# #+#        #+#    #+#
+    #########  ########## ###         ########   ########  ########## ###    ###
+    */
     beginDefuse(player: Player) {
         const canDefuse = player.hasDefuser &&
             this.bombs // Check to see if the player with the defuser is in a valid defuse area
@@ -71,22 +89,79 @@ export default class Match {
                 ) && !this.defusing // Can't defuse if already defusing
 
         if (!canDefuse) return
-
         this.defusing = true
-        this.defuseTimeout = setTimeout(() => {
+
+        this.defuserX = player.x!
+        this.defuserY = player.y!
+        this.plantDefuserTimeout = setTimeout(() => {
             this.defusing = false
-            this.defused = true
-            //! Win the game ig
-        }, this.bombDefuseTime)
+            this.defuserPlanted = true
+            player.hasDefuser = false
+
+            this.bombDefuseTimeout = setTimeout(() => {
+                this.defused = true
+            }, this.bombDefuseTime)
+
+        }, this.plantDefuserTime)
     }
 
     quitDefuse() {
-        if (!this.defusing || !this.defuseTimeout) return
+        if (!this.defusing || !this.plantDefuserTimeout) return
 
-        clearTimeout(this.defuseTimeout)
+        clearTimeout(this.plantDefuserTimeout)
+        this.plantDefuserTimeout = null
         this.defusing = false
     }
 
+    beginDisableDefuser(player: Player) {
+        if (!this.defuserPlanted || player.team != 'team2' || this.disablingDefuser) return
+
+        const canDisable =
+            this.bombs // Check to see if the player with the defuser is in a valid defuse area
+                .filter(bomb => bomb.siteGroup === this.currentSiteGroup)
+                .some(bomb =>
+                    this.defuseAreas.some(area =>
+                        area.for === bomb.name &&
+                        (player.x! - area.centerX) ** 2 +
+                        (player.y! - area.centerY) ** 2 <= area.radius ** 2
+                    )
+                ) &&
+            (player.x! - this.defuserX) ** 2 +
+            (player.y! - this.defuserY) ** 2 <= 200 * 200
+
+        if (!canDisable) return
+
+        this.disabler = player
+        this.disablingDefuser = true
+
+        this.disableDefuserTimeout = setTimeout(() => {
+            this.quitDefuse()
+            this.defuserPlanted = false
+            this.defuserDisabled = true
+            this.disablingDefuser = false
+            this.disabler = null
+            this.disableDefuserTimeout = null
+        }, this.plantDefuserTime)
+    }
+
+    quitDisableDefuser() {
+        if (!this.disablingDefuser || !this.disableDefuserTimeout) return
+
+        this.disabler = null
+
+        clearTimeout(this.disableDefuserTimeout)
+        this.disableDefuserTimeout = null
+        this.disablingDefuser = false
+    }
+    /*
+    ::::::::::: :::::::: ::::::::::: ::::    :::
+        :+:    :+:    :+:    :+:     :+:+:   :+:
+        +:+    +:+    +:+    +:+     :+:+:+  +:+
+        +#+    +#+    +:+    +#+     +#+ +:+ +#+
+        +#+    +#+    +#+    +#+     +#+  +#+#+#
+    #+# #+#    #+#    #+#    #+#     #+#   #+#+#
+     #####      ######## ########### ###    ####
+    */
     join(player: Player) {
         if (this.players.length >= this.mode * 2) return
         if (this.players.some(p => p.id == player.id)) return
@@ -123,12 +198,23 @@ export default class Match {
             p.socket.emit('gameState', this.serializeFor(p))
         })
     }
-
+    /*
+    :::        ::::::::::     :::     :::     ::: ::::::::::
+    :+:        :+:          :+: :+:   :+:     :+: :+:
+    +:+        +:+         +:+   +:+  +:+     +:+ +:+
+    +#+        +#++:++#   +#++:++#++: +#+     +:+ +#++:++#
+    +#+        +#+        +#+     +#+  +#+   +#+  +#+
+    #+#        #+#        #+#     #+#   #+#+#+#   #+#
+    ########## ########## ###     ###     ###     ##########
+    */
     leave(player: Player) {
         if (this.startCountdown) clearTimeout(this.startCountdown); this.waiting = true; this.startCountdown = null
         this.players.splice(this.players.indexOf(player), 1)
-        if (player.team = 'team1') this.team1.splice(this.team1.indexOf(player), 1)
+        if (player.team == 'team1') this.team1.splice(this.team1.indexOf(player), 1)
         else this.team2.splice(this.team2.indexOf(player), 1)
+
+        if (player == this.disabler) this.disabler = null; this.quitDisableDefuser()
+        if (player.hasDefuser) this.dropDefuser(player)
 
         this.players.forEach(p => {
             p.socket.emit('playerLeft', player.id)
@@ -220,7 +306,9 @@ export default class Match {
                 if (this.defused) {
                     this.winner = this.team1[0]!
                     this.end()
-                } else if (!this.defusing && !this.defused && this.team1.every(p => p.dead) && this.team2.some(p => !p.dead)) {
+                } else if (this.defuserDisabled ||  // Team 2 disabled the defuser
+                    (!this.defusing && !this.defused && this.team1.every(p => p.dead) && this.team2.some(p => !p.dead) && !this.defuserPlanted) // Team 2 eliminated team 1
+                ) {
                     this.winner = this.team2[0]!
                     this.end()
                 } else if (this.team2.every(p => p.dead)) {
@@ -435,6 +523,8 @@ export default class Match {
             defuserX: this.defuserX,
             defuserY: this.defuserY,
             defusing: this.defusing,
+            disablingDefuser: this.disablingDefuser,
+            defuserPlanted: this.defuserPlanted,
             waiting: this.waiting,
             players: visiblePlayers,
             playersInfo: players,
