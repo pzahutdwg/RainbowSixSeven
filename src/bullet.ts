@@ -1,5 +1,7 @@
+import { LargeNumberLike } from "crypto";
 import { players } from "../index.js"
 import Player from "./player.js";
+import Gun from "./gun.js";
 
 interface Segment {
     x1: number
@@ -97,10 +99,14 @@ export default class Bullet {
     lastX: number
     lastY: number
 
+    lifetime: number = 0
+
     owner: Player
     id: number
 
-    constructor(x: number, y: number, direction: number, velocity: number, damage: number, owner: Player) {
+    fromGun: Gun
+
+    constructor(x: number, y: number, direction: number, velocity: number, damage: number, owner: Player, fromGun: Gun) {
         this.x = x
         this.y = y
         this.lastX = x
@@ -110,6 +116,7 @@ export default class Bullet {
 
         this.direction = direction
         this.velocity = velocity
+        this.fromGun = fromGun
 
         this.owner = owner
         this.owner.match!.bullets.push(this)
@@ -118,8 +125,11 @@ export default class Bullet {
     }
 
     update() {
+        this.lifetime ++
         this.lastX = this.x
         this.lastY = this.y
+
+        this.damage = this.fromGun.calculateDamage(this.lifetime)
 
         this.x += Math.cos(this.direction) * this.velocity
         this.y += Math.sin(this.direction) * this.velocity
