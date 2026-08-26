@@ -24,11 +24,21 @@ const username = document.getElementById('username') as HTMLInputElement
 const sendUsername = document.getElementById('sendUsername') as HTMLButtonElement
 
 let foo = getCookie('username')
-if (foo) username.value = foo
 
-sendUsername.addEventListener('click', (e) => {
-    socket.emit('changeUsername', (username.value))
-    setCookie('username', username.value, 5)
+socket.once('you', (me) => {
+    username.placeholder = `Playing as "${foo || me.username || me.id}"`
 })
 
-socket.once('you', (me) => username.placeholder = `Playing as "${me.username ? me.username : me.id}"`)
+if (foo) {
+    username.placeholder = `Playing as "${foo}"`
+    socket.emit('changeUsername', foo)
+}
+
+sendUsername.addEventListener('click', () => {
+    const newUsername = username.value
+
+    socket.emit('changeUsername', newUsername)
+    setCookie('username', newUsername, 5)
+
+    foo = newUsername
+})

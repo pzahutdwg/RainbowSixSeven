@@ -2,6 +2,8 @@ import Camera from "./camera.js"
 import { canvas, ctx, walls } from "./main.js"
 
 const outlineMode = document.getElementById('outlineMode') as HTMLInputElement | null
+const blackWalls = document.getElementById('blackWalls') as HTMLInputElement | null
+const colorCodeWalls = document.getElementById('colorCodeWalls') as HTMLInputElement | null
 
 export default class Wall {
     x1: number
@@ -33,8 +35,13 @@ export default class Wall {
             scale = camera.scale
         }
 
-        ctx.fillStyle = this.color ? this.color : '#462d11'
-        ctx.strokeStyle = this.color ? this.color : '#462d11'
+        ctx.fillStyle = blackWalls && blackWalls.checked ? 'black' : this.color || '#462d11'
+        ctx.strokeStyle = blackWalls && blackWalls.checked ? 'black' : this.color || '#462d11'
+
+        if (colorCodeWalls && colorCodeWalls.checked) {
+            ctx.fillStyle = this.destructible ? 'rgba(255, 0, 0, 0.5)' : 'rgba(0, 255, 0, .5)'
+            ctx.strokeStyle = this.destructible ? 'rgb(255, 0, 0)' : 'rgb(0, 255, 0)'
+        }
 
         if (outlineMode && outlineMode.checked) {
             ctx.globalAlpha = .75

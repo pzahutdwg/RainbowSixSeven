@@ -160,14 +160,27 @@ socket.on('loadMap', (map: Map | null) => {
 const gridColor = document.getElementById('gridColor') as HTMLInputElement
 gridColor.value = 'rgb(150, 150, 150)'
 
-export let blackWalls = document.getElementById('blackWalls') as HTMLInputElement
 export let outlineMode = document.getElementById('outlineMode') as HTMLInputElement
 
-const bombName = document.getElementById('bombName') as HTMLInputElement
-const defuseAreaName = document.getElementById('defuseAreaName') as HTMLInputElement
+const siteName = document.getElementById('siteName') as HTMLInputElement
 const siteGroupName = document.getElementById('sites') as HTMLInputElement
+const showOnly = document.getElementById('showOnly') as HTMLInputElement
+
+function show(type: string) {
+    return showOnly.value == type || showOnly.value == 'all' ||
+        (showOnly.value == 'nonBomb' && ['wall', 'floorArea', 'spawnArea'].some(v => v == type))
+}
 
 function main() {
+    /*
+    :::    ::: :::::::::  :::::::::      ::: ::::::::::: ::::::::::
+    :+:    :+: :+:    :+: :+:    :+:   :+: :+:   :+:     :+:
+    +:+    +:+ +:+    +:+ +:+    +:+  +:+   +:+  +:+     +:+
+    +#+    +:+ +#++:++#+  +#+    +:+ +#++:++#++: +#+     +#++:++#
+    +#+    +#+ +#+        +#+    +#+ +#+     +#+ +#+     +#+
+    #+#    #+# #+#        #+#    #+# #+#     #+# #+#     #+#
+     ########  ###        #########  ###     ### ###     ##########
+    */
     const arrowPanSpeed = 12 / MainCamera.scale
 
     // if (arrowKeys.ArrowLeft) MainCamera.x -= arrowPanSpeed
@@ -269,7 +282,7 @@ function main() {
 
         if (placeType.value === 'erase') {
             // Remove bombs that overlap with erased area
-            bombs = bombs.filter(bomb => {
+            if (show('bomb')) bombs = bombs.filter(bomb => {
                 // Bomb occupies cells (bomb.x, bomb.y) to (bomb.x + 1, bomb.y + 1)
                 const bombMinX = bomb.x
                 const bombMaxX = bomb.x + 1
@@ -282,13 +295,13 @@ function main() {
             })
 
             // Remove walls that overlap with erased area
-            walls = walls.filter(wall => {
+            if (show('wall')) walls = walls.filter(wall => {
                 const overlaps = !(wall.x2 < minX || wall.x1 > maxX || wall.y2 < minY || wall.y1 > maxY)
                 return !overlaps
             })
 
             // Remove floor areas that overlap with erased area
-            floorAreas = floorAreas.filter(area => {
+            if (show('floorArea')) floorAreas = floorAreas.filter(area => {
                 const areaMinX = area.x1
                 const areaMaxX = area.x2 + 1
                 const areaMinY = area.y1
@@ -299,13 +312,13 @@ function main() {
                 return !overlaps // Keep areas that don't overlap
             })
 
-            spawnAreas = spawnAreas.filter(area => {
+            if (show('spawnArea')) spawnAreas = spawnAreas.filter(area => {
                 const distance = Math.sqrt((area.centerX - worldMouseX) ** 2 + (area.centerY - worldMouseY) ** 2)
                 const overlaps = distance <= area.radius
                 return !overlaps
             })
 
-            defuseAreas = defuseAreas.filter(area => {
+            if (show('defuseArea')) defuseAreas = defuseAreas.filter(area => {
                 const distance = Math.sqrt((area.centerX - worldMouseX) ** 2 + (area.centerY - worldMouseY) ** 2)
                 const overlaps = distance <= area.radius
                 return !overlaps
@@ -337,7 +350,7 @@ function main() {
     if (mouse.click &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height) {
-        if (placeType.value == 'bomb') bombs.push(new Bomb(hoveredCellX, hoveredCellY, bombName.value, siteGroupName.value))
+        if (placeType.value == 'bomb') bombs.push(new Bomb(hoveredCellX, hoveredCellY, siteName.value, siteGroupName.value))
         if (placeType.value == 'spawnArea') {
             spawnAreas.push({
                 centerX: worldMouseX,
@@ -351,7 +364,7 @@ function main() {
                 centerX: worldMouseX,
                 centerY: worldMouseY,
                 radius: spawnAreaRadius,
-                for: defuseAreaName.value.trim()
+                for: siteName.value.trim()
             })
         }
 
@@ -359,12 +372,20 @@ function main() {
 
     mouse.click = false
 
-    // Draw
-    for (let floorArea of floorAreas) {
+    /*
+    :::::::::  :::::::::      :::     :::       :::
+    :+:    :+: :+:    :+:   :+: :+:   :+:       :+:
+    +:+    +:+ +:+    +:+  +:+   +:+  +:+       +:+
+    +#+    +:+ +#++:++#:  +#++:++#++: +#+  +:+  +#+
+    +#+    +#+ +#+    +#+ +#+     +#+ +#+ +#+#+ +#+
+    #+#    #+# #+#    #+# #+#     #+#  #+#+# #+#+#
+    #########  ###    ### ###     ###   ###   ###
+    */
+    if (show('floorArea')) for (let floorArea of floorAreas) {
         floorArea.draw(MainCamera)
     }
 
-    for (let spawnArea of spawnAreas) {
+    if (show('spawnArea')) for (let spawnArea of spawnAreas) {
         const spawnAreaX = (spawnArea.centerX - MainCamera.x) * MainCamera.scale
         const spawnAreaY = (spawnArea.centerY - MainCamera.y) * MainCamera.scale
         const spawnAreaRadius = spawnArea.radius * MainCamera.scale
@@ -387,7 +408,7 @@ function main() {
         ctx.fillText(spawnArea.team, (spawnArea.centerX - MainCamera.x) * MainCamera.scale, (spawnArea.centerY - MainCamera.y) * MainCamera.scale)
     }
 
-    for (let defuseArea of defuseAreas) {
+    if (show('defuseArea')) for (let defuseArea of defuseAreas) {
         const defuseAreaX = (defuseArea.centerX - MainCamera.x) * MainCamera.scale
         const defuseAreaY = (defuseArea.centerY - MainCamera.y) * MainCamera.scale
         const defuseAreaRadius = defuseArea.radius * MainCamera.scale
@@ -408,11 +429,11 @@ function main() {
         ctx.fillText(defuseArea.for, (defuseArea.centerX - MainCamera.x) * MainCamera.scale, (defuseArea.centerY - MainCamera.y) * MainCamera.scale)
     }
 
-    for (let wall of walls) {
+    if (show('wall')) for (let wall of walls) {
         wall.draw(MainCamera)
     }
 
-    for (let bomb of bombs) {
+    if (show('bomb')) for (let bomb of bombs) {
         bomb.draw(MainCamera)
     }
 
