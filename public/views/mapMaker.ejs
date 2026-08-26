@@ -43,6 +43,9 @@
                 <input id="destructibleWalls" name="destructibleWalls" type="checkbox" checked>
                 <label for="destructibleWalls">Walls destructible?</label>
 
+                <input id="seeThroughWalls" name="seeThroughWalls" type="checkbox" checked>
+                <label for="seeThroughWalls">Walls see-through?</label>
+
                 <label for="sat">Spawn Area Teams:</label>
                 <input name='sat' id="spawnAreaTeam" type="text" value="any" placeholder="team1 blue">
             </div>
@@ -66,8 +69,12 @@
                 <input id="blackWalls" name="blackWalls" type="checkbox">
                 <label for="blackWalls">Draw All Walls Black?</label>
 
-                <input id="colorCodeWalls" name="colorCodeWalls" type="checkbox">
-                <label for="colorCodeWalls">Color code walls based on destructibility?</label>
+                <label for="colorCodeWalls">Color code walls?</label>
+                <select id="colorCodeWalls" name="colorCodeWalls" type="checkbox">
+                    <option value="none">Do not color code walls</option>
+                    <option value="destructibility">Based on destructibility</option>
+                    <option value="seeThrough">Based on ability to see through</option>
+                </select>
 
             </div>
 

@@ -145,7 +145,10 @@ socket.on('loadMap', (map: Map | null) => {
         return
     }
 
-    walls = (map.walls ?? []).map((wall) => hydrateEntity(Wall, wall))
+    walls = (map.walls ?? []).map((wall) => hydrateEntity(Wall, {
+        ...wall,
+        seeThrough: wall.seeThrough ?? false,
+    }))
     floorAreas = (map.floorAreas ?? []).map((floorArea) => hydrateEntity(FloorArea, floorArea))
     bombs = (map.bombs ?? []).map((bomb) => hydrateEntity(Bomb, bomb))
     spawnAreas = (map.spawnAreas ?? []) as SpawnArea[]
@@ -165,6 +168,7 @@ export let outlineMode = document.getElementById('outlineMode') as HTMLInputElem
 const siteName = document.getElementById('siteName') as HTMLInputElement
 const siteGroupName = document.getElementById('sites') as HTMLInputElement
 const showOnly = document.getElementById('showOnly') as HTMLInputElement
+const seeThroughWalls = document.getElementById('seeThroughWalls') as HTMLInputElement
 
 function show(type: string) {
     return showOnly.value == type || showOnly.value == 'all' ||
@@ -333,6 +337,7 @@ function main() {
                 dragEndX!,
                 dragEndY!,
                 destructibleWalls.checked,
+                seeThroughWalls.checked,
                 placeColor.value
             ))
         } else if (placeType.value === 'floor area') {

@@ -6,7 +6,7 @@ import Bullet, { SerializedBullet } from "./bullet.js"
 import Config from "./config.js"
 import { Rifle } from "./gun.js"
 import { assignOperatorByName, Guy, Operator, operatorOptions } from "./operator.js"
-import Player, { SerializedPlayer } from "./player.js"
+import Player from "./player.js"
 import Wall from "./wall.js"
 import Bomb from "./bomb.js"
 import FloorArea from "./floorArea.js"
@@ -438,8 +438,8 @@ export default class Match {
             this.walls = []
             if (Array.isArray(map.walls)) {
                 for (const w of map.walls) {
-                    // Expect wall objects to have x1,y1,x2,y2,solid,color
-                    const wall = new Wall(w.x1, w.y1, w.x2, w.y2, !!w.destructible, w.color)
+                    // Legacy maps may not include seeThrough.
+                    const wall = new Wall(w.x1, w.y1, w.x2, w.y2, !!w.destructible, w.seeThrough ?? false, w.color)
                     this.walls.push(wall)
                 }
             }
@@ -507,7 +507,7 @@ export default class Match {
         // Only show players with line of sight
         const visiblePlayers = this.players.filter(target =>
             (target === player) ||
-            (target.inGame && hasLineOfSight(player, target, this.walls)) ||
+            (target.inGame && hasLineOfSight(player, target, this.walls.filter(w => !w.seeThrough))) ||
             (target.team == player.team)
         ).map(p => p.serialize())
 
@@ -515,7 +515,7 @@ export default class Match {
 
         // Only show bullets with line of sight
         const visibleBullets = this.bullets.filter(bullet =>
-            hasLineOfSightToBullet(player, bullet, this.walls)
+            hasLineOfSightToBullet(player, bullet, this.walls.filter(w => !w.seeThrough))
         ).map(b => b.serialize())
 
         return {
