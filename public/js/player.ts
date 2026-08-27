@@ -4,12 +4,13 @@ import { canvas, ctx, players } from './main.js'
 
 export default class Player {
     hasDefuser: boolean = false
-    x: number
-    y: number
+    x: number = 0
+    y: number = 0
+    z: number = 0
     team: string = ''
     health: number | undefined = undefined
     maxHealth: number | undefined = undefined
-    dead: boolean
+    dead: boolean = false
     primary: Gun | null = null
     secondary: Gun | null = null
     selectedWeapon: Gun | null = null
@@ -18,9 +19,7 @@ export default class Player {
 
     constructor(id: number) {
         this.id = id
-        this.x = 0
-        this.y = 0
-        this.dead = false
+
         players.push(this)
     }
 

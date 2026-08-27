@@ -1,6 +1,4 @@
-import Story from "../shared/story.js"
-import Bomb from "./bomb.js"
-import Wall from "./wall.js"
+import Story from "./story.js"
 
 export default class Map {
     name: string

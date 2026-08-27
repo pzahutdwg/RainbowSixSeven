@@ -55,6 +55,7 @@ socket.on('gameState', (state: GameState) => {
         if (clientPlayer) {
             clientPlayer.x = player.x
             clientPlayer.y = player.y
+            clientPlayer.z = player.z
             clientPlayer.team = player.team
             clientPlayer.dead = player.dead
             clientPlayer.username = player.username

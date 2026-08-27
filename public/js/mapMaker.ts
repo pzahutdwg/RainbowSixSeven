@@ -6,6 +6,8 @@ import Mouse from "./mouse.js"
 import { socket } from "./requirements.js"
 import Wall from "./wall.js"
 import { SpawnArea } from "../../src/map.js"
+import Story from "../../shared/story.js"
+import HydratedStory from "../../shared/hydratedStory.js"
 
 const canvas = document.getElementById('canvas') as HTMLCanvasElement
 const ctx = canvas.getContext("2d") as CanvasRenderingContext2D
@@ -55,11 +57,7 @@ let dragEndY: number | null = null
 let spawnAreaRadius: number = 10
 let spawnAreaDragStartRadius: number = spawnAreaRadius
 
-let walls: Wall[] = []
-let bombs: Bomb[] = []
-let floorAreas: FloorArea[] = []
-let spawnAreas: SpawnArea[] = []
-let defuseAreas: DefuseArea[] = []
+let stories: HydratedStory[] = []
 let siteGroups = []
 
 const spawnAreaTeam = document.getElementById('spawnAreaTeam') as HTMLInputElement
@@ -100,11 +98,7 @@ const placeColor = document.getElementById('placeColor') as HTMLInputElement
 saveBtn.addEventListener('click', (e) => {
     socket.emit('saveMap', {
         name: saveName.value,
-        walls: walls,
-        floorAreas: floorAreas,
-        bombs: bombs,
-        spawnAreas: spawnAreas,
-        defuseAreas: defuseAreas
+        stories: stories
     },
         (response: { ok: boolean; error?: string }) => {
             if (!response?.ok) {
@@ -123,20 +117,22 @@ loadBtn.addEventListener('click', (e) => {
     socket.emit('requestMap', loadName.value.trim())
 })
 
-socket.on('loadMap', (map: Map | null) => {
+socket.on('loadMap', (map: any | null) => {
     if (!map) {
         alert(`Map "${loadName.value.trim()}" was not found.`)
         return
     }
+    stories = map.stories as HydratedStory[]
 
-    walls = (map.walls ?? []).map((wall) => hydrateEntity(Wall, {
-        ...wall,
-        seeThrough: wall.seeThrough ?? false,
-    }))
-    floorAreas = (map.floorAreas ?? []).map((floorArea) => hydrateEntity(FloorArea, floorArea))
-    bombs = (map.bombs ?? []).map((bomb) => hydrateEntity(Bomb, bomb))
-    spawnAreas = (map.spawnAreas ?? []) as SpawnArea[]
-    defuseAreas = (map.defuseAreas ?? []) as DefuseArea[]
+    for (let story of stories) {
+        for (let wall of story.walls) {
+            hydrateEntity(Wall, wall)
+        }
+
+        for (let floorArea of story.floorAreas) {
+            hydrateEntity(FloorArea, floorArea)
+        }
+    }
 
     if (map.name) {
         saveName.value = map.name
@@ -153,6 +149,9 @@ const siteName = document.getElementById('siteName') as HTMLInputElement
 const siteGroupName = document.getElementById('sites') as HTMLInputElement
 const showOnly = document.getElementById('showOnly') as HTMLInputElement
 const seeThroughWalls = document.getElementById('seeThroughWalls') as HTMLInputElement
+const floor = document.getElementById('floor') as HTMLInputElement
+let showingFloor = (Number(floor.value))
+if (!Number.isFinite(showingFloor) || showingFloor > stories.length || showingFloor <= 0) showingFloor = 0; floor.value = '0'
 
 function show(type: string) {
     return showOnly.value == type || showOnly.value == 'all' ||
@@ -294,7 +293,7 @@ function main() {
 
         if (placeType.value === 'erase') {
             // Remove bombs that overlap with erased area
-            if (show('bomb')) bombs = bombs.filter(bomb => {
+            if (show('bomb')) stories[showingFloor]!.bombs = stories[showingFloor]!.bombs.filter(bomb => {
                 // Bomb occupies cells (bomb.x, bomb.y) to (bomb.x + 1, bomb.y + 1)
                 const bombMinX = bomb.x
                 const bombMaxX = bomb.x + 1
@@ -303,17 +302,17 @@ function main() {
 
                 // Check if bomb overlaps with erased rectangle
                 const overlaps = !(bombMaxX <= minX || bombMinX >= maxX + 1 || bombMaxY <= minY || bombMinY >= maxY + 1)
-                return !overlaps // Keep bombs that don't overlap
+                return !overlaps // Keep stories[showingFloor].bombs that don't overlap
             })
 
             // Remove walls that overlap with erased area
-            if (show('wall')) walls = walls.filter(wall => {
+            if (show('wall')) stories[showingFloor]!.walls = stories[showingFloor]!.walls.filter(wall => {
                 const overlaps = !(wall.x2 < minX || wall.x1 > maxX || wall.y2 < minY || wall.y1 > maxY)
                 return !overlaps
             })
 
             // Remove floor areas that overlap with erased area
-            if (show('floorArea')) floorAreas = floorAreas.filter(area => {
+            if (show('floorArea')) stories[showingFloor]!.floorAreas = stories[showingFloor]!.floorAreas.filter(area => {
                 const areaMinX = area.x1
                 const areaMaxX = area.x2 + 1
                 const areaMinY = area.y1
@@ -324,13 +323,13 @@ function main() {
                 return !overlaps // Keep areas that don't overlap
             })
 
-            if (show('spawnArea')) spawnAreas = spawnAreas.filter(area => {
+            if (show('spawnArea')) stories[showingFloor]!.spawnAreas = stories[showingFloor]!.spawnAreas.filter(area => {
                 const distance = Math.sqrt((area.centerX - worldMouseX) ** 2 + (area.centerY - worldMouseY) ** 2)
                 const overlaps = distance <= area.radius
                 return !overlaps
             })
 
-            if (show('defuseArea')) defuseAreas = defuseAreas.filter(area => {
+            if (show('defuseArea') && stories[showingFloor]!.defuseAreas) stories[showingFloor]!.defuseAreas = stories[showingFloor]!.defuseAreas!.filter((area: DefuseArea) => {
                 const distance = Math.sqrt((area.centerX - worldMouseX) ** 2 + (area.centerY - worldMouseY) ** 2)
                 const overlaps = distance <= area.radius
                 return !overlaps
@@ -339,7 +338,7 @@ function main() {
 
         } else if (placeType.value === 'wall') {
             // walls stored in world coordinates
-            walls.push(new Wall(
+            stories[showingFloor]!.walls.push(new Wall(
                 dragStartX!,
                 dragStartY!,
                 dragEndX!,
@@ -350,7 +349,7 @@ function main() {
             ))
         } else if (placeType.value === 'floor area') {
             // floor areas stored in world coordinates
-            floorAreas.push(new FloorArea(
+            stories[showingFloor]!.floorAreas.push(new FloorArea(
                 dragStartX!,
                 dragStartY!,
                 dragEndX!,
@@ -363,17 +362,17 @@ function main() {
     if (mouse.click &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height) {
-        if (placeType.value == 'bomb') bombs.push(new Bomb(hoveredCellX, hoveredCellY, siteName.value, siteGroupName.value))
+        if (placeType.value == 'bomb') stories[showingFloor]!.bombs.push(new Bomb(hoveredCellX, hoveredCellY, siteName.value, siteGroupName.value))
         if (placeType.value == 'spawnArea') {
-            spawnAreas.push({
+            stories[showingFloor]!.spawnAreas.push({
                 centerX: worldMouseX,
                 centerY: worldMouseY,
                 radius: spawnAreaRadius,
                 team: spawnAreaTeam.value.trim(),
             })
         }
-        if (placeType.value == 'defuseArea') {
-            defuseAreas.push({
+        if (placeType.value == 'defuseArea' && stories[showingFloor]?.defuseAreas) {
+            stories[showingFloor]!.defuseAreas!.push({
                 centerX: worldMouseX,
                 centerY: worldMouseY,
                 radius: spawnAreaRadius,
@@ -394,11 +393,11 @@ function main() {
     #+#    #+# #+#    #+# #+#     #+#  #+#+# #+#+#
     #########  ###    ### ###     ###   ###   ###
     */
-    if (show('floorArea')) for (let floorArea of floorAreas) {
+    if (show('floorArea')) for (let floorArea of stories[showingFloor]!.floorAreas) {
         floorArea.draw(MainCamera)
     }
 
-    if (show('spawnArea')) for (let spawnArea of spawnAreas) {
+    if (show('spawnArea')) for (let spawnArea of stories[showingFloor]!.spawnAreas) {
         const spawnAreaX = (spawnArea.centerX - MainCamera.x) * MainCamera.scale
         const spawnAreaY = (spawnArea.centerY - MainCamera.y) * MainCamera.scale
         const spawnAreaRadius = spawnArea.radius * MainCamera.scale
@@ -428,7 +427,7 @@ function main() {
         ctx.fillText(spawnArea.team, (spawnArea.centerX - MainCamera.x) * MainCamera.scale, (spawnArea.centerY - MainCamera.y) * MainCamera.scale)
     }
 
-    if (show('defuseArea')) for (let defuseArea of defuseAreas) {
+    if (show('defuseArea') && stories[showingFloor]?.defuseAreas) for (let defuseArea of stories[showingFloor]!.defuseAreas!) {
         const defuseAreaX = (defuseArea.centerX - MainCamera.x) * MainCamera.scale
         const defuseAreaY = (defuseArea.centerY - MainCamera.y) * MainCamera.scale
         const defuseAreaRadius = defuseArea.radius * MainCamera.scale
@@ -449,11 +448,11 @@ function main() {
         ctx.fillText(defuseArea.for, (defuseArea.centerX - MainCamera.x) * MainCamera.scale, (defuseArea.centerY - MainCamera.y) * MainCamera.scale)
     }
 
-    if (show('wall')) for (let wall of walls) {
+    if (show('wall')) for (let wall of stories[showingFloor]!.walls) {
         wall.draw(MainCamera)
     }
 
-    if (show('bomb')) for (let bomb of bombs) {
+    if (show('bomb')) for (let bomb of stories[showingFloor]!.bombs) {
         bomb.draw(MainCamera)
     }
 

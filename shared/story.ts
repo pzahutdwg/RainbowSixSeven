@@ -8,5 +8,5 @@ export default interface Story {
     floorAreas: FloorArea[]
     bombs: Bomb[]
     spawnAreas: SpawnArea[]
-    defuseAreas: DefuseArea[] | null
+    defuseAreas: DefuseArea[]
 }

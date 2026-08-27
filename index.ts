@@ -269,7 +269,7 @@ io.on('connection', (socket: Socket) => {
 
         try {
             const mapData = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
-            socket.emit('loadMap', mapData);
+            socket.emit('loadMap', mapData as Map);
         } catch (error) {
             console.error(`Failed to read map at ${mapPath}:`, error);
             socket.emit('loadMap', null);

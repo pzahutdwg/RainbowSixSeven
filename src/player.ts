@@ -211,7 +211,7 @@ export default class Player {
         // Slide on X axis
         let collidedX = false;
 
-        for (const wall of this.match!.walls) {
+        for (const wall of this.match!.stories[this.z!]!.walls) {
             const rect = wall.toRectangle();
             if (circleIntersectsRect(newX, this.y!, radius, rect)) {
                 collidedX = true;
@@ -228,7 +228,7 @@ export default class Player {
         // Slide on Y axis
         let collidedY = false;
         if (this.match) {
-            for (const wall of this.match.walls) {
+            for (const wall of this.match.stories[this.z!]!.walls) {
                 const rect = wall.toRectangle();
                 if (circleIntersectsRect(this.x!, newY, radius, rect)) {
                     collidedY = true;
@@ -269,6 +269,7 @@ export default class Player {
             hasDefuser: this.hasDefuser,
             x: this.x!,
             y: this.y!,
+            z: this.z!,
             id: this.id!,
             username: this.username,
             team: this.team!,

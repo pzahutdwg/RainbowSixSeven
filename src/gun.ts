@@ -79,6 +79,7 @@ export default class Gun {
             new Bullet(
                 from.x!,
                 from.y!,
+                from.z!,
                 from.aimDir + ((Math.random() - 0.5) * this.bulletSpread * (Math.PI / 180)),
                 this.bulletVelocity,
                 this.damage,

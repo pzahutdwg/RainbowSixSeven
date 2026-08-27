@@ -95,6 +95,7 @@ export default class Bullet {
 
     x: number
     y: number
+    z: number
 
     lastX: number
     lastY: number
@@ -106,9 +107,10 @@ export default class Bullet {
 
     fromGun: Gun
 
-    constructor(x: number, y: number, direction: number, velocity: number, damage: number, owner: Player, fromGun: Gun) {
+    constructor(x: number, y: number, z: number, direction: number, velocity: number, damage: number, owner: Player, fromGun: Gun) {
         this.x = x
         this.y = y
+        this.z = z
         this.lastX = x
         this.lastY = y
 
@@ -125,7 +127,7 @@ export default class Bullet {
     }
 
     update() {
-        this.lifetime ++
+        this.lifetime++
         this.lastX = this.x
         this.lastY = this.y
 
@@ -145,7 +147,7 @@ export default class Bullet {
             }
         }
 
-        for (let wall of this.owner.match!.walls) {
+        for (let wall of this.owner.match!.stories[this.z]!.walls) {
             if (intersectsRectangle(this.toSegment(), wall.toRectangle()) && !wall.destructible) return this.remove()
             if (wall.destructible) wall.shotAt(this.x, this.y)
         }
