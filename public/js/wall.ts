@@ -41,8 +41,8 @@ export default class Wall {
         ctx.strokeStyle = blackWalls && blackWalls.checked ? 'black' : this.color || '#462d11'
 
         if (colorCodeWalls && colorCodeWalls.value == 'destructibility') {
-            ctx.fillStyle = this.destructible ? 'rgba(255, 0, 0, 0.5)' : 'rgba(0, 255, 0, .5)'
-            ctx.strokeStyle = this.destructible ? 'rgb(255, 0, 0)' : 'rgb(0, 255, 0)'
+            ctx.fillStyle = !this.destructible ? 'rgba(255, 0, 0, 0.5)' : 'rgba(0, 255, 0, .5)'
+            ctx.strokeStyle = !this.destructible ? 'rgb(255, 0, 0)' : 'rgb(0, 255, 0)'
         }
 
         if (colorCodeWalls && colorCodeWalls.value == 'seeThrough') {
@@ -51,7 +51,7 @@ export default class Wall {
         }
 
         if (outlineMode && outlineMode.checked) {
-            ctx.globalAlpha = .75
+            ctx.globalAlpha = .5
             ctx.fillRect(
                 (this.x1 * 50 - offX) * scale,
                 (this.y1 * 50 - offY) * scale,

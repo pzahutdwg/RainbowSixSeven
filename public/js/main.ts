@@ -8,6 +8,7 @@ import Wall from "./wall.js";
 import Map from "../../src/map.js";
 import Bomb from "./bomb.js";
 import FloorArea from "./floorArea.js";
+import { keys } from "./control.js";
 
 export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -155,10 +156,36 @@ socket.on('gameState', (state: GameState) => {
 let gameState: GameState | null
 
 export const MainCamera = new Camera(0, 0)
+let xVel = 0
+let yVel = 0
 
 function main() {
     // Start Grid
     ctx!.clearRect(0, 0, canvas.width, canvas.height)
+    if (gameState) {
+        // Vertical movement
+        if (keys.w && !keys.s) yVel -= 5
+        else if (keys.s && !keys.w) yVel += 5
+        else yVel *= 0.8
+
+        // Horizontal movement
+        if (keys.a && !keys.d) xVel -= 5
+        else if (keys.d && !keys.a) xVel += 5
+        else xVel *= 0.8
+
+        // Remove all velocity if below threshold
+        if (Math.abs(yVel) <= 0.1) yVel = 0
+        if (Math.abs(xVel) <= 0.1) xVel = 0
+
+        xVel = xVel >= 100 ? 100 : xVel
+        xVel = xVel <= -100 ? -100 : xVel
+        yVel = yVel >= 100 ? 100 : yVel
+        yVel = yVel <= -100 ? -100 : yVel
+
+        let foo = gameState.players.find(p => p.id == me.id)
+        if (foo) foo.x = me.y
+    }
+
     ctx.fillStyle = 'grey'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     const gridSize = 50;
@@ -194,16 +221,25 @@ function main() {
     */
     if (gameState && me) {
         let meObj = players.find(p => p.id == (me as any).id)
-        if (meObj!.hasDefuser) console.log('You have the defuser')
 
         MainCamera.focus = meObj!.dead ? players.filter(p => !p.dead && p.team == meObj!.team)[0] : meObj
         MainCamera.update(canvas)
 
         for (let floorArea of floorAreas) floorArea.draw(MainCamera)
         for (let bomb of bombs) bomb.draw(MainCamera)
+        for (let wall of walls) wall.draw(MainCamera)
         for (let bullet of bullets) bullet.draw(MainCamera)
         for (let player of players) player.draw(MainCamera)
-        for (let wall of walls) wall.draw(MainCamera)
+
+        /*
+     ::::::::  :::     ::: :::::::::: :::::::::  :::            :::   :::   :::  ::::::::
+    :+:    :+: :+:     :+: :+:        :+:    :+: :+:          :+: :+: :+:   :+: :+:    :+:
+    +:+    +:+ +:+     +:+ +:+        +:+    +:+ +:+         +:+   +:+ +:+ +:+  +:+
+    +#+    +:+ +#+     +:+ +#++:++#   +#++:++#:  +#+        +#++:++#++: +#++:   +#++:++#++
+    +#+    +#+  +#+   +#+  +#+        +#+    +#+ +#+        +#+     +#+  +#+           +#+
+    #+#    #+#   #+#+#+#   #+#        #+#    #+# #+#        #+#     #+#  #+#    #+#    #+#
+     ########      ###     ########## ###    ### ########## ###     ###  ###     ########
+    */
 
         if (gameState.defusing) {
             ctx.fillStyle = '#00000099'
@@ -221,6 +257,14 @@ function main() {
             ctx.textAlign = 'center'
             ctx.textBaseline = 'middle'
             ctx.fillText('Team 2 is disabling the defuser.', canvas.width / 2, 42)
+        } else if (meObj!.dead) {
+            ctx.fillStyle = '#00000099'
+            ctx.fillRect((canvas.width / 2) - 180, 20, 360, 44)
+            ctx.fillStyle = '#ff0000'
+            ctx.font = '28px sans-serif'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText('You are dead.', canvas.width / 2, 42)
         } else if (gameState.defuserPlanted) {
             ctx.fillStyle = '#00000099'
             ctx.fillRect((canvas.width / 2) - 180, 20, 360, 44)
@@ -244,7 +288,22 @@ function main() {
             ctx.fillText('defuser', defuserScreenX, defuserScreenY)
         }
 
-        //! Overlays
+        let team1 = gameState.playersInfo.filter(p => p.team == 'team1')
+        for (let player of team1) {
+            ctx.fillStyle = player.dead ? 'grey' : 'blue'
+            ctx.strokeStyle = 'black'
+            ctx.fillRect(canvas.width / 2 - team1.length * 25 - (team1.indexOf(player) + 1) * 50, 100, 50, 50)
+            ctx.strokeRect(canvas.width / 2 - team1.length * 25 - (team1.indexOf(player) + 1) * 50, 100, 50, 50)
+        }
+
+        let team2 = gameState.playersInfo.filter(p => p.team == 'team2')
+        for (let player of team2) {
+            ctx.fillStyle = player.dead ? 'grey' : 'red'
+            ctx.strokeStyle = 'black'
+            ctx.fillRect(canvas.width / 2 - team2.length * 25 + (team2.indexOf(player) + 1) * 50, 100, 50, 50)
+            ctx.strokeRect(canvas.width / 2 - team2.length * 25 + (team2.indexOf(player) + 1) * 50, 100, 50, 50)
+        }
+
         // Show guns & ammo
         ctx.fillStyle = meObj?.selectedWeapon!.name == meObj?.primary!.name ? '#ffffff3f' : '#00000015'
         ctx.fillRect(canvas.width - 255, canvas.height - 150, 100, 100)

@@ -1,4 +1,5 @@
 import type { Socket } from 'socket.io-client'
+import SerializedPlayer from '../../shared/serializedPlayer.js';
 
 export function setCookie(cname: string, cvalue: any, exdays: number) {
   const d = new Date();
@@ -42,13 +43,26 @@ socket.on('redirect', (url) => {
   window.location.href = url
 })
 
-export let me = null
+export let me: SerializedPlayer
 
-socket.on('you', (data) => {
+socket.on('you', (data: SerializedPlayer) => {
   me = data
 })
 
 socket.on('prompt', (p, id) => {
   let response = prompt(p)
   socket.emit('response', response, id)
+})
+
+let pingSent = 0
+let ping = 0
+
+setInterval(() => {
+  socket.emit('ping')
+  pingSent = new Date().getTime()
+}, 1000)
+
+socket.on('ping', () => {
+  ping = Date.now() - pingSent
+  console.log(`${ping}ms ping`)
 })

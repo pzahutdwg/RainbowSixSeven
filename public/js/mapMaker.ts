@@ -27,26 +27,10 @@ function isTypingTarget(target: EventTarget | null) {
     return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement || (target instanceof HTMLElement && target.isContentEditable)
 }
 
-document.addEventListener('keydown', (e) => {
-    // if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return
-    if (isTypingTarget(e.target)) return
-
-    e.preventDefault()
-    arrowKeys[e.key] = true
-})
-
-document.addEventListener('keyup', (e) => {
-    // if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return
-    if (isTypingTarget(e.target)) return
-
-    e.preventDefault()
-    arrowKeys[e.key] = false
-})
-
 const MIN_ZOOM = 0.1
 const MAX_ZOOM = 4
 
-canvas.addEventListener('wheel', (e) => {
+document.addEventListener('wheel', (e) => {
     e.preventDefault()
 
     const { x: canvasMouseX, y: canvasMouseY } = getCanvasMousePosition()
@@ -161,7 +145,7 @@ socket.on('loadMap', (map: Map | null) => {
 })
 
 const gridColor = document.getElementById('gridColor') as HTMLInputElement
-gridColor.value = 'rgb(150, 150, 150)'
+gridColor.value = 'grey'
 
 export let outlineMode = document.getElementById('outlineMode') as HTMLInputElement
 
@@ -174,6 +158,30 @@ function show(type: string) {
     return showOnly.value == type || showOnly.value == 'all' ||
         (showOnly.value == 'nonBomb' && ['wall', 'floorArea', 'spawnArea'].some(v => v == type))
 }
+
+document.addEventListener('keydown', (e) => {
+    let key = e.key
+    switch (key) {
+        case 'e':
+            placeType.value = 'erase'
+            break
+        case 'w':
+            placeType.value = 'wall'
+            break
+        case 'd':
+            placeType.value = 'defuseArea'
+            break
+        case 'b':
+            placeType.value = 'bomb'
+            break
+        case 's':
+            placeType.value = 'spawnArea'
+            break
+        case 'f':
+            placeType.value = 'floor area'
+            break
+    }
+})
 
 function main() {
     /*

@@ -15,6 +15,15 @@
         div {
             margin-bottom: .5rem
         }
+
+        #underCanvas {
+            z-index: 999;
+        }
+
+        canvas {
+            pointer-events: none;
+            z-index: 1
+        }
     </style>
 </head>
 
@@ -40,10 +49,10 @@
                 <label for="gridColor">Grid Color</label>
                 <input id="gridColor" name="gridColor" type="color">
 
-                <input id="destructibleWalls" name="destructibleWalls" type="checkbox" checked>
+                <input id="destructibleWalls" name="destructibleWalls" type="checkbox">
                 <label for="destructibleWalls">Walls destructible?</label>
 
-                <input id="seeThroughWalls" name="seeThroughWalls" type="checkbox" checked>
+                <input id="seeThroughWalls" name="seeThroughWalls" type="checkbox">
                 <label for="seeThroughWalls">Walls see-through?</label>
 
                 <label for="sat">Spawn Area Teams:</label>

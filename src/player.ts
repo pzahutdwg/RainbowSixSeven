@@ -7,6 +7,7 @@ import Gun from "./gun.js"
 import SerializedGun from "../shared/serializedGun.js"
 import { assignOperatorByName, Operator } from "./operator.js"
 import SerializedPlayer from "../shared/serializedPlayer.js"
+import PlayerInfo from "../shared/playerInfo.js"
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -120,6 +121,8 @@ export default class Player {
         this.socket.on('changeUsername', (name) => {
             this.username = name
         })
+
+        this.socket.on('ping', () => this.socket.emit('ping'))
     }
 
     resetSocketListeners() {
@@ -277,11 +280,12 @@ export default class Player {
         }
     }
 
-    serializeGameInfo() {
+    serializeGameInfo(): PlayerInfo {
         return {
             id: this.id!,
             username: this.username,
             team: this.team!,
+            dead: this.dead
         }
     }
 }
