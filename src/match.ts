@@ -12,6 +12,7 @@ import Bomb from "./bomb.js"
 import FloorArea from "./floorArea.js"
 import { DefuseArea } from "./map.js"
 import GameState from "../shared/gameState.js"
+import Story from "../shared/story.js"
 
 export default class Match {
     mode: number
@@ -33,11 +34,7 @@ export default class Match {
 
     bullets: Bullet[] = []
     bulletIterator: number = 0
-
-    walls: Wall[] = []
-    bombs: Bomb[] = []
-    floorAreas: FloorArea[] = []
-    defuseAreas: DefuseArea[] = []
+    stories: Story[] = []
     currentSiteGroup: string = ''
 
     defuserDropped: boolean = false

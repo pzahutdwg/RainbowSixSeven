@@ -28,6 +28,7 @@ export default class Player {
 
     x: number | null = null
     y: number | null = null
+    z: number | null = null
     xVel: number = 0
     yVel: number = 0
 

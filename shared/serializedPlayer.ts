@@ -1,0 +1,17 @@
+import SerializedGun from "./serializedGun.js"
+
+export default interface SerializedPlayer {
+    hasDefuser: boolean
+    x: number
+    y: number
+    z: number
+    id: number
+    username: string
+    team: string
+    health: number
+    dead: boolean
+    maxHealth: number
+    primary: SerializedGun | undefined
+    secondary: SerializedGun | undefined
+    selectedWeapon: SerializedGun | undefined
+}
