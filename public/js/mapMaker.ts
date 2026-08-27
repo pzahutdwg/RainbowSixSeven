@@ -402,16 +402,23 @@ function main() {
         const spawnAreaX = (spawnArea.centerX - MainCamera.x) * MainCamera.scale
         const spawnAreaY = (spawnArea.centerY - MainCamera.y) * MainCamera.scale
         const spawnAreaRadius = spawnArea.radius * MainCamera.scale
-
-        ctx.fillStyle = spawnArea.team == 'team1' ? 'rgba(0, 106, 255, 0.1)' : 'rgba(255, 0, 0, 0.1)'
-        ctx.fillStyle = spawnArea.team != 'team2' ? 'rgba(16, 143, 22, 0.1)' : 'rgba(179, 35, 35, 0.1)'
+        switch (spawnArea.team) {
+            case 'team1':
+                ctx.fillStyle = 'rgba(0, 0, 255, .25)'
+                ctx.strokeStyle = 'rgba(0, 0, 255, 1)'
+                break
+            case 'team2':
+                ctx.fillStyle = 'rgba(255, 0, 0, .25)'
+                ctx.strokeStyle = 'rgba(255, 0, 0, 1)'
+                break
+            default:
+                ctx.fillStyle = 'rgba(0, 255, 0, 0.25)'
+                ctx.strokeStyle = 'rgba(0, 255, 0, 1)'
+                break
+        }
         ctx.beginPath()
         ctx.arc(spawnAreaX, spawnAreaY, spawnAreaRadius, 0, Math.PI * 2)
         ctx.fill()
-        ctx.strokeStyle = spawnArea.team == 'team1' ? 'rgba(14, 34, 146, 0.75)' : 'rgba(179, 35, 35, 0.75)'
-        ctx.strokeStyle = spawnArea.team != 'team2' ? 'rgba(16, 143, 22, 0.75)' : 'rgba(179, 35, 35, 0.75)'
-        ctx.beginPath()
-        ctx.arc(spawnAreaX, spawnAreaY, spawnAreaRadius, 0, Math.PI * 2)
         ctx.stroke()
 
         ctx.fillStyle = 'black'
