@@ -11,6 +11,19 @@
             margin: 0;
             overflow: hidden;
         }
+
+        div {
+            margin-bottom: .5rem
+        }
+
+        #underCanvas {
+            z-index: 999;
+        }
+
+        canvas {
+            pointer-events: none;
+            z-index: 1
+        }
     </style>
 </head>
 
@@ -19,48 +32,76 @@
 
     <div id="underCanvas" style="padding-left: 1em">
         <div id="options">
-            <label for="placeType">Object type:</label>
-            <select id="placeType" name="placeType">
-                <option value="wall">Wall</option>
-                <option value="floor area">Floor Area</option>
-                <option value="bomb">Bomb</option>
-                <option value="erase">Eraser</option>
-                <option value="spawnArea">Spawn Area</option>
-                <option value="defuseArea">Defuse Area</option>
-            </select>
 
-            <input type="color" id="placeColor">
+            <div id="placement">
+                <label for="placeType">Object type:</label>
+                <select id="placeType" name="placeType">
+                    <option value="wall">Wall</option>
+                    <option value="floor area">Floor Area</option>
+                    <option value="bomb">Bomb</option>
+                    <option value="erase">Eraser</option>
+                    <option value="spawnArea">Spawn Area</option>
+                    <option value="defuseArea">Defuse Area</option>
+                </select>
 
-            <label for="gridColor">Grid Color</label>
-            <input id="gridColor" name="gridColor" type="color">
+                <input type="color" id="placeColor">
 
-            <input id="outlineMode" name="outlineMode" type="checkbox">
-            <label for="outlineMode">Enable Outline Rendering?</label>
+                <label for="gridColor">Grid Color</label>
+                <input id="gridColor" name="gridColor" type="color">
 
-            <input id="destructibleWalls" name="destructibleWalls" type="checkbox" checked>
-            <label for="destructibleWalls">Walls destructible?</label>
+                <input id="destructibleWalls" name="destructibleWalls" type="checkbox">
+                <label for="destructibleWalls">Walls destructible?</label>
 
-            <input id="blackWalls" name="blackWalls" type="checkbox">
-            <label for="blackWalls">Draw All Walls Black?</label>
+                <input id="seeThroughWalls" name="seeThroughWalls" type="checkbox">
+                <label for="seeThroughWalls">Walls see-through?</label>
 
-            <label for="sat">Spawn Area Teams:</label>
-            <input name='sat' id="spawnAreaTeam" type="text" value="any" placeholder="team1 blue">
+                <label for="sat">Spawn Area Teams:</label>
+                <input name='sat' id="spawnAreaTeam" type="text" value="any" placeholder="team1 blue">
+            </div>
 
-            <label for="bn">Bomb Name:</label>
-            <input name='bn' id="bombName" type="text" placeholder="For assigning areas to bombs.">
+            <div id="rendering">
 
-            <label for="dan">Defuse Area Name:</label>
-            <input name='dan' id="defuseAreaName" type="text" placeholder="For assigning to areas bombs.">
+                <label for="showOnly">Show only:</label>
+                <select id="showOnly" name="showOnly">
+                    <option value="all">All</option>
+                    <option value="wall">Walls</option>
+                    <option value="floorArea">Floor Areas</option>
+                    <option value="bomb">Bombs</option>
+                    <option value="spawnArea">Spawn Areas</option>
+                    <option value="defuseArea">Defuse Areas</option>
+                    <option value="nonBomb">Non-Bomb related things</option>
+                </select>
 
-            <label for="sites">Sites:</label>
+                <input id="outlineMode" name="outlineMode" type="checkbox">
+                <label for="outlineMode">Enable Outline Rendering?</label>
+
+                <input id="blackWalls" name="blackWalls" type="checkbox">
+                <label for="blackWalls">Draw All Walls Black?</label>
+
+                <label for="colorCodeWalls">Color code walls?</label>
+                <select id="colorCodeWalls" name="colorCodeWalls" type="checkbox">
+                    <option value="none">Do not color-code walls</option>
+                    <option value="destructibility">Based on destructibility</option>
+                    <option value="seeThrough">Based on ability to see through</option>
+                </select>
+
+            </div>
+
+            <label for="sn">Site Name:</label>
+            <input name='sn' id="siteName" type="text" placeholder="For assigning areas to bombs.">
+
+            <label for="sites">Site Group:</label>
             <input name='sites' id="sites" type="text" placeholder="For grouping bomb sites..">
         </div>
 
-        <button id="save">Save</button>
-        <input type="text" id="saveName" placeholder="Save Name...">
+        <div id="file">
+            <button id="save">Save</button>
+            <input type="text" id="saveName" placeholder="Save Name...">
 
-        <button id="load">Load Map</button>
-        <input type="text" id="loadName" placeholder="Map Name...">
+            <button id="load">Load Map</button>
+            <input type="text" id="loadName" placeholder="Map Name...">
+
+        </div>
 
         <a href="/">Back</a>
     </div>

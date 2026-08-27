@@ -7,14 +7,16 @@ export default class Wall {
     y2: number
     destructible: boolean
     color: string = ''
+    seeThrough: boolean
 
-    constructor(x1: number, y1: number, x2: number, y2: number, destructible: boolean, color: string = '') {
+    constructor(x1: number, y1: number, x2: number, y2: number, destructible: boolean, seeThrough: boolean, color: string = '') {
         this.x1 = Math.min(x1, x2)
         this.y1 = Math.min(y1, y2)
         this.x2 = Math.max(x1, x2)
         this.y2 = Math.max(y1, y2)
         this.destructible = destructible
         this.color = color
+        this.seeThrough = seeThrough
     }
 
     toSegment() {

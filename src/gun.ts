@@ -28,6 +28,9 @@ export default class Gun {
     rackingTimeout: NodeJS.Timeout | null = null
     racking: boolean = false
 
+    zeroPoint: number
+    dropOff: number
+
     fullAuto: boolean
 
     constructor(
@@ -41,7 +44,10 @@ export default class Gun {
         shootCooldown: number,
         fullAuto: boolean,
         reloadTime: number,
-        rackTime: number
+        rackTime: number,
+        zeroPoint: number,
+        dropOff: number,
+
     ) { // Constructor too big and looks ugly now :(
         this.name = name
         this.magSize = magSize
@@ -55,6 +61,8 @@ export default class Gun {
         this.fullAuto = fullAuto
         this.reloadTime = reloadTime // ms
         this.rackTime = rackTime
+        this.zeroPoint = zeroPoint
+        this.dropOff = dropOff
     }
 
     fire(from: Player) {
@@ -74,11 +82,17 @@ export default class Gun {
                 from.aimDir + ((Math.random() - 0.5) * this.bulletSpread * (Math.PI / 180)),
                 this.bulletVelocity,
                 this.damage,
-                from
+                from,
+                this
             )
         }
 
         this.fireTimeout = setTimeout(() => { this.onCooldown = false }, this.shootCooldown)
+    }
+
+    calculateDamage(lifetime: number): number {
+        if (lifetime < this.dropOff) return this.damage
+        else return this.damage * (1 - ((lifetime - this.dropOff) ** 2) / ((this.zeroPoint - this.dropOff) ** 2)) || 0
     }
 
     beginReload() {
@@ -145,13 +159,15 @@ export class Rifle extends Gun {
             30,      // Mag Size
             1,       // Bullet Count
             10,      // Bullet Spread
-            35,      // Damage
+            30,      // Damage
             0,       // Damage Variation
             200,     // Bullet Velocity
-            80,     // Shoot Cooldown
+            80,      // Shoot Cooldown
             true,    // Full Auto
             1000,    // Reload Time
-            500      // RackTime
+            500,     // Rack Time
+            500,     // Zero point
+            50       // Lifetime to begin damage drop-off
         )
     }
 }
@@ -169,7 +185,9 @@ export class Pistol extends Gun {
             100,      // Shoot Cooldown
             false,    // Full Auto
             1000,     // Reload Time
-            250       // RackTime
+            250,      // RackTime
+            200,      // Zero point
+            10        // Lifetime to begin damage drop-off
         )
     }
 }
@@ -187,7 +205,9 @@ export class Shotgun extends Gun {
             300,       // Shoot Cooldown
             false,     // Full Auto
             3000,      // Reload Time
-            750        // RackTime
+            750,       // RackTime
+            75,        // Zero point
+            0          // Lifetime to begin damage drop-off
         )
     }
 }
@@ -205,7 +225,9 @@ export class Raygun extends Gun {
             0,        // Shoot Cooldown
             true,     // Full Auto
             5000,     // Reload Time
-            750       // RackTime
+            750,      // RackTime
+            Infinity, // Zero point
+            0         // Lifetime to begin damage drop-off
         )
     }
 }
@@ -223,7 +245,9 @@ export class Sniper extends Gun {
             1000,     // Shoot Cooldown
             false,    // Full Auto
             1500,     // Reload Time
-            500       // RackTime
+            500,      // RackTime
+            Infinity,       // Zero point
+            0         // Lifetime to begin damage drop-off
         )
     }
 }
@@ -241,7 +265,9 @@ export class SMG extends Gun {
             40,       // Shoot Cooldown
             true,     // Full Auto
             700,      // Reload Time
-            100       // RackTime
+            100,      // RackTime
+            65,       // Zero point
+            0         // Lifetime to begin damage drop-off
         )
     }
 }

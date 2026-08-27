@@ -6,6 +6,8 @@ import Config from "./config.js"
 import Gun from "./gun.js"
 import SerializedGun from "../shared/serializedGun.js"
 import { assignOperatorByName, Operator } from "./operator.js"
+import SerializedPlayer from "../shared/serializedPlayer.js"
+import PlayerInfo from "../shared/playerInfo.js"
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -120,6 +122,8 @@ export default class Player {
         this.socket.on('changeUsername', (name) => {
             this.username = name
         })
+
+        this.socket.on('ping', () => this.socket.emit('ping'))
     }
 
     resetSocketListeners() {
@@ -166,12 +170,18 @@ export default class Player {
             if (this.dead) return
         }
 
-        if (this.match?.winCondition == 'bomb' && this.hasDefuser) {
+        if (this.match?.winCondition == 'bomb' && this.hasDefuser) { // Plant the defuser
             if (this.keys.f && !this.match.defusing) this.match.beginDefuse(this)
             if (!this.keys.f && this.match.defusing) this.match.quitDefuse()
         }
 
+        if (this.match?.winCondition == 'bomb' && this.team == 'team2') { // Disable the defuser
+            if (this.keys.f && !this.match.disablingDefuser) this.match.beginDisableDefuser(this)
+            if (!this.keys.f && this.match.disablingDefuser && this.match.disabler == this) this.match.quitDisableDefuser()
+        }
+
         if (this.match?.winCondition == 'bomb' && this.hasDefuser && this.match.defusing) return
+        if (this.match?.winCondition == 'bomb' && this.match.disabler == this && this.match.disablingDefuser) return
 
         // Vertical movement
         if (this.keys.w && !this.keys.s) this.yVel -= 5
@@ -254,11 +264,6 @@ export default class Player {
         if (this.leftMouseDown && this.leftMouseReset) this.leftMouseReset = false
     }
 
-    getLineOfSight(): boolean {
-        // Function for later to make the array of stuff for the player smaller and to prevent cheating
-        return true
-    }
-
     serialize(): SerializedPlayer {
         return {
             hasDefuser: this.hasDefuser,
@@ -276,11 +281,12 @@ export default class Player {
         }
     }
 
-    serializeGameInfo() {
+    serializeGameInfo(): PlayerInfo {
         return {
             id: this.id!,
             username: this.username,
             team: this.team!,
+            dead: this.dead
         }
     }
 }
@@ -293,19 +299,4 @@ function circleIntersectsRect(cx: number, cy: number, radius: number, rect: { xM
     const dx = cx - closestX;
     const dy = cy - closestY;
     return (dx * dx + dy * dy) <= (radius * radius);
-}
-
-export interface SerializedPlayer {
-    hasDefuser: boolean
-    x: number
-    y: number
-    id: number
-    username: string
-    team: string
-    health: number
-    dead: boolean
-    maxHealth: number
-    primary: SerializedGun | undefined
-    secondary: SerializedGun | undefined
-    selectedWeapon: SerializedGun | undefined
 }

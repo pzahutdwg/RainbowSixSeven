@@ -7,8 +7,6 @@ export default class Mouse {
     click: boolean = false
 
     constructor(document: HTMLDocument) {
-        document.addEventListener('contextmenu', (e) => e.preventDefault())
-
         document.addEventListener('mousemove', (e) => {
             this.x = e.clientX
             this.y = e.clientY
