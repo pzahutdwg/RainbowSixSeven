@@ -1,6 +1,8 @@
 {
   "name": "clubhouse",
-  "walls": [
+  "stories": [
+    {
+"walls": [
     {
       "x1": 0,
       "y1": 0,
@@ -5744,4 +5746,7 @@
       "for": "1f b"
     }
   ]
+    }
+  ]
+  
 }

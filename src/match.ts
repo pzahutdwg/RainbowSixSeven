@@ -6,7 +6,7 @@ import Bullet, { SerializedBullet } from "./bullet.js"
 import Config from "./config.js"
 import { Rifle } from "./gun.js"
 import { assignOperatorByName, Guy, Operator, operatorOptions } from "./operator.js"
-import Player from "./player.js"
+import Player, { circleIntersectsRect } from "./player.js"
 import Wall from "./wall.js"
 import Bomb from "./bomb.js"
 import FloorArea from "./floorArea.js"
@@ -255,6 +255,27 @@ export default class Match {
             if (player.active) player.update()
         }
 
+        // Check if a player is on a floor link
+        for (const player of this.players) {
+            for (const floorLink of this.stories[player.z!]!.floorLinks) {
+                const xMin = floorLink.x1 * Config.gridCellSize
+                const xMax = (floorLink.x2 + 1) * Config.gridCellSize
+
+                const yMin = floorLink.y1 * Config.gridCellSize
+                const yMax = (floorLink.y2 + 1) * Config.gridCellSize
+
+                if (
+                    player.x! - Config.gridCellSize >= xMin &&
+                    player.x! + Config.gridCellSize <= xMax &&
+                    player.y! - Config.gridCellSize >= yMin &&
+                    player.y! + Config.gridCellSize <= yMax
+                ) {
+                    player.z = floorLink.linkedTo
+                    break
+                }
+            }
+        }
+
         for (let bullet of this.bullets) {
             bullet.update()
         }
@@ -404,7 +425,7 @@ export default class Match {
 
 
         this.team1[0]!.hasDefuser = true
-        this.loadMap('clubhouse') //! Change this later
+        this.loadMap('floor test') //! Change this later
 
         let allBombs = []
         for (let story of this.stories) for (let bomb of story.bombs) allBombs.push(bomb)

@@ -8,6 +8,8 @@ import Wall from "./wall.js"
 import { SpawnArea } from "../../src/map.js"
 import Story from "../../shared/story.js"
 import HydratedStory from "../../shared/hydratedStory.js"
+import { floorAreas } from "./main.js"
+import { decrypt } from "dotenv"
 
 const canvas = document.getElementById('canvas') as HTMLCanvasElement
 const ctx = canvas.getContext("2d") as CanvasRenderingContext2D
@@ -57,8 +59,14 @@ let dragEndY: number | null = null
 let spawnAreaRadius: number = 10
 let spawnAreaDragStartRadius: number = spawnAreaRadius
 
-let stories: HydratedStory[] = []
-let siteGroups = []
+let stories: HydratedStory[] = [{
+    walls: [],
+    floorAreas: [],
+    bombs: [],
+    spawnAreas: [],
+    defuseAreas: [],
+    floorLinks: []
+}]
 
 const spawnAreaTeam = document.getElementById('spawnAreaTeam') as HTMLInputElement
 
@@ -122,22 +130,22 @@ socket.on('loadMap', (map: any | null) => {
         alert(`Map "${loadName.value.trim()}" was not found.`)
         return
     }
-    stories = map.stories as HydratedStory[]
-
-    for (let story of stories) {
-        for (let wall of story.walls) {
-            hydrateEntity(Wall, wall)
-        }
-
-        for (let floorArea of story.floorAreas) {
-            hydrateEntity(FloorArea, floorArea)
-        }
-    }
+    stories = map.stories.map((story: HydratedStory) => ({
+        walls: story.walls.map(wall => hydrateEntity(Wall, wall)),
+        floorAreas: story.floorAreas.map(area => hydrateEntity(FloorArea, area)),
+        bombs: story.bombs.map(bomb => hydrateEntity(Bomb, bomb)),
+        spawnAreas: story.spawnAreas ?? [],
+        defuseAreas: story.defuseAreas ?? [],
+        floorLinks: story.floorLinks ?? []
+    }))
 
     if (map.name) {
         saveName.value = map.name
         loadName.value = map.name
     }
+
+    showingFloor = 0
+    floor.value = '0'
 })
 
 const gridColor = document.getElementById('gridColor') as HTMLInputElement
@@ -150,7 +158,19 @@ const siteGroupName = document.getElementById('sites') as HTMLInputElement
 const showOnly = document.getElementById('showOnly') as HTMLInputElement
 const seeThroughWalls = document.getElementById('seeThroughWalls') as HTMLInputElement
 const floor = document.getElementById('floor') as HTMLInputElement
+const linkTo = document.getElementById('linkTo') as HTMLInputElement
 let showingFloor = (Number(floor.value))
+
+floor.addEventListener('change', () => {
+    const value = Number(floor.value)
+
+    if (Number.isInteger(value) && value >= 0 && value < stories.length) {
+        showingFloor = value
+    } else {
+        floor.value = String(showingFloor)
+    }
+})
+
 if (!Number.isFinite(showingFloor) || showingFloor > stories.length || showingFloor <= 0) showingFloor = 0; floor.value = '0'
 
 function show(type: string) {
@@ -181,6 +201,24 @@ document.addEventListener('keydown', (e) => {
             break
     }
 })
+
+const newStoryButton = document.getElementById('newStory') as HTMLButtonElement
+
+function newStory() {
+    stories.push({
+        walls: [],
+        floorAreas: [],
+        bombs: [],
+        spawnAreas: [],
+        defuseAreas: [],
+        floorLinks: []
+    })
+
+    floor.value = String(stories.length - 1)
+    showingFloor = stories.length - 1
+}
+
+newStoryButton.addEventListener('click', () => newStory())
 
 function main() {
     /*
@@ -220,6 +258,7 @@ function main() {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.42)'
     ctx.fillRect((hoveredCellX * gridSize - MainCamera.x) * MainCamera.scale, (hoveredCellY * gridSize - MainCamera.y) * MainCamera.scale, scaledGridSize, scaledGridSize)
 
+    // Middle mouse dragging
     if (
         mouse.middle && !dragging &&
         (placeType.value == 'spawnArea' || placeType.value == 'defuseArea') &&
@@ -259,6 +298,7 @@ function main() {
         )
     }
 
+    // Left mouse dragging
     if (
         mouse.left && !dragging &&
         placeType.value != 'bomb' && placeType.value != 'spawnArea' && placeType.value != 'defuseArea' &&
@@ -291,6 +331,7 @@ function main() {
         const minY = Math.min(dragStartY!, dragEndY!)
         const maxY = Math.max(dragStartY!, dragEndY!)
 
+        // Erase stuff
         if (placeType.value === 'erase') {
             // Remove bombs that overlap with erased area
             if (show('bomb')) stories[showingFloor]!.bombs = stories[showingFloor]!.bombs.filter(bomb => {
@@ -335,7 +376,7 @@ function main() {
                 return !overlaps
             })
 
-
+            // Make walls
         } else if (placeType.value === 'wall') {
             // walls stored in world coordinates
             stories[showingFloor]!.walls.push(new Wall(
@@ -347,6 +388,7 @@ function main() {
                 seeThroughWalls.checked,
                 placeColor.value
             ))
+            // Make floor areas
         } else if (placeType.value === 'floor area') {
             // floor areas stored in world coordinates
             stories[showingFloor]!.floorAreas.push(new FloorArea(
@@ -356,6 +398,15 @@ function main() {
                 dragEndY!,
                 placeColor.value
             ))
+            // Make floor links
+        } else if (placeType.value === 'floorLink') {
+            stories[showingFloor]!.floorLinks.push({
+                x1: Math.min(dragStartX!, dragEndX),
+                x2: Math.max(dragEndX!, dragStartX!),
+                y1: Math.min(dragStartY!, dragEndY),
+                y2: Math.max(dragEndY!, dragStartY!),
+                linkedTo: Number(linkTo.value)
+            })
         }
     }
 
@@ -393,67 +444,86 @@ function main() {
     #+#    #+# #+#    #+# #+#     #+#  #+#+# #+#+#
     #########  ###    ### ###     ###   ###   ###
     */
-    if (show('floorArea')) for (let floorArea of stories[showingFloor]!.floorAreas) {
-        floorArea.draw(MainCamera)
-    }
+    for (let story of stories.filter(s => stories.indexOf(s) <= showingFloor)) {
+        let onFloor = story == stories[showingFloor]
 
-    if (show('spawnArea')) for (let spawnArea of stories[showingFloor]!.spawnAreas) {
-        const spawnAreaX = (spawnArea.centerX - MainCamera.x) * MainCamera.scale
-        const spawnAreaY = (spawnArea.centerY - MainCamera.y) * MainCamera.scale
-        const spawnAreaRadius = spawnArea.radius * MainCamera.scale
-        switch (spawnArea.team) {
-            case 'team1':
-                ctx.fillStyle = 'rgba(0, 0, 255, .25)'
-                ctx.strokeStyle = 'rgba(0, 0, 255, 1)'
-                break
-            case 'team2':
-                ctx.fillStyle = 'rgba(255, 0, 0, .25)'
-                ctx.strokeStyle = 'rgba(255, 0, 0, 1)'
-                break
-            default:
-                ctx.fillStyle = 'rgba(0, 255, 0, 0.25)'
-                ctx.strokeStyle = 'rgba(0, 255, 0, 1)'
-                break
+        if (show('floorArea')) for (let floorArea of story.floorAreas) {
+            ctx.globalAlpha = onFloor ? 1 : 0.5
+            floorArea.draw(MainCamera)
+            ctx.globalAlpha = 1
         }
-        ctx.beginPath()
-        ctx.arc(spawnAreaX, spawnAreaY, spawnAreaRadius, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.stroke()
 
-        ctx.fillStyle = 'black'
-        ctx.font = `bold ${40 * MainCamera.scale}px sans-serif`
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillText(spawnArea.team, (spawnArea.centerX - MainCamera.x) * MainCamera.scale, (spawnArea.centerY - MainCamera.y) * MainCamera.scale)
-    }
+        if (onFloor) for (let floorLink of story.floorLinks) {
+            ctx.fillStyle = 'rgba(0, 238, 255, 0.5)'
+            ctx.strokeStyle = 'rgba(0, 238, 255, 1)'
+            ctx.fillRect(
+                (floorLink.x1 * 50 - MainCamera.x) * MainCamera.scale,
+                (floorLink.y1 * 50 - MainCamera.y) * MainCamera.scale,
+                ((((floorLink.x2 - floorLink.x1) + 1) * 50) + 1) * MainCamera.scale,
+                ((((floorLink.y2 - floorLink.y1) + 1) * 50) + 1) * MainCamera.scale
+            )
+        }
 
-    if (show('defuseArea') && stories[showingFloor]?.defuseAreas) for (let defuseArea of stories[showingFloor]!.defuseAreas!) {
-        const defuseAreaX = (defuseArea.centerX - MainCamera.x) * MainCamera.scale
-        const defuseAreaY = (defuseArea.centerY - MainCamera.y) * MainCamera.scale
-        const defuseAreaRadius = defuseArea.radius * MainCamera.scale
+        if (show('spawnArea') && onFloor) for (let spawnArea of stories[showingFloor]!.spawnAreas) {
+            const spawnAreaX = (spawnArea.centerX - MainCamera.x) * MainCamera.scale
+            const spawnAreaY = (spawnArea.centerY - MainCamera.y) * MainCamera.scale
+            const spawnAreaRadius = spawnArea.radius * MainCamera.scale
+            switch (spawnArea.team) {
+                case 'team1':
+                    ctx.fillStyle = 'rgba(0, 0, 255, .25)'
+                    ctx.strokeStyle = 'rgba(0, 0, 255, 1)'
+                    break
+                case 'team2':
+                    ctx.fillStyle = 'rgba(255, 0, 0, .25)'
+                    ctx.strokeStyle = 'rgba(255, 0, 0, 1)'
+                    break
+                default:
+                    ctx.fillStyle = 'rgba(0, 255, 0, 0.25)'
+                    ctx.strokeStyle = 'rgba(0, 255, 0, 1)'
+                    break
+            }
+            ctx.beginPath()
+            ctx.arc(spawnAreaX, spawnAreaY, spawnAreaRadius, 0, Math.PI * 2)
+            ctx.fill()
+            ctx.stroke()
 
-        ctx.fillStyle = 'rgba(255, 189, 9, 0.2)'
-        ctx.beginPath()
-        ctx.arc(defuseAreaX, defuseAreaY, defuseAreaRadius, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.strokeStyle = 'rgb(255, 169, 9)'
-        ctx.beginPath()
-        ctx.arc(defuseAreaX, defuseAreaY, defuseAreaRadius, 0, Math.PI * 2)
-        ctx.stroke()
+            ctx.fillStyle = 'black'
+            ctx.font = `bold ${40 * MainCamera.scale}px sans-serif`
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText(spawnArea.team, (spawnArea.centerX - MainCamera.x) * MainCamera.scale, (spawnArea.centerY - MainCamera.y) * MainCamera.scale)
+        }
 
-        ctx.fillStyle = 'black'
-        ctx.font = `bold ${20 * MainCamera.scale}px sans-serif`
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillText(defuseArea.for, (defuseArea.centerX - MainCamera.x) * MainCamera.scale, (defuseArea.centerY - MainCamera.y) * MainCamera.scale)
-    }
+        if (show('defuseArea') && onFloor) for (let defuseArea of story.defuseAreas) {
+            const defuseAreaX = (defuseArea.centerX - MainCamera.x) * MainCamera.scale
+            const defuseAreaY = (defuseArea.centerY - MainCamera.y) * MainCamera.scale
+            const defuseAreaRadius = defuseArea.radius * MainCamera.scale
 
-    if (show('wall')) for (let wall of stories[showingFloor]!.walls) {
-        wall.draw(MainCamera)
-    }
+            ctx.fillStyle = 'rgba(255, 189, 9, 0.2)'
+            ctx.beginPath()
+            ctx.arc(defuseAreaX, defuseAreaY, defuseAreaRadius, 0, Math.PI * 2)
+            ctx.fill()
+            ctx.strokeStyle = 'rgb(255, 169, 9)'
+            ctx.beginPath()
+            ctx.arc(defuseAreaX, defuseAreaY, defuseAreaRadius, 0, Math.PI * 2)
+            ctx.stroke()
 
-    if (show('bomb')) for (let bomb of stories[showingFloor]!.bombs) {
-        bomb.draw(MainCamera)
+            ctx.fillStyle = 'black'
+            ctx.font = `bold ${20 * MainCamera.scale}px sans-serif`
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText(defuseArea.for, (defuseArea.centerX - MainCamera.x) * MainCamera.scale, (defuseArea.centerY - MainCamera.y) * MainCamera.scale)
+        }
+
+        if (show('wall')) for (let wall of story.walls) {
+            ctx.globalAlpha = onFloor ? 1 : 0.5
+            wall.draw(MainCamera)
+            ctx.globalAlpha = 1
+        }
+
+        if (show('bomb') && onFloor) for (let bomb of story.bombs) {
+            bomb.draw(MainCamera)
+        }
     }
 
     ctx.strokeStyle = "rgba(0, 0, 0, 0.5)";

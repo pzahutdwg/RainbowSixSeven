@@ -1,0 +1,179 @@
+{
+  "name": "floor test",
+  "stories": [
+    {
+      "walls": [
+        {
+          "x1": 7,
+          "y1": 2,
+          "x2": 7,
+          "y2": 7,
+          "destructible": false,
+          "color": "#000000",
+          "seeThrough": false
+        },
+        {
+          "x1": 8,
+          "y1": 2,
+          "x2": 10,
+          "y2": 2,
+          "destructible": false,
+          "color": "#000000",
+          "seeThrough": false
+        },
+        {
+          "x1": 11,
+          "y1": 2,
+          "x2": 11,
+          "y2": 10,
+          "destructible": false,
+          "color": "#000000",
+          "seeThrough": false
+        },
+        {
+          "x1": 7,
+          "y1": 8,
+          "x2": 7,
+          "y2": 10,
+          "destructible": false,
+          "color": "#000000",
+          "seeThrough": false
+        },
+        {
+          "x1": 14,
+          "y1": 2,
+          "x2": 14,
+          "y2": 10,
+          "destructible": false,
+          "color": "#000000",
+          "seeThrough": false
+        },
+        {
+          "x1": 15,
+          "y1": 2,
+          "x2": 17,
+          "y2": 2,
+          "destructible": false,
+          "color": "#000000",
+          "seeThrough": false
+        },
+        {
+          "x1": 18,
+          "y1": 2,
+          "x2": 18,
+          "y2": 10,
+          "destructible": false,
+          "color": "#000000",
+          "seeThrough": false
+        },
+        {
+          "x1": 12,
+          "y1": 2,
+          "x2": 13,
+          "y2": 6,
+          "destructible": false,
+          "color": "#000000",
+          "seeThrough": false
+        }
+      ],
+      "floorAreas": [
+        {
+          "x1": 8,
+          "y1": 3,
+          "x2": 10,
+          "y2": 10,
+          "color": "#787878"
+        },
+        {
+          "x1": 15,
+          "y1": 3,
+          "x2": 17,
+          "y2": 10,
+          "color": "#787878"
+        }
+      ],
+      "bombs": [],
+      "spawnAreas": [],
+      "defuseAreas": [],
+      "floorLinks": [
+        {
+          "x1": 8,
+          "x2": 10,
+          "y1": 3,
+          "y2": 5,
+          "linkedTo": 1
+        }
+      ]
+    },
+    {
+      "walls": [
+        {
+          "x1": 8,
+          "y1": 2,
+          "x2": 18,
+          "y2": 2,
+          "destructible": false,
+          "color": "#000000",
+          "seeThrough": false
+        },
+        {
+          "x1": 11,
+          "y1": 6,
+          "x2": 14,
+          "y2": 6,
+          "destructible": false,
+          "color": "#000000",
+          "seeThrough": false
+        },
+        {
+          "x1": 7,
+          "y1": 6,
+          "x2": 10,
+          "y2": 6,
+          "destructible": false,
+          "color": "#000000",
+          "seeThrough": false
+        },
+        {
+          "x1": 7,
+          "y1": 2,
+          "x2": 7,
+          "y2": 5,
+          "destructible": false,
+          "color": "#000000",
+          "seeThrough": false
+        },
+        {
+          "x1": 18,
+          "y1": 3,
+          "x2": 18,
+          "y2": 6,
+          "destructible": false,
+          "color": "#000000",
+          "seeThrough": false
+        }
+      ],
+      "floorAreas": [
+        {
+          "x1": 7,
+          "y1": 2,
+          "x2": 18,
+          "y2": 5,
+          "color": "#787878"
+        }
+      ],
+      "bombs": [],
+      "spawnAreas": [],
+      "defuseAreas": [],
+      "floorLinks": [
+        {
+          "x1": 15,
+          "x2": 17,
+          "y1": 3,
+          "y2": 5,
+          "linkedTo": 0
+        }
+      ]
+    }
+  ]
+}

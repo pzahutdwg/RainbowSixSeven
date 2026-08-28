@@ -292,7 +292,7 @@ export default class Player {
     }
 }
 
-function circleIntersectsRect(cx: number, cy: number, radius: number, rect: { xMin: number, yMin: number, xMax: number, yMax: number }) {
+export function circleIntersectsRect(cx: number, cy: number, radius: number, rect: { xMin: number, yMin: number, xMax: number, yMax: number }) {
     // Find the closest point to the circle within the rectangle
     const closestX = Math.max(rect.xMin, Math.min(cx, rect.xMax));
     const closestY = Math.max(rect.yMin, Math.min(cy, rect.yMax));
