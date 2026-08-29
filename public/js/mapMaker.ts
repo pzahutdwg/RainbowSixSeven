@@ -32,14 +32,14 @@ function isTypingTarget(target: EventTarget | null) {
 }
 
 const MIN_ZOOM = 0.1
-const MAX_ZOOM = 4
+const MAX_ZOOM = 5
 
 document.addEventListener('wheel', (e) => {
     e.preventDefault()
 
     const { x: canvasMouseX, y: canvasMouseY } = getCanvasMousePosition()
     const currentScale = MainCamera.scale
-    const nextScale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, currentScale * Math.exp(-e.deltaY * 0.001)))
+    const nextScale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, currentScale * Math.exp(-e.deltaY * 0.0005)))
 
     if (nextScale === currentScale) return
 
@@ -175,7 +175,7 @@ if (!Number.isFinite(showingFloor) || showingFloor > stories.length || showingFl
 
 function show(type: string) {
     return showOnly.value == type || showOnly.value == 'all' ||
-        (showOnly.value == 'nonBomb' && ['wall', 'floorArea', 'spawnArea'].some(v => v == type))
+        (showOnly.value == 'nonBomb' && ['wall', 'floorArea', 'spawnArea', 'floorLink'].some(v => v == type))
 }
 
 document.addEventListener('keydown', (e) => {
@@ -376,6 +376,18 @@ function main() {
                 return !overlaps
             })
 
+            // Remove floor links that overlap with erased area
+            if (show('floorLink')) stories[showingFloor]!.floorLinks = stories[showingFloor]!.floorLinks.filter(link => {
+                const linkMinX = link.x1
+                const linkMaxX = link.x2 + 1
+                const linkMinY = link.y1
+                const linkMaxY = link.y2 + 1
+
+                // Check if floor link overlaps with erased rectangle
+                const overlaps = !(linkMaxX <= minX || linkMinX >= maxX + 1 || linkMaxY <= minY || linkMinY >= maxY + 1)
+                return !overlaps // Keep links that don't overlap
+            })
+
             // Make walls
         } else if (placeType.value === 'wall') {
             // walls stored in world coordinates
@@ -453,7 +465,7 @@ function main() {
             ctx.globalAlpha = 1
         }
 
-        if (onFloor) for (let floorLink of story.floorLinks) {
+        if (show('floorLink') && onFloor) for (let floorLink of story.floorLinks) {
             ctx.fillStyle = 'rgba(0, 238, 255, 0.5)'
             ctx.strokeStyle = 'rgba(0, 238, 255, 1)'
             ctx.fillRect(
@@ -462,6 +474,13 @@ function main() {
                 ((((floorLink.x2 - floorLink.x1) + 1) * 50) + 1) * MainCamera.scale,
                 ((((floorLink.y2 - floorLink.y1) + 1) * 50) + 1) * MainCamera.scale
             )
+            ctx.fillStyle = 'black'
+            ctx.font = '20px Arial'
+            ctx.textBaseline = 'middle'
+            ctx.textAlign = 'center'
+            ctx.fillText(` Linked to ${floorLink.linkedTo}`,
+                ((floorLink.x1 * 50) + (floorLink.x2 - floorLink.x1) * 25 - MainCamera.x) * MainCamera.scale,
+                (floorLink.y1 * 50 + (floorLink.y2 - floorLink.y1) * 25 - MainCamera.y) * MainCamera.scale)
         }
 
         if (show('spawnArea') && onFloor) for (let spawnArea of stories[showingFloor]!.spawnAreas) {

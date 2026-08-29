@@ -425,7 +425,7 @@ export default class Match {
 
 
         this.team1[0]!.hasDefuser = true
-        this.loadMap('floor test') //! Change this later
+        this.loadMap('clubhouse') //! Change this later
 
         let allBombs = []
         for (let story of this.stories) for (let bomb of story.bombs) allBombs.push(bomb)
@@ -565,15 +565,15 @@ export default class Match {
     serializeFor(player: Player): GameState {
         // Only show players with line of sight
         const visiblePlayers = this.players.filter(target =>
-            (target === player) ||
-            (target.inGame && hasLineOfSight(player, target, this.stories[player.z!]!.walls.filter(w => !w.seeThrough))) ||
-            (target.team == player.team)
+            ((target === player) ||
+                (target.inGame && hasLineOfSight(player, target, this.stories[player.z!]!.walls.filter(w => !w.seeThrough))) ||
+                (target.team == player.team)) && player.z === target.z
         ).map(p => p.serialize())
 
         const players = this.players.map(p => p.serializeGameInfo())
 
         // Only show bullets with line of sight
-        const visibleBullets = this.bullets.filter(bullet =>
+        const visibleBullets = this.bullets.filter(bullet => bullet.z === player.z &&
             hasLineOfSightToBullet(player, bullet, this.stories[player.z!]!.walls.filter(w => !w.seeThrough))
         ).map(b => b.serialize())
 
