@@ -9,6 +9,8 @@ import Map from "../../src/map.js";
 import Bomb from "./bomb.js";
 import FloorArea from "./floorArea.js";
 import { keys } from "./control.js";
+import HydratedStory from "../../shared/hydratedStory.js";
+import Story from "../../shared/story.js";
 
 export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -23,9 +25,7 @@ window.addEventListener('resize', resizeCanvas);
 
 export let players: Player[] = []
 export let bullets: Bullet[] = []
-export let walls: Wall[] = []
-export let bombs: Bomb[] = []
-export let floorAreas: FloorArea[] = []
+export let stories: HydratedStory[] = []
 
 let alerted = false //! Change later
 
@@ -125,33 +125,47 @@ socket.on('gameState', (state: GameState) => {
         if (clientBullet) for (let prop in bullet as any) (clientBullet as any)[prop] = (bullet as any)[prop];
     }
 
-    // Walls (compare by coordinates x1, x2, y1, y2)
-    for (let wall of state.walls) {
-        if (!walls.some(w => w.x1 === wall.x1 && w.x2 === wall.x2 && w.y1 === wall.y1 && w.y2 === wall.y2)) {
-            new Wall(wall.x1, wall.y1, wall.x2, wall.y2, wall.destructible, wall.seeThrough, wall.color)
-        }
+    if (state.stories.length) {
+        socket.emit('receivedMap')
+        console.log("Received stories:", state.stories)
+
+        stories = state.stories.map(story => ({
+            ...story,
+
+            walls: story.walls.map(w =>
+                new Wall(
+                    w.x1,
+                    w.y1,
+                    w.x2,
+                    w.y2,
+                    w.destructible,
+                    w.seeThrough,
+                    w.color
+                )
+            ),
+
+            bombs: story.bombs.map(b =>
+                new Bomb(
+                    b.x,
+                    b.y,
+                    b.name,
+                    b.siteGroup
+                )
+            ),
+
+            floorAreas: story.floorAreas.map(f =>
+                new FloorArea(
+                    f.x1,
+                    f.y1,
+                    f.x2,
+                    f.y2,
+                    f.color
+                )
+            )
+        }))
     }
 
-    // Walls (compare by coordinates x1, x2, y1, y2)
-    for (let bomb of state.bombs) {
-        if (!bombs.some(b => b.x === bomb.x && b.y === bomb.y)) {
-            new Bomb(bomb.x, bomb.y, bomb.name, bomb.siteGroup)
-        }
-    }
 
-    // Walls (compare by coordinates x1, x2, y1, y2)
-    for (let floorArea of state.floorAreas) {
-        if (!floorAreas.some(f => f.x1 === floorArea.x1 && f.x2 === floorArea.x2 && f.y1 === floorArea.y1 && f.y2 === floorArea.y2)) {
-            new FloorArea(floorArea.x1, floorArea.y1, floorArea.x2, floorArea.y2, floorArea.color)
-        }
-    }
-
-    // Splice walls that don't exist on the server anymore (compare by coords)
-    walls.forEach(localWall => {
-        if (!state.walls.some(w => w.x1 === localWall.x1 && w.x2 === localWall.x2 && w.y1 === localWall.y1 && w.y2 === localWall.y2)) {
-            walls.splice(walls.indexOf(localWall), 1)
-        }
-    })
 })
 
 let gameState: GameState | null
@@ -220,17 +234,50 @@ function main() {
         #+#     #+#   #+#+# #+#    #+# #+#     #+# #+#       #+# #+#
     ########### ###    ####  ########  ###     ### ###       ### ##########
     */
-    if (gameState && me) {
+    if (gameState && me && stories.length) {
         let meObj = players.find(p => p.id == (me as any).id)
 
         MainCamera.focus = meObj!.dead ? players.filter(p => !p.dead && p.team == meObj!.team)[0] : meObj
         MainCamera.update(canvas)
 
-        for (let floorArea of floorAreas) floorArea.draw(MainCamera)
-        for (let bomb of bombs) bomb.draw(MainCamera)
-        for (let wall of walls) wall.draw(MainCamera)
+
+
+        const floorPadding = 100
+
+        for (let i = 0; i < stories.length; i++) {
+            if (i >= meObj!.z) continue
+
+            for (let floorArea of stories[i]!.floorAreas)
+                floorArea.draw(MainCamera)
+
+            for (let wall of stories[i]!.walls)
+                wall.draw(MainCamera)
+        }
+
+        for (let floorArea of stories[meObj!.z]!.floorAreas) floorArea.draw(MainCamera)
+        for (let bomb of stories[meObj!.z]!.bombs) bomb.draw(MainCamera)
+        for (let wall of stories[meObj!.z]!.walls) wall.draw(MainCamera)
         for (let bullet of bullets) bullet.draw(MainCamera)
         for (let player of players) player.draw(MainCamera)
+
+        for (let i = 0; i < stories.length; i++) {
+            if (i <= meObj!.z) continue
+
+            const underFloor = stories[i]?.floorAreas.some(area =>
+                meObj!.x! >= area.x1 * 50 - floorPadding &&
+                meObj!.x! <= area.x2 * 50 + floorPadding &&
+                meObj!.y! >= area.y1 * 50 - floorPadding &&
+                meObj!.y! <= area.y2 * 50 + floorPadding
+            )
+
+            if (!underFloor) {
+                for (let floorArea of stories[i]!.floorAreas)
+                    floorArea.draw(MainCamera)
+
+                for (let wall of stories[i]!.walls)
+                    wall.draw(MainCamera)
+            }
+        }
 
         /*
      ::::::::  :::     ::: :::::::::: :::::::::  :::            :::   :::   :::  ::::::::

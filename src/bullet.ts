@@ -137,7 +137,7 @@ export default class Bullet {
         this.y += Math.sin(this.direction) * this.velocity
 
         for (let player of this.owner.match!.players) {
-            if (player === this.owner || [player.z !== this.z]) continue // You can't shoot yourself or players on a different floor
+            if (player === this.owner || player.z !== this.z) continue // You can't shoot yourself or players on a different floor
 
             if (intersectsPlayer(player, this.toSegment())) {
 

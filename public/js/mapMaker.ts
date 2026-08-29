@@ -5,11 +5,7 @@ import FloorArea from "./floorArea.js"
 import Mouse from "./mouse.js"
 import { socket } from "./requirements.js"
 import Wall from "./wall.js"
-import { SpawnArea } from "../../src/map.js"
-import Story from "../../shared/story.js"
 import HydratedStory from "../../shared/hydratedStory.js"
-import { floorAreas } from "./main.js"
-import { decrypt } from "dotenv"
 
 const canvas = document.getElementById('canvas') as HTMLCanvasElement
 const ctx = canvas.getContext("2d") as CanvasRenderingContext2D

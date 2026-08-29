@@ -4,6 +4,7 @@ import SerializedPlayer from './serializedPlayer.js'
 import Bomb from "../src/bomb.js"
 import FloorArea from "../src/floorArea.js"
 import PlayerInfo from './playerInfo.js'
+import Story from './story.js'
 
 export default interface GameState {
     defuserDropped: boolean
@@ -16,8 +17,6 @@ export default interface GameState {
     players: SerializedPlayer[]
     playersInfo: PlayerInfo[]
     bullets: SerializedBullet[]
-    walls: Wall[]
-    bombs: Bomb[]
-    floorAreas: FloorArea[]
+    stories: Story[]
     winner: SerializedPlayer | null
 }

@@ -52,6 +52,8 @@ export default class Player {
 
     hasDefuser: boolean = false
 
+    receivedMap: boolean = false
+
     constructor(id: number, socket: any) {
         this.id = id
         this.username = ''
@@ -109,6 +111,8 @@ export default class Player {
             this.leftMouseReset = true
         })
 
+        this.socket.on('receivedMap', () => this.receivedMap = true)
+
         this.socket.on('mousemove', (data) => {
             this.aimDir = data.direction
         })
@@ -116,6 +120,7 @@ export default class Player {
         this.socket.on('leaveLobby', () => {
             if (this.inGame || !this.match) return
             this.match.leave(this)
+            this.receivedMap = false
             this.socket.emit('redirect', '/')
         })
 

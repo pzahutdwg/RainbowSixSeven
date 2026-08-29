@@ -1597,15 +1597,6 @@
           "seeThrough": false
         },
         {
-          "x1": 147,
-          "y1": -4,
-          "x2": 149,
-          "y2": 0,
-          "destructible": true,
-          "color": "#636363",
-          "seeThrough": false
-        },
-        {
           "x1": 140,
           "y1": 49,
           "x2": 143,
@@ -1810,15 +1801,6 @@
           "y2": 1,
           "destructible": false,
           "color": "#d6d6d6",
-          "seeThrough": false
-        },
-        {
-          "x1": 142,
-          "y1": -7,
-          "x2": 145,
-          "y2": -4,
-          "destructible": false,
-          "color": "#636363",
           "seeThrough": false
         },
         {
@@ -5547,6 +5529,13 @@
           "x2": 77,
           "y2": -45,
           "color": "#878787"
+        },
+        {
+          "x1": 147,
+          "y1": -4,
+          "x2": 149,
+          "y2": 0,
+          "color": "#808080"
         }
       ],
       "bombs": [

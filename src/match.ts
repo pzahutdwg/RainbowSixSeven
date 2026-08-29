@@ -459,6 +459,8 @@ export default class Match {
                 return
             }
 
+            this.players.forEach(p => p.receivedMap = false)
+
             const raw = fs.readFileSync(filePath, 'utf8')
             const map = JSON.parse(raw)
 
@@ -588,9 +590,7 @@ export default class Match {
             players: visiblePlayers,
             playersInfo: players,
             bullets: visibleBullets,
-            walls: this.stories[player.z!]?.walls || [],
-            floorAreas: this.stories[player.z!]?.floorAreas || [],
-            bombs: this.stories[player.z!]?.bombs.filter(b => b.siteGroup == this.currentSiteGroup) || [],
+            stories: !player.receivedMap ? this.stories.map(s => ({ ...s, bombs: s.bombs.filter(b => b.siteGroup == this.currentSiteGroup) })) : [],
             winner: this.winner?.serialize() || null
         }
     }
