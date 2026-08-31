@@ -30,6 +30,7 @@ export default class Player {
 
     x: number | null = null
     y: number | null = null
+    z: number | null = null
     xVel: number = 0
     yVel: number = 0
 
@@ -50,6 +51,8 @@ export default class Player {
     username: string
 
     hasDefuser: boolean = false
+
+    receivedMap: boolean = false
 
     constructor(id: number, socket: any) {
         this.id = id
@@ -108,6 +111,9 @@ export default class Player {
             this.leftMouseReset = true
         })
 
+        this.socket.on('noReceive', () => this.receivedMap = false)
+        this.socket.on('receivedMap', () => this.receivedMap = true)
+
         this.socket.on('mousemove', (data) => {
             this.aimDir = data.direction
         })
@@ -115,6 +121,7 @@ export default class Player {
         this.socket.on('leaveLobby', () => {
             if (this.inGame || !this.match) return
             this.match.leave(this)
+            this.receivedMap = false
             this.socket.emit('redirect', '/')
         })
 
@@ -210,7 +217,7 @@ export default class Player {
         // Slide on X axis
         let collidedX = false;
 
-        for (const wall of this.match!.walls) {
+        for (const wall of this.match!.stories[this.z!]!.walls) {
             const rect = wall.toRectangle();
             if (circleIntersectsRect(newX, this.y!, radius, rect)) {
                 collidedX = true;
@@ -227,7 +234,7 @@ export default class Player {
         // Slide on Y axis
         let collidedY = false;
         if (this.match) {
-            for (const wall of this.match.walls) {
+            for (const wall of this.match.stories[this.z!]!.walls) {
                 const rect = wall.toRectangle();
                 if (circleIntersectsRect(this.x!, newY, radius, rect)) {
                     collidedY = true;
@@ -268,6 +275,7 @@ export default class Player {
             hasDefuser: this.hasDefuser,
             x: this.x!,
             y: this.y!,
+            z: this.z!,
             id: this.id!,
             username: this.username,
             team: this.team!,
@@ -290,7 +298,7 @@ export default class Player {
     }
 }
 
-function circleIntersectsRect(cx: number, cy: number, radius: number, rect: { xMin: number, yMin: number, xMax: number, yMax: number }) {
+export function circleIntersectsRect(cx: number, cy: number, radius: number, rect: { xMin: number, yMin: number, xMax: number, yMax: number }) {
     // Find the closest point to the circle within the rectangle
     const closestX = Math.max(rect.xMin, Math.min(cx, rect.xMax));
     const closestY = Math.max(rect.yMin, Math.min(cy, rect.yMax));

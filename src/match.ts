@@ -6,12 +6,13 @@ import Bullet, { SerializedBullet } from "./bullet.js"
 import Config from "./config.js"
 import { Rifle } from "./gun.js"
 import { assignOperatorByName, Guy, Operator, operatorOptions } from "./operator.js"
-import Player from "./player.js"
+import Player, { circleIntersectsRect } from "./player.js"
 import Wall from "./wall.js"
 import Bomb from "./bomb.js"
 import FloorArea from "./floorArea.js"
 import { DefuseArea } from "./map.js"
 import GameState from "../shared/gameState.js"
+import Story from "./story.js"
 
 export default class Match {
     mode: number
@@ -33,11 +34,7 @@ export default class Match {
 
     bullets: Bullet[] = []
     bulletIterator: number = 0
-
-    walls: Wall[] = []
-    bombs: Bomb[] = []
-    floorAreas: FloorArea[] = []
-    defuseAreas: DefuseArea[] = []
+    stories: Story[] = []
     currentSiteGroup: string = ''
 
     defuserDropped: boolean = false
@@ -78,10 +75,10 @@ export default class Match {
     */
     beginDefuse(player: Player) {
         const canDefuse = player.hasDefuser &&
-            this.bombs // Check to see if the player with the defuser is in a valid defuse area
+            this.stories[player.z!]!.bombs // Check to see if the player with the defuser is in a valid defuse area
                 .filter(bomb => bomb.siteGroup === this.currentSiteGroup)
                 .some(bomb =>
-                    this.defuseAreas.some(area =>
+                    this.stories[player.z!]!.defuseAreas.some(area =>
                         area.for === bomb.name &&
                         (player.x! - area.centerX) ** 2 +
                         (player.y! - area.centerY) ** 2 <= area.radius ** 2
@@ -117,10 +114,10 @@ export default class Match {
         if (!this.defuserPlanted || player.team != 'team2' || this.disablingDefuser) return
 
         const canDisable =
-            this.bombs // Check to see if the player with the defuser is in a valid defuse area
+            this.stories[player.z!]!.bombs // Check to see if the player with the defuser is in a valid defuse area
                 .filter(bomb => bomb.siteGroup === this.currentSiteGroup)
                 .some(bomb =>
-                    this.defuseAreas.some(area =>
+                    this.stories[player.z!]!.defuseAreas.some(area =>
                         area.for === bomb.name &&
                         (player.x! - area.centerX) ** 2 +
                         (player.y! - area.centerY) ** 2 <= area.radius ** 2
@@ -258,6 +255,27 @@ export default class Match {
             if (player.active) player.update()
         }
 
+        // Check if a player is on a floor link
+        for (const player of this.players) {
+            for (const floorLink of this.stories[player.z!]!.floorLinks) {
+                const xMin = floorLink.x1 * Config.gridCellSize
+                const xMax = (floorLink.x2 + 1) * Config.gridCellSize
+
+                const yMin = floorLink.y1 * Config.gridCellSize
+                const yMax = (floorLink.y2 + 1) * Config.gridCellSize
+
+                if (
+                    player.x! - Config.gridCellSize >= xMin &&
+                    player.x! + Config.gridCellSize <= xMax &&
+                    player.y! - Config.gridCellSize >= yMin &&
+                    player.y! + Config.gridCellSize <= yMax
+                ) {
+                    player.z = floorLink.linkedTo
+                    break
+                }
+            }
+        }
+
         for (let bullet of this.bullets) {
             bullet.update()
         }
@@ -344,9 +362,10 @@ export default class Match {
         this.defuserDropped = true
     }
 
-    isValidSpawnLocation(x: number, y: number, radius: number = 3): boolean {
+    isValidSpawnLocation(x: number, y: number, z: number, radius: number = 3): boolean {
         // Check if position overlaps with any solid walls
-        for (const wall of this.walls) {
+        if (z < 0 || z >= this.stories.length) return false
+        for (const wall of this.stories[z]!.walls) {
             const rect = wall.toRectangle()
             // Check if circle at (x, y) with given radius overlaps with wall rectangle
             const closestX = Math.max(rect.xMin, Math.min(x, rect.xMax))
@@ -359,18 +378,21 @@ export default class Match {
         return true
     }
 
-    findSpawnLocation(): { x: number, y: number } {
-        let x: number, y: number
+    findSpawnLocation(): { x: number, y: number, z: number } {
+        let x: number
+        let y: number
+        let z: number
         const maxAttempts = 100
         for (let i = 0; i < maxAttempts; i++) {
             x = (Math.random() * 40 - 20) * Config.gridCellSize
             y = (Math.random() * 40 - 20) * Config.gridCellSize
-            if (this.isValidSpawnLocation(x, y)) {
-                return { x, y }
+            z = (Math.floor(Math.random() * this.stories.length))
+            if (this.isValidSpawnLocation(x, y, z)) {
+                return { x, y, z }
             }
         }
         // Fallback if no valid location found after max attempts
-        return { x: 0, y: 0 }
+        return { x: 0, y: 0, z: 0 }
     }
     /*
      :::::::: ::::::::::: :::     ::::::::: :::::::::::
@@ -386,6 +408,7 @@ export default class Match {
             p.socket.off('chooseOp', () => { })
             p.x = 0
             p.y = 0
+            p.z = 0
             p.inGame = true
             p.dead = false
             p.keys = {}
@@ -404,7 +427,10 @@ export default class Match {
         this.team1[0]!.hasDefuser = true
         this.loadMap('clubhouse') //! Change this later
 
-        const siteGroups = [...new Set(this.bombs.map(bomb => bomb.siteGroup))]
+        let allBombs = []
+        for (let story of this.stories) for (let bomb of story.bombs) allBombs.push(bomb)
+
+        const siteGroups = [...new Set(allBombs.map(bomb => bomb.siteGroup))]
         this.currentSiteGroup = siteGroups[Math.floor(Math.random() * siteGroups.length)]!
 
         // Send initial game state to all players
@@ -421,101 +447,136 @@ export default class Match {
         try {
             const mapsDir = path.join(process.cwd(), 'maps')
             const filePath = path.join(mapsDir, name)
+
             if (!fs.existsSync(filePath)) {
-                // try with .json
                 const alt = filePath + '.json'
+
                 if (fs.existsSync(alt)) {
                     return this.loadMap(name + '.json')
                 }
+
                 console.warn(`Map file not found: ${filePath}`)
                 return
             }
 
+            this.players.forEach(p => p.receivedMap = false)
+
             const raw = fs.readFileSync(filePath, 'utf8')
             const map = JSON.parse(raw)
 
-            // Load walls if provided
-            this.walls = []
-            if (Array.isArray(map.walls)) {
-                for (const w of map.walls) {
-                    // Legacy maps may not include seeThrough.
-                    const wall = new Wall(w.x1, w.y1, w.x2, w.y2, !!w.destructible, w.seeThrough ?? false, w.color)
-                    this.walls.push(wall)
-                }
-            }
+            // IMPORTANT
+            this.stories = map.stories
 
-            // then bombs
-            this.bombs = []
-            if (Array.isArray(map.bombs)) {
-                for (const b of map.bombs) {
-                    const bomb = new Bomb(b.x, b.y, b.name, b.siteGroup)
-                    this.bombs.push(bomb)
-                }
-            }
-
-            // and floor areas
-            this.floorAreas = []
-            if (Array.isArray(map.floorAreas)) {
-                for (const f of map.floorAreas) {
-                    const floorArea = new FloorArea(f.x1, f.y1, f.x2, f.y2, f.color)
-                    this.floorAreas.push(floorArea)
-                }
-            }
-
-            // Defuse areas
-
-            this.defuseAreas = Array.isArray(map.defuseAreas) ? map.defuseAreas : []
-
-            // Clear bullets
+            // Clear bullets once per map load
             this.bullets = []
 
-            // Move players to their spawn locations.
-            if (Array.isArray(map.spawnAreas)) {
-                for (let player of this.players) {
-                    shuffleArray(map.spawnAreas)
-                    for (let sl of map.spawnAreas) {
-                        if (sl.team == player.team || sl.team == 'any') {
-                            // Place the player to any position inside of the spawn location
-                            const angle = Math.random() * 2 * Math.PI
-                            const distance = Math.random() * sl.radius
-                            player.x = sl.centerX + distance * Math.cos(angle)
-                            player.y = sl.centerY + distance * Math.sin(angle)
+            for (let story of this.stories) {
+                story.walls = (story.walls ?? []).map((w: any) =>
+                    new Wall(
+                        w.x1,
+                        w.y1,
+                        w.x2,
+                        w.y2,
+                        !!w.destructible,
+                        w.seeThrough ?? false,
+                        w.color
+                    )
+                )
 
-                            console.log(`Player ${player.id} spawned at (${player.x}, ${player.y}).`)
+                story.bombs = (story.bombs ?? []).map((b: any) =>
+                    new Bomb(
+                        b.x,
+                        b.y,
+                        b.name,
+                        b.siteGroup
+                    )
+                )
 
-                            break
-                        }
-                    }
+                story.floorAreas = (story.floorAreas ?? []).map((f: any) =>
+                    new FloorArea(
+                        f.x1,
+                        f.y1,
+                        f.x2,
+                        f.y2,
+                        f.color
+                    )
+                )
+
+                story.defuseAreas = Array.isArray(story.defuseAreas)
+                    ? story.defuseAreas
+                    : []
+            }
+
+            // Spawn players once, not once for every story
+            for (const player of this.players) {
+                const story = this.stories[player.z ?? 0]
+
+                if (!story) {
+                    console.warn(
+                        `No story ${player.z} exists for player ${player.id}`
+                    )
+                    continue
                 }
-            } else {
-                for (let p of this.players) {
+
+                if (Array.isArray(story.spawnAreas)) {
+                    shuffleArray(story.spawnAreas)
+
+                    const spawn = story.spawnAreas.find(
+                        (sl: any) =>
+                            sl.team === player.team ||
+                            sl.team === 'any'
+                    )
+
+                    if (spawn) {
+                        const angle = Math.random() * 2 * Math.PI
+                        const distance = Math.random() * spawn.radius
+
+                        player.x =
+                            spawn.centerX +
+                            distance * Math.cos(angle)
+
+                        player.y =
+                            spawn.centerY +
+                            distance * Math.sin(angle)
+
+                        player.z = player.z ?? 0
+
+                        console.log(
+                            `Player ${player.id} spawned at (${player.x}, ${player.y}, floor ${player.z}).`
+                        )
+                    }
+                } else {
                     const spawnLoc = this.findSpawnLocation()
-                    p.x = spawnLoc.x
-                    p.y = spawnLoc.y
+
+                    player.x = spawnLoc.x
+                    player.y = spawnLoc.y
+                    player.z = spawnLoc.z
                 }
             }
 
             console.log(`Loaded map ${filePath}`)
+            console.log(`Loaded ${this.stories.length} stories`)
         }
         catch (e) {
             console.error('Failed to load map', e)
         }
     }
 
+
     // Per-player serialization: only include players with line of sight
     serializeFor(player: Player): GameState {
         // Only show players with line of sight
         const visiblePlayers = this.players.filter(target =>
-            (target === player) ||
-            (target.inGame && hasLineOfSight(player, target, this.walls.filter(w => !w.seeThrough))) ||
-            (target.team == player.team)
+            ((target === player) ||
+                (target.inGame && hasLineOfSight(player, target, this.stories[player.z!]!.walls.filter(w => !w.seeThrough))) ||
+                (target.team == player.team)) && player.z === target.z
         ).map(p => p.serialize())
 
         const players = this.players.map(p => p.serializeGameInfo())
 
         // Only show bullets with line of sight
-        const visibleBullets = this.bullets.filter(bullet =>
-            hasLineOfSightToBullet(player, bullet, this.walls.filter(w => !w.seeThrough))
+        const visibleBullets = this.bullets.filter(bullet => bullet.z === player.z &&
+            hasLineOfSightToBullet(player, bullet, this.stories[player.z!]!.walls.filter(w => !w.seeThrough))
         ).map(b => b.serialize())
 
         return {
@@ -529,9 +590,7 @@ export default class Match {
             players: visiblePlayers,
             playersInfo: players,
             bullets: visibleBullets,
-            walls: this.walls,
-            floorAreas: this.floorAreas,
-            bombs: this.bombs.filter(b => b.siteGroup == this.currentSiteGroup),
+            stories: !player.receivedMap ? this.stories.map(s => ({ ...s, bombs: s.bombs.filter(b => b.siteGroup == this.currentSiteGroup) })) : [],
             winner: this.winner?.serialize() || null
         }
     }

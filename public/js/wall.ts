@@ -1,5 +1,5 @@
 import Camera from "./camera.js"
-import { canvas, ctx, walls } from "./main.js"
+import { canvas, ctx } from "./main.js"
 
 const outlineMode = document.getElementById('outlineMode') as HTMLInputElement | null
 const blackWalls = document.getElementById('blackWalls') as HTMLInputElement | null
@@ -22,7 +22,6 @@ export default class Wall {
         this.destructible = destructible
         this.color = color
         this.seeThrough = seeThrough
-        walls.push(this)
     }
 
     draw(camera: Camera | null = null) {
@@ -36,6 +35,18 @@ export default class Wall {
             offY = camera.y
             scale = camera.scale
         }
+
+        let drawX = (this.x1 * 50 - offX) * scale
+        let drawY = (this.y1 * 50 - offY) * scale
+        let pxWidth = ((((this.x2 - this.x1) + 1) * 50) + 1) * scale
+        let pxHeight = ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
+
+        if (
+            drawX + pxWidth <= 0 ||
+            drawX >= canvas.width ||
+            drawY + pxHeight <= 0 ||
+            drawY >= canvas.height
+        ) return
 
         ctx.fillStyle = blackWalls && blackWalls.checked ? 'black' : this.color || '#462d11'
         ctx.strokeStyle = blackWalls && blackWalls.checked ? 'black' : this.color || '#462d11'
@@ -52,28 +63,13 @@ export default class Wall {
 
         if (outlineMode && outlineMode.checked) {
             ctx.globalAlpha = .5
-            ctx.fillRect(
-                (this.x1 * 50 - offX) * scale,
-                (this.y1 * 50 - offY) * scale,
-                ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
-                ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
-            )
+            ctx.fillRect(drawX, drawY, pxWidth, pxHeight)
 
             ctx.globalAlpha = 1
-            ctx.strokeRect(
-                (this.x1 * 50 - offX) * scale,
-                (this.y1 * 50 - offY) * scale,
-                ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
-                ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
-            )
+            ctx.strokeRect(drawX, drawY, pxWidth, pxHeight)
 
         } else {
-            ctx.fillRect(
-                (this.x1 * 50 - offX) * scale,
-                (this.y1 * 50 - offY) * scale,
-                ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
-                ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
-            )
+            ctx.fillRect(drawX, drawY, pxWidth, pxHeight)
         }
     }
 }

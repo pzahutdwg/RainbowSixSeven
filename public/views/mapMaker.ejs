@@ -42,6 +42,7 @@
                     <option value="erase">Eraser</option>
                     <option value="spawnArea">Spawn Area</option>
                     <option value="defuseArea">Defuse Area</option>
+                    <option value="floorLink">Floor Link</option>
                 </select>
 
                 <input type="color" id="placeColor">
@@ -57,9 +58,17 @@
 
                 <label for="sat">Spawn Area Teams:</label>
                 <input name='sat' id="spawnAreaTeam" type="text" value="any" placeholder="team1 blue">
+
+                <label for="linkTo">Linker link to:</label>
+                <input name='linkTo' id="linkTo" type="number">
+
+                <button id="newStory">New Floor</button>
             </div>
 
             <div id="rendering">
+
+                <label for="floor">Show floor:</label>
+                <input type="number" name="floor" id="floor" value="0">
 
                 <label for="showOnly">Show only:</label>
                 <select id="showOnly" name="showOnly">
@@ -69,6 +78,7 @@
                     <option value="bomb">Bombs</option>
                     <option value="spawnArea">Spawn Areas</option>
                     <option value="defuseArea">Defuse Areas</option>
+                    <option value="floorLink">Floor Links</option>
                     <option value="nonBomb">Non-Bomb related things</option>
                 </select>
 

@@ -4,6 +4,7 @@ export default interface SerializedPlayer {
     hasDefuser: boolean
     x: number
     y: number
+    z: number
     id: number
     username: string
     team: string

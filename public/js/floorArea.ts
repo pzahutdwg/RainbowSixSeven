@@ -1,5 +1,5 @@
 import Camera from "./camera.js"
-import { ctx, floorAreas } from "./main.js"
+import { canvas, ctx } from "./main.js"
 const outlineMode = document.getElementById('outlineMode') as HTMLInputElement | null
 
 export default class FloorArea {
@@ -15,7 +15,6 @@ export default class FloorArea {
         this.x2 = Math.max(x1, x2)
         this.y2 = Math.max(y1, y2)
         this.color = color
-        floorAreas.push(this)
     }
 
     draw(camera: Camera | null = null) {
@@ -29,24 +28,27 @@ export default class FloorArea {
             scale = camera.scale
         }
 
+        let drawX = (this.x1 * 50 - offX) * scale
+        let drawY = (this.y1 * 50 - offY) * scale
+        let pxWidth = ((((this.x2 - this.x1) + 1) * 50) + 1) * scale
+        let pxHeight = ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
+
+        if (
+            drawX + pxWidth <= 0 ||
+            drawX >= canvas.width ||
+            drawY + pxHeight <= 0 ||
+            drawY >= canvas.height
+        ) return
+
         ctx.fillStyle = this.color ? this.color : '#8B7355'
         ctx.strokeStyle = this.color ? this.color : '#8B7355'
 
         if (outlineMode && outlineMode.checked) {
             ctx.globalAlpha = .75
-            ctx.fillRect(
-                (this.x1 * 50 - offX) * scale,
-                (this.y1 * 50 - offY) * scale,
-                ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
-                ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
-            )
+            ctx.fillRect(drawX, drawY, pxWidth, pxHeight)
+
             ctx.globalAlpha = 1
-            ctx.strokeRect(
-                (this.x1 * 50 - offX) * scale,
-                (this.y1 * 50 - offY) * scale,
-                ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
-                ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
-            )
+            ctx.strokeRect(drawX, drawY, pxWidth, pxHeight)
 
             // Draw a small red box in the center of the floor area
             ctx.fillStyle = 'red'
@@ -56,12 +58,7 @@ export default class FloorArea {
             ctx.fillRect(centerX - boxSize / 2, centerY - boxSize / 2, boxSize, boxSize)
 
         } else {
-            ctx.fillRect(
-                (this.x1 * 50 - offX) * scale,
-                (this.y1 * 50 - offY) * scale,
-                ((((this.x2 - this.x1) + 1) * 50) + 1) * scale,
-                ((((this.y2 - this.y1) + 1) * 50) + 1) * scale
-            )
+            ctx.fillRect(drawX, drawY, pxWidth, pxHeight)
         }
     }
 }

@@ -1,5 +1,5 @@
 import Camera from "./camera.js"
-import { bombs, ctx } from "./main.js"
+import { ctx } from "./main.js"
 
 export default class Bomb {
     x: number
@@ -12,7 +12,6 @@ export default class Bomb {
         this.y = y
         this.name = name
         this.siteGroup = siteGroup
-        bombs.push(this)
     }
 
     draw(camera: Camera | null = null) {
