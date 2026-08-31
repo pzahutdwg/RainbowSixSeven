@@ -111,6 +111,7 @@ export default class Player {
             this.leftMouseReset = true
         })
 
+        this.socket.on('noReceive', () => this.receivedMap = false)
         this.socket.on('receivedMap', () => this.receivedMap = true)
 
         this.socket.on('mousemove', (data) => {

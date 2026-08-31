@@ -27,12 +27,10 @@ let foo = getCookie('username')
 
 socket.once('you', (me) => {
     username.placeholder = `Playing as "${foo || me.username || me.id}"`
+    if (foo) {
+        socket.emit('changeUsername', foo)
+    }
 })
-
-if (foo) {
-    username.placeholder = `Playing as "${foo}"`
-    socket.emit('changeUsername', foo)
-}
 
 sendUsername.addEventListener('click', () => {
     const newUsername = username.value

@@ -29,6 +29,8 @@ export let stories: HydratedStory[] = []
 
 let alerted = false //! Change later
 
+socket.emit('noReceive')
+
 socket.on('gameState', (state: GameState) => {
 
     if (state.winner && !alerted) {
@@ -273,12 +275,14 @@ function main() {
             if (!underFloor) {
                 MainCamera.y += 10
                 MainCamera.x -= 10
+                ctx.globalAlpha = 0.9
                 for (let floorArea of stories[i]!.floorAreas)
                     floorArea.draw(MainCamera)
 
                 for (let wall of stories[i]!.walls)
                     wall.draw(MainCamera)
             } else break
+            ctx.globalAlpha = 1
         }
 
         MainCamera.focus = meObj!.dead ? players.filter(p => !p.dead && p.team == meObj!.team)[0] : meObj
