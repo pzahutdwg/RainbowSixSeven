@@ -94,8 +94,8 @@ socket.on('gameState', (state: GameState) => {
                     clientGun.reloadTime = serializedGun.reloadTime
                     clientGun.racking = serializedGun.racking
                     clientGun.rackTime = serializedGun.rackTime
-                    if (!clientGun.image.src.includes(`${serializedGun.name}.png`)) {
-                        clientGun.image.src = `./img/${serializedGun.name}.png`
+                    if (!clientGun.image.src.includes(`${serializedGun.name.toLowerCase()}.png`)) {
+                        clientGun.image.src = `./img/${serializedGun.name.toLowerCase}.png`
                     }
                 }
             }
