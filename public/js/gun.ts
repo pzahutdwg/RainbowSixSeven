@@ -23,7 +23,7 @@ export default class Gun {
     ) {
         this.name = name
         this.image = new Image()
-        this.image.src = `./img/${this.name}.png`
+        this.image.src = `./img/${this.name.toLowerCase()}.png`
 
         this.magSize = magSize
         this.bulletsInMag = bulletsInMag
