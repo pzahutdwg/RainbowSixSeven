@@ -533,11 +533,15 @@ export default class Match {
 
                 const spawn = story.spawnAreas.find(
                     (sl: SpawnArea) => {
+                        if (this.winCondition == 'bomb') {
                         // Check if spawn is for this player's team or 'any'
                         const teamMatch = sl.team === player.team || sl.team === 'any'
                         // For team2, also check siteGroup matches
                         const siteMatch = player.team === 'team1' || (sl.siteGroup === this.currentSiteGroup)
                         return teamMatch && siteMatch
+                        } else if (this.winCondition == 'LMS') {
+                            return true
+                        }
                     }
                 )
 

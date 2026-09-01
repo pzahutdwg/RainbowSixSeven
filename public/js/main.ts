@@ -391,7 +391,7 @@ function main() {
         ctx.fillRect(50, canvas.height - 70, (meObj!.health! / meObj!.maxHealth!) * 200, 20)
 
         ctx.font = '32px sans-serif'
-        ctx.fillText(`${Math.round(meObj!.health!)} / ${meObj!.maxHealth!}`, 50, canvas.height - 100)
+        ctx.fillText(`${Math.ceil(meObj!.health!)} / ${meObj!.maxHealth!}`, 50, canvas.height - 100)
     }
 
     requestAnimationFrame(main)
