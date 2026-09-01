@@ -244,7 +244,7 @@ function main() {
 
 
 
-        const floorPadding = 100
+        const floorPadding = 75
 
         for (let i = 0; i < stories.length; i++) {
             if (i >= meObj!.z) continue
