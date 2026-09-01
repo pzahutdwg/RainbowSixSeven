@@ -126,6 +126,7 @@ socket.on('loadMap', (map: any | null) => {
         alert(`Map "${loadName.value.trim()}" was not found.`)
         return
     }
+
     stories = map.stories.map((story: HydratedStory) => ({
         walls: story.walls.map(wall => hydrateEntity(Wall, wall)),
         floorAreas: story.floorAreas.map(area => hydrateEntity(FloorArea, area)),
@@ -428,6 +429,7 @@ function main() {
                 centerY: worldMouseY,
                 radius: spawnAreaRadius,
                 team: spawnAreaTeam.value.trim(),
+                siteGroup: siteGroupName.value
             })
         }
         if (placeType.value == 'defuseArea' && stories[showingFloor]?.defuseAreas) {

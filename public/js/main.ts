@@ -11,6 +11,7 @@ import FloorArea from "./floorArea.js";
 import { keys } from "./control.js";
 import HydratedStory from "../../shared/hydratedStory.js";
 import Story from "../../shared/story.js";
+import Timer from "./timer.js";
 
 export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -171,6 +172,7 @@ socket.on('gameState', (state: GameState) => {
 })
 
 let gameState: GameState | null
+let defuseTimer: Timer | null = null
 
 export const MainCamera = new Camera(0, 0)
 let xVel = 0
@@ -242,8 +244,6 @@ function main() {
         MainCamera.focus = meObj!.dead ? players.filter(p => !p.dead && p.team == meObj!.team)[0] : meObj
         MainCamera.update(canvas)
 
-
-
         const floorPadding = 75
 
         for (let i = 0; i < stories.length; i++) {
@@ -299,7 +299,7 @@ function main() {
 
         if (gameState.defusing) {
             ctx.fillStyle = '#00000099'
-            ctx.fillRect((canvas.width / 2) - 180, 20, 360, 44)
+            ctx.fillRect((canvas.width / 2) - 300, 20, 600, 44)
             ctx.fillStyle = '#ffffff'
             ctx.font = '28px sans-serif'
             ctx.textAlign = 'center'
@@ -307,7 +307,7 @@ function main() {
             ctx.fillText('Team 1 is planting the defuser.', canvas.width / 2, 42)
         } else if (gameState.disablingDefuser) {
             ctx.fillStyle = '#00000099'
-            ctx.fillRect((canvas.width / 2) - 180, 20, 360, 44)
+            ctx.fillRect((canvas.width / 2) - 300, 20, 600, 44)
             ctx.fillStyle = '#ffffff'
             ctx.font = '28px sans-serif'
             ctx.textAlign = 'center'
@@ -315,20 +315,21 @@ function main() {
             ctx.fillText('Team 2 is disabling the defuser.', canvas.width / 2, 42)
         } else if (meObj!.dead) {
             ctx.fillStyle = '#00000099'
-            ctx.fillRect((canvas.width / 2) - 180, 20, 360, 44)
+            ctx.fillRect((canvas.width / 2) - 300, 20, 600, 44)
             ctx.fillStyle = '#ff0000'
             ctx.font = '28px sans-serif'
             ctx.textAlign = 'center'
             ctx.textBaseline = 'middle'
             ctx.fillText('You are dead.', canvas.width / 2, 42)
         } else if (gameState.defuserPlanted) {
+            if (defuseTimer === null) defuseTimer = new Timer(30, 1000)
             ctx.fillStyle = '#00000099'
-            ctx.fillRect((canvas.width / 2) - 180, 20, 360, 44)
+            ctx.fillRect((canvas.width / 2) - 300, 20, 600, 44)
             ctx.fillStyle = '#ff0000'
             ctx.font = '28px sans-serif'
             ctx.textAlign = 'center'
             ctx.textBaseline = 'middle'
-            ctx.fillText('Team 1 has planted the defuser.', canvas.width / 2, 42)
+            ctx.fillText(`Team 1 has planted the defuser.${defuseTimer ? ` (${defuseTimer.time})` : ''}`, canvas.width / 2, 42)
         }
 
 

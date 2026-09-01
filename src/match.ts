@@ -10,7 +10,7 @@ import Player, { circleIntersectsRect } from "./player.js"
 import Wall from "./wall.js"
 import Bomb from "./bomb.js"
 import FloorArea from "./floorArea.js"
-import { DefuseArea } from "./map.js"
+import { DefuseArea, SpawnArea } from "./map.js"
 import GameState from "../shared/gameState.js"
 import Story from "./story.js"
 
@@ -433,6 +433,8 @@ export default class Match {
         const siteGroups = [...new Set(allBombs.map(bomb => bomb.siteGroup))]
         this.currentSiteGroup = siteGroups[Math.floor(Math.random() * siteGroups.length)]!
 
+        this.spawnPlayers()
+
         // Send initial game state to all players
         this.players.forEach(p => {
             p.socket.emit('redirect', '/game')
@@ -507,53 +509,6 @@ export default class Match {
                     : []
             }
 
-            // Spawn players once, not once for every story
-            for (const player of this.players) {
-                const story = this.stories[player.z ?? 0]
-
-                if (!story) {
-                    console.warn(
-                        `No story ${player.z} exists for player ${player.id}`
-                    )
-                    continue
-                }
-
-                if (Array.isArray(story.spawnAreas)) {
-                    shuffleArray(story.spawnAreas)
-
-                    const spawn = story.spawnAreas.find(
-                        (sl: any) =>
-                            sl.team === player.team ||
-                            sl.team === 'any'
-                    )
-
-                    if (spawn) {
-                        const angle = Math.random() * 2 * Math.PI
-                        const distance = Math.random() * spawn.radius
-
-                        player.x =
-                            spawn.centerX +
-                            distance * Math.cos(angle)
-
-                        player.y =
-                            spawn.centerY +
-                            distance * Math.sin(angle)
-
-                        player.z = player.z ?? 0
-
-                        console.log(
-                            `Player ${player.id} spawned at (${player.x}, ${player.y}, floor ${player.z}).`
-                        )
-                    }
-                } else {
-                    const spawnLoc = this.findSpawnLocation()
-
-                    player.x = spawnLoc.x
-                    player.y = spawnLoc.y
-                    player.z = spawnLoc.z
-                }
-            }
-
             console.log(`Loaded map ${filePath}`)
             console.log(`Loaded ${this.stories.length} stories`)
         }
@@ -562,6 +517,62 @@ export default class Match {
         }
     }
 
+    spawnPlayers() {
+        for (const player of this.players) {
+            const story = this.stories[player.z ?? 0]
+
+            if (!story) {
+                console.warn(
+                    `No story ${player.z} exists for player ${player.id}`
+                )
+                continue
+            }
+
+            if (Array.isArray(story.spawnAreas)) { //! Change later: team1 players should choose spawn locations
+                shuffleArray(story.spawnAreas)
+
+                const spawn = story.spawnAreas.find(
+                    (sl: SpawnArea) => {
+                        // Check if spawn is for this player's team or 'any'
+                        const teamMatch = sl.team === player.team || sl.team === 'any'
+                        // For team2, also check siteGroup matches
+                        const siteMatch = player.team === 'team1' || (sl.siteGroup === this.currentSiteGroup)
+                        return teamMatch && siteMatch
+                    }
+                )
+
+                if (spawn) {
+                    const angle = Math.random() * 2 * Math.PI
+                    const distance = Math.random() * spawn.radius
+
+                    player.x =
+                        spawn.centerX +
+                        distance * Math.cos(angle)
+
+                    player.y =
+                        spawn.centerY +
+                        distance * Math.sin(angle)
+
+                    player.z = player.z ?? 0
+
+                    console.log(
+                        `Player ${player.id} spawned at (${player.x}, ${player.y}, floor ${player.z}).`
+                    )
+                } else {
+                    console.warn(
+                        `No spawn found for player ${player.id} (team: ${player.team}, currentSiteGroup: ${this.currentSiteGroup}). Available spawns:`,
+                        story.spawnAreas
+                    )
+                }
+            } else {
+                const spawnLoc = this.findSpawnLocation()
+
+                player.x = spawnLoc.x
+                player.y = spawnLoc.y
+                player.z = spawnLoc.z
+            }
+        }
+    }
 
     // Per-player serialization: only include players with line of sight
     serializeFor(player: Player): GameState {

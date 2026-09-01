@@ -17,6 +17,7 @@ export interface SpawnArea {
     centerY: number
     radius: number
     team: string
+    siteGroup: string
 }
 
 export interface DefuseArea {
