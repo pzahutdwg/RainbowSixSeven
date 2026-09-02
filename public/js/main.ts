@@ -334,7 +334,7 @@ function main() {
         } else {
             if (matchTimer === null) matchTimer = new Timer(120, 1000)
             ctx.fillStyle = '#00000099'
-            ctx.fillRect((canvas.width / 2) - 50, 20, 10, 44)
+            ctx.fillRect((canvas.width / 2) - 50, 20, 100, 44)
             ctx.fillStyle = 'white'
             ctx.font = '28px sans-serif'
             ctx.textAlign = 'center'
