@@ -220,12 +220,10 @@ io.on('connection', (socket: Socket) => {
     authTimeout = setTimeout(() => {
         if (!authenticated) {
             socket.disconnect(true);
-            console.log('Auth timeout for socket:', socket.id);
         }
     }, 10 * 1000);
 
     socket.on('disconnect', () => {
-        console.log('User disconnected:', socket.id);
         let player = players.find(p => p.socket === socket);
         if (player) {
             player.active = false;
