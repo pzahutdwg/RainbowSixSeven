@@ -175,8 +175,12 @@ app.post('/mapMaker/logout', (req, res) => {
     return res.redirect('/')
 })
 
-export let players: Player[] = [];
-export let matches: Match[] = [];
+export let players: Player[] = []
+export let matches: Match[] = []
+
+export function sendMatches() {
+    io.emit('match list', matches.filter(m => m.waiting).map(m => m.basicInfo()))
+}
 
 io.on('connection', (socket: Socket) => {
     let authenticated = false;
@@ -213,6 +217,7 @@ io.on('connection', (socket: Socket) => {
         player.socket.emit('you', player.serialize());
         console.log(`Player authenticated with id ${id}`);
         io.emit('playersOnline', players.filter(p => p.active).length);
+        sendMatches()
         clearTimeout(authTimeout);
     });
 

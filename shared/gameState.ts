@@ -7,6 +7,7 @@ import PlayerInfo from './playerInfo.js'
 import Story from './story.js'
 
 export default interface GameState {
+    id: number
     defuserDropped: boolean
     defuserX: number
     defuserY: number

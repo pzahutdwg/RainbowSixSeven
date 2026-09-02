@@ -1,7 +1,7 @@
 import { clearInterval } from "timers"
 import fs from 'fs'
 import path from 'path'
-import { matches } from "../index.js"
+import { matches, sendMatches } from "../index.js"
 import Bullet, { SerializedBullet } from "./bullet.js"
 import Config from "./config.js"
 import { Rifle } from "./gun.js"
@@ -17,6 +17,8 @@ import Story from "./story.js"
 export default class Match {
     mode: number
     winCondition: string
+
+    id: number = 0
 
     players: Player[] = []
 
@@ -66,7 +68,9 @@ export default class Match {
         LMS (Last Man Standing): Last player alive wins. Players do not respawn.
         bomb: Team 1 defuses the bomb to win.
         */
+        while (matches.some(m => m.id === this.id)) this.id++
         matches.push(this)
+        sendMatches()
     }
     /*
     :::::::::  :::::::::: :::::::::: :::    :::  ::::::::  :::::::::: :::::::::
@@ -654,6 +658,7 @@ export default class Match {
         ).map(b => b.serialize())
 
         return {
+            id: this.id,
             defuserDropped: this.defuserDropped,
             defuserX: this.defuserX,
             defuserY: this.defuserY,
@@ -666,6 +671,15 @@ export default class Match {
             bullets: visibleBullets,
             stories: !player.receivedMap ? this.stories.map(s => ({ ...s, bombs: s.bombs.filter(b => b.siteGroup == this.currentSiteGroup) })) : [],
             winner: this.winner?.serialize() || null
+        }
+    }
+
+    basicInfo() {
+        return {
+            id: this.id,
+            winCondition: this.winCondition,
+            mode: this.mode,
+            playerCount: this.players.length
         }
     }
 }
