@@ -182,29 +182,6 @@ let yVel = 0
 function main() {
     // Start Grid
     ctx!.clearRect(0, 0, canvas.width, canvas.height)
-    if (gameState) {
-        // Vertical movement
-        if (keys.w && !keys.s) yVel -= 5
-        else if (keys.s && !keys.w) yVel += 5
-        else yVel *= 0.8
-
-        // Horizontal movement
-        if (keys.a && !keys.d) xVel -= 5
-        else if (keys.d && !keys.a) xVel += 5
-        else xVel *= 0.8
-
-        // Remove all velocity if below threshold
-        if (Math.abs(yVel) <= 0.1) yVel = 0
-        if (Math.abs(xVel) <= 0.1) xVel = 0
-
-        xVel = xVel >= 100 ? 100 : xVel
-        xVel = xVel <= -100 ? -100 : xVel
-        yVel = yVel >= 100 ? 100 : yVel
-        yVel = yVel <= -100 ? -100 : yVel
-
-        let foo = gameState.players.find(p => p.id == me.id)
-        if (foo) foo.x = me.y
-    }
 
     ctx.fillStyle = 'grey'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -240,6 +217,27 @@ function main() {
     ########### ###    ####  ########  ###     ### ###       ### ##########
     */
     if (gameState && me && stories.length) {
+        // Vertical movement
+        if (keys.w && !keys.s) yVel -= 5
+        else if (keys.s && !keys.w) yVel += 5
+        else yVel *= 0.8
+
+        // Horizontal movement
+        if (keys.a && !keys.d) xVel -= 5
+        else if (keys.d && !keys.a) xVel += 5
+        else xVel *= 0.8
+
+        // Remove all velocity if below threshold
+        if (Math.abs(yVel) <= 0.1) yVel = 0
+        if (Math.abs(xVel) <= 0.1) xVel = 0
+
+        xVel = xVel >= 100 ? 100 : xVel
+        xVel = xVel <= -100 ? -100 : xVel
+        yVel = yVel >= 100 ? 100 : yVel
+        yVel = yVel <= -100 ? -100 : yVel
+
+        let foo = gameState.players.find(p => p.id == me.id)
+        if (foo) foo.x = me.y
         let meObj = players.find(p => p.id == (me as any).id)
 
         MainCamera.focus = meObj!.dead ? players.filter(p => !p.dead && p.team == meObj!.team)[0] : meObj
