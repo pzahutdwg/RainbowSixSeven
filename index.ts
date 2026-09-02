@@ -201,7 +201,8 @@ io.on('connection', (socket: Socket) => {
             }
             player.socket = socket;
             player.active = true;
-            player.setupListeners();
+            player.resetSocketListeners();
+            player.receivedMap = false
 
             // If player is in a match, update the match's player reference
             if (player.match) {
@@ -209,6 +210,8 @@ io.on('connection', (socket: Socket) => {
                 if (idx !== -1) {
                     player.match.players[idx] = player;
                 }
+                // Send full game state on reconnection
+                player.socket.emit('gameState', player.match.serializeFor(player));
             }
         }
 
