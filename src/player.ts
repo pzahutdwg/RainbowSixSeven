@@ -1,5 +1,5 @@
 import type { Socket } from "socket.io"
-import { players } from "../index.js"
+import { matches, players } from "../index.js"
 import { findMatch } from "./match.js"
 import Match from "./match.js"
 import Config from "./config.js"
@@ -93,6 +93,13 @@ export default class Player {
             console.log(`Player ${this.id} is queueing s ${mode}v${mode} match of ${winCondition}.`)
             let match = findMatch(mode, winCondition)
             if (match.join(this)) match.creator = this.username || this.id
+        })
+
+        this.socket.on('joinSpecific', (id) => {
+            let match = matches.find(m => m.id === id)
+            if (!match) return
+            console.log(`Player ${this.id} is joining match ${id}`)
+            match.join(this)
         })
 
         this.socket.on('updateInput', keys => {

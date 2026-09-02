@@ -14,10 +14,29 @@ document.getElementById('2v2')?.addEventListener('click', () => {
     setCookie('gameMode', winCondition.value, 5)
 })
 
+function joinSpecific(id: number) { socket.emit('joinSpecific', id) }
+
 const playerCount = document.getElementById('playerCount')
 socket.on('playersOnline', amount => {
     if (amount <= 1) return playerCount!.innerText = 'You are the only person online, or you are not connected to the server.'
     else return playerCount!.innerText = `There are ${amount} players online (including you).`
+})
+
+const matchList = document.getElementById('matchList') as HTMLDivElement
+
+
+socket.on('match list', (matches) => {
+    matchList.innerHTML = ''
+    for (let match of matches) {
+        const matchLine = document.createElement('div')
+        matchLine.innerHTML = `<p><strong>id: ${match.id}</strong> - ${match.winCondition} (${match.playerCount} / ${match.mode * 2})<button style="margin-left:2em" class="joinBtn" id="${match.id}">Join</button></p>`
+        matchList.appendChild(matchLine)
+
+        const joinBtn = matchLine.querySelector('.joinBtn') as HTMLButtonElement
+        joinBtn.addEventListener('click', () => {
+            joinSpecific(parseInt(joinBtn.id))
+        })
+    }
 })
 
 const username = document.getElementById('username') as HTMLInputElement

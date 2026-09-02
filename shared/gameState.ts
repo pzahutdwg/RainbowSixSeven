@@ -9,6 +9,7 @@ import Story from './story.js'
 export default interface GameState {
     creator: string | number
     timeCreated: string
+
     id: number
     defuserDropped: boolean
     defuserX: number
