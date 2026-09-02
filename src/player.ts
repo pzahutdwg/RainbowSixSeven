@@ -91,7 +91,8 @@ export default class Player {
         this.socket.on('queueMatch', (mode = 1, winCondition = 'LMS') => {
             if (this.match || !mode) return
             console.log(`Player ${this.id} is queueing s ${mode}v${mode} match of ${winCondition}.`)
-            findMatch(mode, winCondition).join(this)
+            let match = findMatch(mode, winCondition)
+            if (match.join(this)) match.creator = this.username || this.id
         })
 
         this.socket.on('updateInput', keys => {

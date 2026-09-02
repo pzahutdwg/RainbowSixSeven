@@ -18,6 +18,11 @@ export default class Match {
     mode: number
     winCondition: string
 
+    id: number = 0
+    creator: number | string = 'unknown'
+
+    timeCreated: string
+
     players: Player[] = []
 
     gameStateInterval: NodeJS.Timeout | null = null
@@ -60,6 +65,7 @@ export default class Match {
     disabler: Player | null = null
 
     constructor(mode: number, winCondition: string) {
+        this.timeCreated = new Date().toString()
         this.mode = mode // Represents the amount of players on one team. For example, mode would be 1 if you are playing a 1v1.
         this.winCondition = winCondition
         /*
@@ -198,7 +204,10 @@ export default class Match {
             p.socket.emit('playerJoined', player.id)
             p.socket.emit('gameState', this.serializeFor(p))
         })
+
+        return true
     }
+
     /*
     :::        ::::::::::     :::     :::     ::: ::::::::::
     :+:        :+:          :+: :+:   :+:     :+: :+:
@@ -654,6 +663,9 @@ export default class Match {
         ).map(b => b.serialize())
 
         return {
+            creator: this.creator,
+            timeCreated: this.timeCreated,
+            id: this.id,
             defuserDropped: this.defuserDropped,
             defuserX: this.defuserX,
             defuserY: this.defuserY,
