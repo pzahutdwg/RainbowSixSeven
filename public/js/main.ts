@@ -339,7 +339,7 @@ function main() {
             ctx.font = '28px sans-serif'
             ctx.textAlign = 'center'
             ctx.textBaseline = 'middle'
-            ctx.fillText(`${Math.floor(matchTimer.time / 60)}:${matchTimer.time % 60 || '00'}`, canvas.width / 2, 42)
+            ctx.fillText(`${Math.floor(matchTimer.time / 60)}:${matchTimer.time % 60 < 10 ? '0' + matchTimer.time % 60 : matchTimer.time % 60}`, canvas.width / 2, 42)
         }
 
 

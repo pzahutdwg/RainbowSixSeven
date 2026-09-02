@@ -486,7 +486,9 @@ export default class Match {
             if (spawnData) {
                 const spawn = spawnData.spawn
                 const angle = Math.random() * 2 * Math.PI
-                const distance = Math.random() * spawn.radius
+                const playerRadius = 50
+                const maxDistanceFromCenter = Math.max(0, spawn.radius - playerRadius)
+                const distance = Math.random() * maxDistanceFromCenter
 
                 player.x =
                     spawn.centerX +
