@@ -202,6 +202,7 @@ io.on('connection', (socket: Socket) => {
             player.socket = socket;
             player.active = true;
             player.resetSocketListeners();
+            player.socket.emit('you', player.serialize())
             player.receivedMap = false
 
             // If player is in a match, update the match's player reference
