@@ -50,6 +50,10 @@ export default class Match {
     bombDefuseTimeout: NodeJS.Timeout | null = null
     defuserPlanted: boolean = false
 
+    matchTime: number = 120 * 1000 // Time before the defuser must be planted
+    matchTimeout: NodeJS.Timeout | null = null
+    timeUp: boolean = false
+
     disableDefuserTimeout: NodeJS.Timeout | null = null
     disablingDefuser: boolean = false
     defuserDisabled: boolean = false
@@ -225,8 +229,22 @@ export default class Match {
         console.log(`Player ${player.id} left.`)
     }
 
+    /*
+    :::::::::  :::::::::: :::::::: ::::::::::: ::::    :::      :::        ::::::::   ::::::::  :::::::::
+    :+:    :+: :+:       :+:    :+:    :+:     :+:+:   :+:      :+:       :+:    :+: :+:    :+: :+:    :+:
+    +:+    +:+ +:+       +:+           +:+     :+:+:+  +:+      +:+       +:+    +:+ +:+    +:+ +:+    +:+
+    +#++:++#+  +#++:++#  :#:           +#+     +#+ +:+ +#+      +#+       +#+    +:+ +#+    +:+ +#++:++#+
+    +#+    +#+ +#+       +#+   +#+#    +#+     +#+  +#+#+#      +#+       +#+    +#+ +#+    +#+ +#+
+    #+#    #+# #+#       #+#    #+#    #+#     #+#   #+#+#      #+#       #+#    #+# #+#    #+# #+#
+    #########  ########## ######## ########### ###    ####      ########## ########   ########  ###
+    */
+
     beginStateLoop() {
         console.log(`Beginning state loop`)
+        this.matchTimeout = setTimeout(() => {
+            this.matchTimeout = null
+            this.timeUp = true
+        }, this.matchTime)
 
         // Send the game-state every so many ms
         this.gameStateInterval = setInterval(() => {
@@ -321,7 +339,10 @@ export default class Match {
                 break
 
             case 'bomb':
-                if (this.defused) {
+                if (this.timeUp && !this.defusing && !this.defuserPlanted) { // The game clock is out
+                    this.winner = this.team2[0]!
+                    this.end()
+                } else if (this.defused) {
                     this.winner = this.team1[0]!
                     this.end()
                 } else if (this.defuserDisabled ||  // Team 2 disabled the defuser
@@ -338,6 +359,15 @@ export default class Match {
         }
     }
 
+    /*
+    :::::::::: ::::    ::: :::::::::
+    :+:        :+:+:   :+: :+:    :+:
+    +:+        :+:+:+  +:+ +:+    +:+
+    +#++:++#   +#+ +:+ +#+ +#+    +:+
+    +#+        +#+  +#+#+# +#+    +#+
+    #+#        #+#   #+#+# #+#    #+#
+    ########## ###    #### #########
+    */
     end() {
         //! Change later
         if (this.gameStateInterval) {
@@ -362,6 +392,15 @@ export default class Match {
         this.defuserDropped = true
     }
 
+    /*
+     ::::::::  :::::::::     :::     :::       ::: ::::    :::
+    :+:    :+: :+:    :+:  :+: :+:   :+:       :+: :+:+:   :+:
+    +:+        +:+    +:+ +:+   +:+  +:+       +:+ :+:+:+  +:+
+    +#++:++#++ +#++:++#+ +#++:++#++: +#+  +:+  +#+ +#+ +:+ +#+
+           +#+ +#+       +#+     +#+ +#+ +#+#+ +#+ +#+  +#+#+#
+    #+#    #+# #+#       #+#     #+#  #+#+# #+#+#  #+#   #+#+#
+     ########  ###       ###     ###   ###   ###   ###    ####
+    */
     isValidSpawnLocation(x: number, y: number, z: number, radius: number = 3): boolean {
         // Check if position overlaps with any solid walls
         if (z < 0 || z >= this.stories.length) return false
@@ -394,6 +433,71 @@ export default class Match {
         // Fallback if no valid location found after max attempts
         return { x: 0, y: 0, z: 0 }
     }
+
+    spawnPlayers() {
+        for (const player of this.players) {
+            // Collect spawn areas from all stories
+            const allSpawnAreas: Array<{ spawn: SpawnArea, storyIndex: number }> = []
+
+            for (let i = 0; i < this.stories.length; i++) {
+                const story = this.stories[i]
+                if (Array.isArray(story!.spawnAreas)) {
+                    for (const spawn of story!.spawnAreas) {
+                        allSpawnAreas.push({ spawn, storyIndex: i })
+                    }
+                }
+            }
+
+            if (allSpawnAreas.length === 0) {
+                console.warn(
+                    `No spawn areas found for player ${player.id}`
+                )
+                continue
+            }
+
+            shuffleArray(allSpawnAreas)
+
+            const spawnData = allSpawnAreas.find(
+                (sl: { spawn: SpawnArea, storyIndex: number }) => {
+                    if (this.winCondition == 'bomb') {
+                        // Check if spawn is for this player's team or 'any'
+                        const teamMatch = sl.spawn.team === player.team || sl.spawn.team === 'any'
+                        // For team2, also check siteGroup matches
+                        const siteMatch = player.team === 'team1' || (sl.spawn.siteGroup === this.currentSiteGroup)
+                        return teamMatch && siteMatch
+                    } else if (this.winCondition == 'LMS') {
+                        return true
+                    }
+                }
+            )
+
+            if (spawnData) {
+                const spawn = spawnData.spawn
+                const angle = Math.random() * 2 * Math.PI
+                const distance = Math.random() * spawn.radius
+
+                player.x =
+                    spawn.centerX +
+                    distance * Math.cos(angle)
+
+                player.y =
+                    spawn.centerY +
+                    distance * Math.sin(angle)
+
+                player.z = spawnData.storyIndex
+
+                console.log(
+                    `Player ${player.id} spawned at (${player.x}, ${player.y}, floor ${player.z}).`
+                )
+            } else {
+                console.warn(
+                    `No spawn found for player ${player.id} (team: ${player.team}, currentSiteGroup: ${this.currentSiteGroup}). Available spawns:`,
+                    allSpawnAreas
+                )
+            }
+        }
+    }
+
     /*
      :::::::: ::::::::::: :::     ::::::::: :::::::::::
     :+:    :+:    :+:   :+: :+:   :+:    :+:    :+:
@@ -422,8 +526,6 @@ export default class Match {
             p.primary?.beginRack()
         })
 
-
-
         this.team1[0]!.hasDefuser = true
         this.loadMap('clubhouse') //! Change this later
 
@@ -445,6 +547,15 @@ export default class Match {
         this.beginStateLoop()
     }
 
+    /*
+    :::        ::::::::      :::     :::::::::       ::::    ::::      :::     :::::::::
+    :+:       :+:    :+:   :+: :+:   :+:    :+:      +:+:+: :+:+:+   :+: :+:   :+:    :+:
+    +:+       +:+    +:+  +:+   +:+  +:+    +:+      +:+ +:+:+ +:+  +:+   +:+  +:+    +:+
+    +#+       +#+    +:+ +#++:++#++: +#+    +:+      +#+  +:+  +#+ +#++:++#++: +#++:++#+
+    +#+       +#+    +#+ +#+     +#+ +#+    +#+      +#+       +#+ +#+     +#+ +#+
+    #+#       #+#    #+# #+#     #+# #+#    #+#      #+#       #+# #+#     #+# #+#
+    ########## ########  ###     ### #########       ###       ### ###     ### ###
+    */
     loadMap(name: string): void {
         try {
             const mapsDir = path.join(process.cwd(), 'maps')
@@ -517,67 +628,15 @@ export default class Match {
         }
     }
 
-    spawnPlayers() {
-        for (const player of this.players) {
-            const story = this.stories[player.z ?? 0]
-
-            if (!story) {
-                console.warn(
-                    `No story ${player.z} exists for player ${player.id}`
-                )
-                continue
-            }
-
-            if (Array.isArray(story.spawnAreas)) { //! Change later: team1 players should choose spawn locations
-                shuffleArray(story.spawnAreas)
-
-                const spawn = story.spawnAreas.find(
-                    (sl: SpawnArea) => {
-                        if (this.winCondition == 'bomb') {
-                        // Check if spawn is for this player's team or 'any'
-                        const teamMatch = sl.team === player.team || sl.team === 'any'
-                        // For team2, also check siteGroup matches
-                        const siteMatch = player.team === 'team1' || (sl.siteGroup === this.currentSiteGroup)
-                        return teamMatch && siteMatch
-                        } else if (this.winCondition == 'LMS') {
-                            return true
-                        }
-                    }
-                )
-
-                if (spawn) {
-                    const angle = Math.random() * 2 * Math.PI
-                    const distance = Math.random() * spawn.radius
-
-                    player.x =
-                        spawn.centerX +
-                        distance * Math.cos(angle)
-
-                    player.y =
-                        spawn.centerY +
-                        distance * Math.sin(angle)
-
-                    player.z = player.z ?? 0
-
-                    console.log(
-                        `Player ${player.id} spawned at (${player.x}, ${player.y}, floor ${player.z}).`
-                    )
-                } else {
-                    console.warn(
-                        `No spawn found for player ${player.id} (team: ${player.team}, currentSiteGroup: ${this.currentSiteGroup}). Available spawns:`,
-                        story.spawnAreas
-                    )
-                }
-            } else {
-                const spawnLoc = this.findSpawnLocation()
-
-                player.x = spawnLoc.x
-                player.y = spawnLoc.y
-                player.z = spawnLoc.z
-            }
-        }
-    }
-
+    /*
+     ::::::::  :::::::::: :::::::::  :::::::::::     :::     :::        ::::::::::: ::::::::: ::::::::::
+    :+:    :+: :+:        :+:    :+:     :+:       :+: :+:   :+:            :+:          :+:  :+:
+    +:+        +:+        +:+    +:+     +:+      +:+   +:+  +:+            +:+         +:+   +:+
+    +#++:++#++ +#++:++#   +#++:++#:      +#+     +#++:++#++: +#+            +#+        +#+    +#++:++#
+           +#+ +#+        +#+    +#+     +#+     +#+     +#+ +#+            +#+       +#+     +#+
+    #+#    #+# #+#        #+#    #+#     #+#     #+#     #+# #+#            #+#      #+#      #+#
+     ########  ########## ###    ### ########### ###     ### ########## ########### ######### ##########
+    */
     // Per-player serialization: only include players with line of sight
     serializeFor(player: Player): GameState {
         // Only show players with line of sight

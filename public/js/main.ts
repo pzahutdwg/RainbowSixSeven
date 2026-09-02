@@ -173,6 +173,7 @@ socket.on('gameState', (state: GameState) => {
 
 let gameState: GameState | null
 let defuseTimer: Timer | null = null
+let matchTimer: Timer | null = null
 
 export const MainCamera = new Camera(0, 0)
 let xVel = 0
@@ -330,6 +331,15 @@ function main() {
             ctx.textAlign = 'center'
             ctx.textBaseline = 'middle'
             ctx.fillText(`Team 1 has planted the defuser.${defuseTimer ? ` (${defuseTimer.time})` : ''}`, canvas.width / 2, 42)
+        } else {
+            if (matchTimer === null) matchTimer = new Timer(120, 1000)
+            ctx.fillStyle = '#00000099'
+            ctx.fillRect((canvas.width / 2) - 50, 20, 10, 44)
+            ctx.fillStyle = 'white'
+            ctx.font = '28px sans-serif'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText(`${Math.floor(matchTimer.time / 60)}:${matchTimer.time % 60 || '00'}`, canvas.width / 2, 42)
         }
 
 

@@ -7047,6 +7047,15 @@
           "destructible": false,
           "color": "#545454",
           "seeThrough": false
+        },
+        {
+          "x1": 118,
+          "y1": -6,
+          "x2": 124,
+          "y2": -5,
+          "destructible": false,
+          "color": "#5a8a56",
+          "seeThrough": true
         }
       ],
       "floorAreas": [
@@ -7818,10 +7827,438 @@
           "y": 15,
           "name": "servers",
           "siteGroup": "cash/servers"
+        },
+        {
+          "x": 123,
+          "y": -4,
+          "name": "cash",
+          "siteGroup": "cash/servers"
         }
       ],
-      "spawnAreas": [],
-      "defuseAreas": [],
+      "spawnAreas": [
+        {
+          "centerX": 3130.193345197534,
+          "centerY": 228.48998188099574,
+          "radius": 234.6254166842068,
+          "team": "team2",
+          "siteGroup": "gym/bedroom"
+        },
+        {
+          "centerX": 3133.176994592817,
+          "centerY": -326.46880564155583,
+          "radius": 206.28074742902254,
+          "team": "team2",
+          "siteGroup": "gym/bedroom"
+        },
+        {
+          "centerX": 4209.2743446163195,
+          "centerY": -568.0487868683708,
+          "radius": 306.4300892111837,
+          "team": "team2",
+          "siteGroup": "gym/bedroom"
+        },
+        {
+          "centerX": 4352.133802385379,
+          "centerY": 204.84224130201812,
+          "radius": 178.8817731838485,
+          "team": "team2",
+          "siteGroup": "gym/bedroom"
+        },
+        {
+          "centerX": 3701.6373906459694,
+          "centerY": 73.6496876739019,
+          "radius": 135.1509219744762,
+          "team": "team2",
+          "siteGroup": "gym/bedroom"
+        },
+        {
+          "centerX": 3728.830099396894,
+          "centerY": -483.9474378177772,
+          "radius": 135.1509219744762,
+          "team": "team2",
+          "siteGroup": "gym/bedroom"
+        },
+        {
+          "centerX": 5765.809643708445,
+          "centerY": 933.2571921050323,
+          "radius": 166.30849497337067,
+          "team": "team2",
+          "siteGroup": "cash/servers"
+        },
+        {
+          "centerX": 6124.1217331957305,
+          "centerY": 926.580569319555,
+          "radius": 166.30849497337067,
+          "team": "team2",
+          "siteGroup": "cash/servers"
+        },
+        {
+          "centerX": 6631.5450648920105,
+          "centerY": 937.7082739620173,
+          "radius": 166.30849497337067,
+          "team": "team2",
+          "siteGroup": "cash/servers"
+        },
+        {
+          "centerX": 6825.242070883182,
+          "centerY": 494.954857771868,
+          "radius": 147.09890932100598,
+          "team": "team2",
+          "siteGroup": "cash/servers"
+        },
+        {
+          "centerX": 5768.413166656693,
+          "centerY": 438.4691749597624,
+          "radius": 147.09890932100598,
+          "team": "team2",
+          "siteGroup": "cash/servers"
+        },
+        {
+          "centerX": 6381.461952127257,
+          "centerY": 95.49263249569827,
+          "radius": 184.26991001205306,
+          "team": "team2",
+          "siteGroup": "cash/servers"
+        },
+        {
+          "centerX": 5932.461952127263,
+          "centerY": -29.507367504299623,
+          "radius": 144.26991001205397,
+          "team": "team2",
+          "siteGroup": "cash/servers"
+        },
+        {
+          "centerX": 5730.461952127267,
+          "centerY": -62.507367504299054,
+          "radius": 144.26991001205397,
+          "team": "team2",
+          "siteGroup": "cash/servers"
+        },
+        {
+          "centerX": 5737.461952127267,
+          "centerY": -348.5073675042943,
+          "radius": 144.26991001205397,
+          "team": "team2",
+          "siteGroup": "cash/servers"
+        },
+        {
+          "centerX": 5715.461952127267,
+          "centerY": -590.50736750429,
+          "radius": 144.26991001205397,
+          "team": "team2",
+          "siteGroup": "cash/servers"
+        },
+        {
+          "centerX": 5716.461952127267,
+          "centerY": -802.5073675042864,
+          "radius": 144.26991001205397,
+          "team": "team2",
+          "siteGroup": "cash/servers"
+        },
+        {
+          "centerX": 6263.461952127258,
+          "centerY": -779.5073675042868,
+          "radius": 144.26991001205397,
+          "team": "team2",
+          "siteGroup": "cash/servers"
+        }
+      ],
+      "defuseAreas": [
+        {
+          "centerX": 6006.658925551661,
+          "centerY": -508.4975648926661,
+          "radius": 414.9280194145772,
+          "for": "cash"
+        },
+        {
+          "centerX": 6253.7090604613895,
+          "centerY": -772.376348401355,
+          "radius": 162.33399576498005,
+          "for": "cash"
+        },
+        {
+          "centerX": 6298.66427166356,
+          "centerY": 27.922196682792332,
+          "radius": 251.3649443827867,
+          "for": "cash"
+        },
+        {
+          "centerX": 6507.212359647894,
+          "centerY": 209.11979333897307,
+          "radius": 82.16034721006372,
+          "for": "cash"
+        },
+        {
+          "centerX": 6139.848367925299,
+          "centerY": 211.8343055930809,
+          "radius": 82.16034721006372,
+          "for": "cash"
+        },
+        {
+          "centerX": 5764.883323603097,
+          "centerY": -70.48192275640952,
+          "radius": 196.43860929527136,
+          "for": "cash"
+        },
+        {
+          "centerX": 5975.463491939885,
+          "centerY": -12.700779005461754,
+          "radius": 141.22551637769857,
+          "for": "cash"
+        },
+        {
+          "centerX": 5702.6463546420455,
+          "centerY": -795.9595944348323,
+          "radius": 141.22551637769857,
+          "for": "cash"
+        },
+        {
+          "centerX": 6287.295396731958,
+          "centerY": 747.2848649666636,
+          "radius": 389.0806979327331,
+          "for": "servers"
+        },
+        {
+          "centerX": 6835.003350378049,
+          "centerY": 513.295707554568,
+          "radius": 203.62262502092426,
+          "for": "servers"
+        },
+        {
+          "centerX": 6826.337085288712,
+          "centerY": 735.1520938415921,
+          "radius": 203.62262502092426,
+          "for": "servers"
+        },
+        {
+          "centerX": 6732.741422323874,
+          "centerY": 925.8099258070033,
+          "radius": 203.62262502092426,
+          "for": "servers"
+        },
+        {
+          "centerX": 6562.88262657287,
+          "centerY": 913.6771546819316,
+          "radius": 203.62262502092426,
+          "for": "servers"
+        },
+        {
+          "centerX": 5757.581570267347,
+          "centerY": 932.459988221725,
+          "radius": 203.62262502092426,
+          "for": "servers"
+        },
+        {
+          "centerX": 5984.986837163419,
+          "centerY": 930.8916760362349,
+          "radius": 203.62262502092426,
+          "for": "servers"
+        },
+        {
+          "centerX": 5768.55975556578,
+          "centerY": 690.9399116562419,
+          "radius": 203.62262502092426,
+          "for": "servers"
+        },
+        {
+          "centerX": 5763.854819009309,
+          "centerY": 418.0535913809559,
+          "radius": 203.62262502092426,
+          "for": "servers"
+        },
+        {
+          "centerX": 5983.418524977929,
+          "centerY": 565.47493681703,
+          "radius": 203.62262502092426,
+          "for": "servers"
+        },
+        {
+          "centerX": 3116.589248347063,
+          "centerY": -33.43473825221747,
+          "radius": 354.6540780812088,
+          "for": "gym"
+        },
+        {
+          "centerX": 3283.7307230671104,
+          "centerY": 298.83445848040685,
+          "radius": 189.52635606863214,
+          "for": "gym"
+        },
+        {
+          "centerX": 2933.3377519672517,
+          "centerY": 292.7932003579955,
+          "radius": 189.52635606863214,
+          "for": "gym"
+        },
+        {
+          "centerX": 3106.5204848097105,
+          "centerY": 298.83445848040685,
+          "radius": 189.52635606863214,
+          "for": "gym"
+        },
+        {
+          "centerX": 2956.644007310408,
+          "centerY": -343.7025182830903,
+          "radius": 189.52635606863214,
+          "for": "gym"
+        },
+        {
+          "centerX": 3171.5027767225583,
+          "centerY": -346.83914265407066,
+          "radius": 189.52635606863214,
+          "for": "gym"
+        },
+        {
+          "centerX": 3293.8311271907896,
+          "centerY": -354.68070358152136,
+          "radius": 189.52635606863214,
+          "for": "gym"
+        },
+        {
+          "centerX": 4044.2369971255384,
+          "centerY": 31.262329822556467,
+          "radius": 457.355466162202,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4396.643720932867,
+          "centerY": 347.421504895417,
+          "radius": 131.12752755198971,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4396.643720932867,
+          "centerY": 174.23877205295844,
+          "radius": 131.12752755198971,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 3766.3391234946166,
+          "centerY": 345.40775218794647,
+          "radius": 131.12752755198971,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 3687.8027679032693,
+          "centerY": 270.8989020115398,
+          "radius": 131.12752755198971,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 3693.8440260256807,
+          "centerY": 361.51777384771003,
+          "radius": 131.12752755198971,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4267.763547654758,
+          "centerY": 353.46276301782837,
+          "radius": 131.12752755198971,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 3691.744427565309,
+          "centerY": -295.5238342722731,
+          "radius": 131.12752755198971,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 3680.7662422668777,
+          "centerY": -479.0163599746203,
+          "radius": 131.12752755198971,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 3781.138222138247,
+          "centerY": -560.5685936201077,
+          "radius": 131.12752755198971,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 3894.0566994935375,
+          "centerY": -620.1644566687332,
+          "radius": 131.12752755198971,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 3861.1221435982443,
+          "centerY": -427.2620578534453,
+          "radius": 131.12752755198971,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4271.533132673256,
+          "centerY": -834.225362242102,
+          "radius": 288.2018755311269,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4594.5247561931155,
+          "centerY": -1057.7017848001983,
+          "radius": 83.23900682664362,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4439.846393396453,
+          "centerY": -1056.282717251605,
+          "radius": 83.23900682664362,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4049.602817533313,
+          "centerY": -1059.1208523487915,
+          "radius": 83.23900682664362,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4192.928639941229,
+          "centerY": -1059.1208523487915,
+          "radius": 83.23900682664362,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4601.620093936082,
+          "centerY": -939.9191782669595,
+          "radius": 83.23900682664362,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4598.781958838896,
+          "centerY": -807.9458962477885,
+          "radius": 83.23900682664362,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4516.476041020488,
+          "centerY": -979.6530696275702,
+          "radius": 83.23900682664362,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4116.298992317195,
+          "centerY": -583.7332235700566,
+          "radius": 249.26991001205215,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4280.9108279540105,
+          "centerY": -633.4005877708198,
+          "radius": 249.26991001205215,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4290.844300794163,
+          "centerY": -420.54045548183433,
+          "radius": 249.26991001205215,
+          "for": "bedroom"
+        },
+        {
+          "centerX": 4292.263368342757,
+          "centerY": -248.83328210205275,
+          "radius": 249.26991001205215,
+          "for": "bedroom"
+        }
+      ],
       "floorLinks": [
         {
           "x1": 65,
