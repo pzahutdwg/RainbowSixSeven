@@ -92,7 +92,7 @@ export default class Player {
             if (this.match || !mode) return
             console.log(`Player ${this.id} is queueing s ${mode}v${mode} match of ${winCondition}.`)
             let match = findMatch(mode, winCondition)
-            if (match.join(this)) match.creator = this.username || this.id
+            if (match.join(this) && !match.creator) match.creator = this.username || this.id
         })
 
         this.socket.on('joinSpecific', (id) => {
