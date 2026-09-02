@@ -477,7 +477,7 @@ export default class Match {
                         // For team2, also check siteGroup matches
                         const siteMatch = player.team === 'team1' || (sl.spawn.siteGroup === this.currentSiteGroup)
                         return teamMatch && siteMatch
-                    } else if (this.winCondition == 'LMS') {
+                    } else if (this.winCondition == 'LMS' && sl.spawn.team == 'team2') {
                         return true
                     }
                 }
