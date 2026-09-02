@@ -690,7 +690,9 @@ export default class Match {
             id: this.id,
             winCondition: this.winCondition,
             mode: this.mode,
-            playerCount: this.players.length
+            playerCount: this.players.length,
+            creator: this.creator,
+            timeCreated: this.timeCreated
         }
     }
 }

@@ -29,7 +29,7 @@ socket.on('match list', (matches) => {
     matchList.innerHTML = ''
     for (let match of matches) {
         const matchLine = document.createElement('div')
-        matchLine.innerHTML = `<p><strong>id: ${match.id}</strong> - ${match.winCondition} (${match.playerCount} / ${match.mode * 2})<button style="margin-left:2em" class="joinBtn" id="${match.id}">Join</button></p>`
+        matchLine.innerHTML = `<p><strong>id: ${match.id}</strong> - ${match.winCondition} (${match.playerCount} / ${match.mode * 2}) - Created ${match.timeCreated} by <strong>${match.creator}</strong><button style="margin-left:2em" class="joinBtn" id="${match.id}">Join</button></p>`
         matchList.appendChild(matchLine)
 
         const joinBtn = matchLine.querySelector('.joinBtn') as HTMLButtonElement
