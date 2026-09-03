@@ -307,6 +307,24 @@ export default class Match {
                     break
                 }
             }
+
+            const floorAreas = this.stories[player.z!]!.floorAreas
+
+            const playerLeft = player.x! - Config.gridCellSize
+            const playerRight = player.x! + Config.gridCellSize
+            const playerTop = player.y! - Config.gridCellSize
+            const playerBottom = player.y! + Config.gridCellSize
+
+            const onFloorArea = rectangleIntersectsFloorAreas(
+                playerLeft,
+                playerTop,
+                playerRight,
+                playerBottom,
+                floorAreas
+            )
+
+            if (!onFloorArea) player.z = Math.max(0, player.z! - 1)
+
         }
 
         for (let bullet of this.bullets) {
@@ -715,6 +733,24 @@ export default class Match {
     #+#     #+#   #+#+#     #+#     #+#        #+#    #+# #+#    #+# #+#       #+#    #+#    #+#
 ########### ###    ####     ###     ########## ###    ###  ########  ########## ########     ###
 */
+
+function rectangleIntersectsFloorAreas(
+    left: number,
+    top: number,
+    right: number,
+    bottom: number,
+    floorAreas: FloorArea[]
+): boolean {
+    return floorAreas.some(floorArea => {
+        const xMin = floorArea.x1 * Config.gridCellSize
+        const xMax = (floorArea.x2 + 1) * Config.gridCellSize
+        const yMin = floorArea.y1 * Config.gridCellSize
+        const yMax = (floorArea.y2 + 1) * Config.gridCellSize
+
+        return left <= xMax && right >= xMin &&
+            top <= yMax && bottom >= yMin
+    })
+}
 
 // Returns true if player has line of sight to any part of the bullet's segment
 function hasLineOfSightToBullet(player: Player, bullet: Bullet, walls: Wall[]): boolean {

@@ -119,6 +119,7 @@ const loadName = document.getElementById('loadName') as HTMLInputElement
 
 loadBtn.addEventListener('click', (e) => {
     socket.emit('requestMap', loadName.value.trim())
+    console.log('loading map')
 })
 
 socket.on('loadMap', (map: any | null) => {
