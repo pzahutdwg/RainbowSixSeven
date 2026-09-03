@@ -1,5 +1,41 @@
 import Config from "./config.js"
 
+interface Segment {
+    x1: number
+    y1: number
+    x2: number
+    y2: number
+}
+
+function entryTime(segment: Segment, rectangle: { xMin: number, yMin: number, xMax: number, yMax: number }): number | null {
+    const dx = segment.x2 - segment.x1
+    const dy = segment.y2 - segment.y1
+    let entry = 0
+    let exit = 1
+
+    const boundaries: Array<[number, number]> = [
+        [-dx, segment.x1 - rectangle.xMin],
+        [dx, rectangle.xMax - segment.x1],
+        [-dy, segment.y1 - rectangle.yMin],
+        [dy, rectangle.yMax - segment.y1]
+    ]
+
+    for (const [p, q] of boundaries) {
+        if (p === 0) {
+            if (q < 0) return null
+            continue
+        }
+
+        const ratio = q / p
+        if (p < 0) entry = Math.max(entry, ratio)
+        else exit = Math.min(exit, ratio)
+
+        if (entry > exit) return null
+    }
+
+    return entry
+}
+
 export default class Wall {
     x1: number
     y1: number
@@ -9,6 +45,8 @@ export default class Wall {
     color: string = ''
     seeThrough: boolean
 
+    hits: any[]
+
     constructor(x1: number, y1: number, x2: number, y2: number, destructible: boolean, seeThrough: boolean, color: string = '') {
         this.x1 = Math.min(x1, x2)
         this.y1 = Math.min(y1, y2)
@@ -17,6 +55,8 @@ export default class Wall {
         this.destructible = destructible
         this.color = color
         this.seeThrough = seeThrough
+
+        this.hits = []
     }
 
     toSegment() {
@@ -32,7 +72,68 @@ export default class Wall {
         return { xMin, yMin, xMax, yMax };
     }
 
-    shotAt(x: number, y: number) {
+    shotAt(segment: Segment): Wall[] {
+        let cellX: number | undefined
+        let cellY: number | undefined
+        let closestEntry = Infinity
 
+        for (let candidateX = this.x1; candidateX <= this.x2; candidateX++) {
+            for (let candidateY = this.y1; candidateY <= this.y2; candidateY++) {
+                const entry = entryTime(segment, {
+                    xMin: candidateX * Config.gridCellSize,
+                    yMin: candidateY * Config.gridCellSize,
+                    xMax: (candidateX + 1) * Config.gridCellSize,
+                    yMax: (candidateY + 1) * Config.gridCellSize
+                })
+
+                if (entry !== null && entry < closestEntry) {
+                    closestEntry = entry
+                    cellX = candidateX
+                    cellY = candidateY
+                }
+            }
+        }
+
+        if (cellX === undefined || cellY === undefined) {
+            return [this]
+        }
+
+        this.hits.push({ x: cellX, y: cellY })
+
+
+        const hitsInCell = this.hits.filter(hit =>
+            hit.x === cellX &&
+            hit.y === cellY
+        ).length
+
+        if (hitsInCell < 15) return [this]
+
+        const canSplitX = cellX > this.x1 && cellX < this.x2
+        const canSplitY = cellY > this.y1 && cellY < this.y2
+
+        const walls: Wall[] = []
+        const addWall = (x1: number, y1: number, x2: number, y2: number) => {
+            if (x1 <= x2 && y1 <= y2) {
+                walls.push(new Wall(
+                    x1, y1, x2, y2,
+                    this.destructible, this.seeThrough, this.color
+                ))
+            }
+        }
+
+        addWall(this.x1, this.y1, cellX - 1, this.y2)
+        addWall(cellX + 1, this.y1, this.x2, this.y2)
+        addWall(cellX, this.y1, cellX, cellY - 1)
+        addWall(cellX, cellY + 1, cellX, this.y2)
+
+        for (const hit of this.hits) {
+            const wall = walls.find(candidate =>
+                hit.x >= candidate.x1 && hit.x <= candidate.x2 &&
+                hit.y >= candidate.y1 && hit.y <= candidate.y2
+            )
+            if (wall) wall.hits.push(hit)
+        }
+
+        return walls
     }
 }

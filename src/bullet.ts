@@ -2,6 +2,7 @@ import { LargeNumberLike } from "crypto";
 import { players } from "../index.js"
 import Player from "./player.js";
 import Gun from "./gun.js";
+import Wall from "./wall.js";
 
 interface Segment {
     x1: number
@@ -62,6 +63,35 @@ function intersectsRectangle(segment: Segment, rect: { xMin: number, yMin: numbe
         if (intersectsSegment(segment, edge)) return true;
     }
     return false;
+}
+
+function entryTime(segment: Segment, rect: { xMin: number, yMin: number, xMax: number, yMax: number }) {
+    const dx = segment.x2 - segment.x1
+    const dy = segment.y2 - segment.y1
+    let entry = 0
+    let exit = 1
+
+    const boundaries: Array<[number, number]> = [
+        [-dx, segment.x1 - rect.xMin],
+        [dx, rect.xMax - segment.x1],
+        [-dy, segment.y1 - rect.yMin],
+        [dy, rect.yMax - segment.y1]
+    ]
+
+    for (const [p, q] of boundaries) {
+        if (p === 0) {
+            if (q < 0) return null
+            continue
+        }
+
+        const ratio = q / p
+        if (p < 0) entry = Math.max(entry, ratio)
+        else exit = Math.min(exit, ratio)
+
+        if (entry > exit) return null
+    }
+
+    return entry
 }
 
 // Helper: segment-segment intersection (copied from above)
@@ -147,10 +177,36 @@ export default class Bullet {
             }
         }
 
-        for (let wall of this.owner.match!.stories[this.z]!.walls) {
-            if (intersectsRectangle(this.toSegment(), wall.toRectangle()) && !wall.destructible) return this.remove()
-            if (wall.destructible) wall.shotAt(this.x, this.y)
+        const walls = this.owner.match!.stories[this.z]!.walls
+        const segment = this.toSegment()
+        let hitWall: Wall | null = null
+        let closestEntry = Infinity
+
+        for (const wall of walls) {
+            if (wall.seeThrough) continue
+
+            const entry = entryTime(segment, wall.toRectangle())
+            if (entry !== null && entry < closestEntry) {
+                closestEntry = entry
+                hitWall = wall
+            }
         }
+
+        if (!hitWall) return
+
+        if (!hitWall.destructible) {
+            return this.remove()
+        }
+
+        const replacementWalls = hitWall.shotAt(segment)
+        const index = walls.indexOf(hitWall)
+
+        if (index !== -1) {
+            walls.splice(index, 1, ...replacementWalls)
+            this.owner.match?.players.forEach(p => p.receivedMap = false)
+        }
+
+        return
     }
 
     remove() {

@@ -65,6 +65,9 @@ export default class Match {
     defuserDisabled: boolean = false
     disabler: Player | null = null
 
+    prepPhaseTime: number = 45 * 1000
+    prepPhaseTimeout: NodeJS.Timeout | null = null
+
     constructor(mode: number, winCondition: string) {
         this.timeCreated = new Date().toString()
         this.mode = mode // Represents the amount of players on one team. For example, mode would be 1 if you are playing a 1v1.
@@ -337,6 +340,10 @@ export default class Match {
         //! Check if win condition is met
         switch (this.winCondition) {
             case 'LMS': // Last Man / Team Standing
+                if (this.timeUp) {
+                    this.end()
+                }
+
                 if (this.team1.filter(p => !p.dead).length == 0) {
                     this.winner = this.players.find(p => !p.dead)!
                     this.end()
