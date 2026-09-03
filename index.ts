@@ -239,52 +239,9 @@ io.on('connection', (socket: Socket) => {
         }
 
         io.emit('playersOnline', players.filter(p => p.active).length);
-    });
-
-    socket.on('saveMap', (map: Map, ack?: (response: { ok: boolean; error?: string }) => void) => {
-        try {
-            saveMap(map)
-            ack?.({ ok: true })
-        } catch (error) {
-            console.error('Failed to save map:', error)
-            ack?.({ ok: false, error: error instanceof Error ? error.message : 'Unknown save error' })
-        }
     })
-
-    socket.on('requestMap', (name: string) => {
-        console.log('requesting map')
-        const requestedName = String(name ?? '').trim();
-
-        if (!requestedName) {
-            socket.emit('loadMap', null);
-            return;
-        }
-
-        const mapsDir = path.join(process.cwd(), 'maps');
-        const normalizedName = path.basename(requestedName);
-        const candidates = normalizedName.endsWith('.json')
-            ? [normalizedName]
-            : [normalizedName, `${normalizedName}.json`];
-
-        const mapPath = candidates
-            .map(candidate => path.join(mapsDir, candidate))
-            .find(candidatePath => fs.existsSync(candidatePath) && fs.statSync(candidatePath).isFile());
-
-        if (!mapPath) {
-            socket.emit('loadMap', null);
-            return;
-        }
-
-        try {
-            const mapData = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
-            socket.emit('loadMap', mapData as Map);
-        } catch (error) {
-            console.error(`Failed to read map at ${mapPath}:`, error);
-            socket.emit('loadMap', null);
-        }
-    })
-});
+})
 
 httpServer.listen(PORT, () => {
     console.log(`Server is running at http://localhost:${PORT}`);
-});
+})

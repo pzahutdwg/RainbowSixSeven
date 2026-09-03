@@ -8,6 +8,10 @@ import SerializedGun from "../shared/serializedGun.js"
 import { assignOperatorByName, Operator } from "./operator.js"
 import SerializedPlayer from "../shared/serializedPlayer.js"
 import PlayerInfo from "../shared/playerInfo.js"
+import Map from "./map.js"
+import saveMap from "./saveMap.js"
+import path from "path"
+import fs from 'fs';
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -138,6 +142,50 @@ export default class Player {
         })
 
         this.socket.on('ping', () => this.socket.emit('ping'))
+
+        // Map maker
+        this.socket.on('saveMap', (map: Map, ack?: (response: { ok: boolean; error?: string }) => void) => {
+            try {
+                saveMap(map)
+                ack?.({ ok: true })
+            } catch (error) {
+                console.error('Failed to save map:', error)
+                ack?.({ ok: false, error: error instanceof Error ? error.message : 'Unknown save error' })
+            }
+        })
+
+        this.socket.on('requestMap', (name: string) => {
+            console.log('requesting map')
+            const requestedName = String(name ?? '').trim();
+
+            if (!requestedName) {
+                this.socket.emit('loadMap', null);
+                return;
+            }
+
+            const mapsDir = path.join(process.cwd(), 'maps');
+            const normalizedName = path.basename(requestedName);
+            const candidates = normalizedName.endsWith('.json')
+                ? [normalizedName]
+                : [normalizedName, `${normalizedName}.json`];
+
+            const mapPath = candidates
+                .map(candidate => path.join(mapsDir, candidate))
+                .find(candidatePath => fs.existsSync(candidatePath) && fs.statSync(candidatePath).isFile());
+
+            if (!mapPath) {
+                this.socket.emit('loadMap', null);
+                return;
+            }
+
+            try {
+                const mapData = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
+                this.socket.emit('loadMap', mapData as Map);
+            } catch (error) {
+                console.error(`Failed to read map at ${mapPath}:`, error);
+                this.socket.emit('loadMap', null);
+            }
+        })
     }
 
     resetSocketListeners() {
