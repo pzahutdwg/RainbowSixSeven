@@ -201,7 +201,9 @@ export default class Bullet {
         const replacementWalls = hitWall.shotAt(segment)
         const index = walls.indexOf(hitWall)
 
-        if (index !== -1) {
+        const wallBroke = replacementWalls.length !== 1 || replacementWalls[0] !== hitWall
+
+        if (index !== -1 && wallBroke) {
             walls.splice(index, 1, ...replacementWalls)
             this.owner.match?.players.forEach(p => p.receivedMap = false)
         }
