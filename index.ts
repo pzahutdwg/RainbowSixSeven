@@ -252,6 +252,7 @@ io.on('connection', (socket: Socket) => {
     })
 
     socket.on('requestMap', (name: string) => {
+        console.log('requesting map')
         const requestedName = String(name ?? '').trim();
 
         if (!requestedName) {
