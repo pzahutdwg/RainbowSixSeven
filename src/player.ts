@@ -39,6 +39,8 @@ export default class Player {
     yVel: number = 0
 
     aimDir: number = 0
+    mouseX: number = 0
+    mouseY: number = 0
 
     leftMouseDown: boolean = false
     leftMouseReset: boolean = true
@@ -55,6 +57,7 @@ export default class Player {
     username: string
 
     hasDefuser: boolean = false
+    vKeyDown: boolean = false
 
     receivedMap: boolean = false
 
@@ -82,9 +85,14 @@ export default class Player {
     */
     setupListeners() {
         this.socket.on('chooseOp', (opName) => {
-            if (this.inGame) return
+            if (this.inGame && (!this.match || !this.match.roundTransition)) return
             this.operator = assignOperatorByName(opName)
             console.log(`Player ${this.id} chose ${this.operator.name}`)
+        })
+
+        this.socket.on('requestTeamSwitch', () => {
+            if (!this.match) return
+            this.match.requestTeamSwitch(this)
         })
 
         this.socket.on('requestGameState', () => {
@@ -106,8 +114,14 @@ export default class Player {
             match.join(this)
         })
 
-        this.socket.on('updateInput', keys => {
-            this.keys = keys
+        this.socket.on('updateInput', input => {
+            if (input && typeof input === 'object' && 'keys' in input) {
+                this.keys = input.keys ?? {}
+                if (Number.isFinite(input.mouseX)) this.mouseX = input.mouseX
+                if (Number.isFinite(input.mouseY)) this.mouseY = input.mouseY
+            } else {
+                this.keys = input ?? {}
+            }
         })
 
         this.socket.on('mousedown', (data) => {
@@ -230,6 +244,13 @@ export default class Player {
             }
 
             if (this.dead) return
+        }
+
+        if (this.keys.v) {
+            if (!this.vKeyDown) this.match?.breakWall(this)
+            this.vKeyDown = true
+        } else {
+            this.vKeyDown = false
         }
 
         if (this.match?.winCondition == 'bomb' && this.hasDefuser) { // Plant the defuser

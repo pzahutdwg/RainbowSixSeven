@@ -2,17 +2,27 @@ import { canvas, MainCamera } from "./main.js"
 import { me, socket } from "./requirements.js"
 
 export let keys: Record<string, boolean> = {}
+let mouseX = canvas.width / 2
+let mouseY = canvas.height / 2
+
+function sendInput() {
+    socket.emit('updateInput', {
+        keys,
+        mouseX: mouseX - canvas.width / 2,
+        mouseY: mouseY - canvas.height / 2
+    })
+}
 
 document.addEventListener('keydown', (e) => {
     if (keys[e.key]) return
     keys[e.key] = true
-    socket.emit('updateInput', keys)
+    sendInput()
 })
 
 document.addEventListener('keyup', (e) => {
     if (!keys[e.key]) return
     keys[e.key] = false
-    socket.emit('updateInput', keys)
+    sendInput()
 })
 
 let leftMouseDown = false
@@ -30,6 +40,8 @@ document.addEventListener('mouseup', (e) => {
 })
 
 document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX
+    mouseY = e.clientY
     const aimDir = Math.atan2(e.clientY - canvas.height / 2, e.clientX - canvas.width / 2)
     if (leftMouseDown) socket.emit('mousemove', { direction: aimDir })
 })

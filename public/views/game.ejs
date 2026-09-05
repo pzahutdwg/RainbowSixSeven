@@ -11,11 +11,39 @@
             margin: 0;
             overflow: hidden;
         }
+
+        #roundOperatorPicker {
+            display: none;
+            position: fixed;
+            left: 20px;
+            bottom: 20px;
+            z-index: 2;
+            padding: 12px;
+            color: white;
+            background: #000000d9;
+            font: 16px sans-serif;
+        }
+
+        #roundOperatorPicker.visible {
+            display: block;
+        }
+
+        #roundOperatorPicker button {
+            margin-left: 8px;
+            padding: 6px 10px;
+            cursor: pointer;
+        }
     </style>
 </head>
 
 <body>
     <canvas id="canvas"></canvas>
+    <div id="roundOperatorPicker">
+        Choose operator for next round:
+        <button id="roundGuy">Guy</button>
+        <button id="roundOtherGuy">OtherGuy</button>
+        <button id="roundSniperGuy">SniperGuy</button>
+    </div>
 </body>
 
 <%- include('partials/requirements.ejs') %>

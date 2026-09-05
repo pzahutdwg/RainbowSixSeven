@@ -29,10 +29,16 @@ export let bullets: Bullet[] = []
 export let stories: HydratedStory[] = []
 
 let alerted = false //! Change later
+let displayedRound = 1
 
 socket.emit('noReceive')
 
 socket.on('gameState', (state: GameState) => {
+    if (state.roundNumber !== displayedRound) {
+        displayedRound = state.roundNumber
+        matchTimer = null
+        defuseTimer = null
+    }
 
     if (state.winner && !alerted) {
         alert(state.winner.id == (me! as Player).id ? 'You win!' : `${state.winner.username ? state.winner.username : state.winner.id} wins!`)
@@ -40,6 +46,8 @@ socket.on('gameState', (state: GameState) => {
     }
 
     gameState = state
+    const operatorPicker = document.getElementById('roundOperatorPicker')
+    if (operatorPicker) operatorPicker.classList.toggle('visible', state.roundTransition)
 
     for (let index = players.length - 1; index >= 0; index--) {
         const localPlayer = players[index]
@@ -76,7 +84,7 @@ socket.on('gameState', (state: GameState) => {
                 }
 
                 const clientGun = clientPlayer[slot]
-                if (!clientGun) {
+                if (!clientGun || clientGun.name !== serializedGun.name) {
                     clientPlayer[slot] = new Gun(
                         serializedGun.name,
                         serializedGun.magSize,
@@ -98,7 +106,7 @@ socket.on('gameState', (state: GameState) => {
                     clientGun.racking = serializedGun.racking
                     clientGun.rackTime = serializedGun.rackTime
                     if (!clientGun.image.src.includes(`${serializedGun.name.toLowerCase()}.png`)) {
-                        clientGun.image.src = `./img/${serializedGun.name.toLowerCase}.png`
+                        clientGun.image.src = `./img/${serializedGun.name.toLowerCase()}.png`
                     }
                 }
             }
@@ -178,6 +186,31 @@ let matchTimer: Timer | null = null
 export const MainCamera = new Camera(0, 0)
 let xVel = 0
 let yVel = 0
+
+function drawRoundHud() {
+    if (!gameState) return
+
+    ctx.fillStyle = '#000000b8'
+    ctx.fillRect(20, 16, 260, gameState.roundTransition ? 92 : 58)
+
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.font = 'bold 24px sans-serif'
+    ctx.fillStyle = '#ffffff'
+    ctx.fillText(`ROUND ${gameState.roundNumber}`, 36, 38)
+
+    ctx.font = 'bold 20px sans-serif'
+    ctx.fillStyle = '#6ea8ff'
+    ctx.fillText(`TEAM 1  ${gameState.team1Points}`, 36, 66)
+    ctx.fillStyle = '#ff6e6e'
+    ctx.fillText(`${gameState.team2Points}  TEAM 2`, 154, 66)
+
+    if (gameState.roundTransition && gameState.roundWinner) {
+        ctx.font = '16px sans-serif'
+        ctx.fillStyle = '#ffffff'
+        ctx.fillText(`${gameState.roundWinner.toUpperCase()} wins the round`, 36, 92)
+    }
+}
 
 function main() {
     // Start Grid
@@ -402,7 +435,18 @@ function main() {
         ctx.fillText(`${Math.ceil(meObj!.health!)} / ${meObj!.maxHealth!}`, 50, canvas.height - 100)
     }
 
+    drawRoundHud()
     requestAnimationFrame(main)
+}
+
+for (const [buttonId, operatorName] of [
+    ['roundGuy', 'Guy'],
+    ['roundOtherGuy', 'OtherGuy'],
+    ['roundSniperGuy', 'SniperGuy']
+] as const) {
+    document.getElementById(buttonId)?.addEventListener('click', () => {
+        socket.emit('chooseOp', operatorName)
+    })
 }
 
 requestAnimationFrame(main)

@@ -24,4 +24,9 @@ export default interface GameState {
     winner: SerializedPlayer | null
     team1Points: number
     team2Points: number
+    roundsCompleted: number
+    roundNumber: number
+    roundWinner: 'team1' | 'team2' | null
+    roundTransition: boolean
+    teamSwitchRequests: Array<{ id: number, username: string }>
 }

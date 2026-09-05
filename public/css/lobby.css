@@ -7,3 +7,12 @@
     background-color: darkred;
     color: white;
 }
+
+#teamSwitchRequests {
+    min-height: 24px;
+    margin: 12px 0;
+}
+
+#teamSwitchRequests p {
+    margin: 4px 0;
+}

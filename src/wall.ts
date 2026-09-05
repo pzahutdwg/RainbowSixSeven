@@ -72,45 +72,36 @@ export default class Wall {
         return { xMin, yMin, xMax, yMax };
     }
 
-    shotAt(segment: Segment): Wall[] {
+    entryTime(segment: Segment): number | null {
+        return entryTime(segment, this.toRectangle())
+    }
+
+    private findCell(segment: Segment): { x: number, y: number } | null {
         let cellX: number | undefined
         let cellY: number | undefined
         let closestEntry = Infinity
 
         for (let candidateX = this.x1; candidateX <= this.x2; candidateX++) {
             for (let candidateY = this.y1; candidateY <= this.y2; candidateY++) {
-                const entry = entryTime(segment, {
+                const candidateEntry = entryTime(segment, {
                     xMin: candidateX * Config.gridCellSize,
                     yMin: candidateY * Config.gridCellSize,
                     xMax: (candidateX + 1) * Config.gridCellSize,
                     yMax: (candidateY + 1) * Config.gridCellSize
                 })
 
-                if (entry !== null && entry < closestEntry) {
-                    closestEntry = entry
+                if (candidateEntry !== null && candidateEntry < closestEntry) {
+                    closestEntry = candidateEntry
                     cellX = candidateX
                     cellY = candidateY
                 }
             }
         }
 
-        if (cellX === undefined || cellY === undefined) {
-            return [this]
-        }
+        return cellX === undefined || cellY === undefined ? null : { x: cellX, y: cellY }
+    }
 
-        this.hits.push({ x: cellX, y: cellY })
-
-
-        const hitsInCell = this.hits.filter(hit =>
-            hit.x === cellX &&
-            hit.y === cellY
-        ).length
-
-        if (hitsInCell < 15) return [this]
-
-        const canSplitX = cellX > this.x1 && cellX < this.x2
-        const canSplitY = cellY > this.y1 && cellY < this.y2
-
+    private splitCell(cellX: number, cellY: number): Wall[] {
         const walls: Wall[] = []
         const addWall = (x1: number, y1: number, x2: number, y2: number) => {
             if (x1 <= x2 && y1 <= y2) {
@@ -135,5 +126,37 @@ export default class Wall {
         }
 
         return walls
+    }
+
+    breakAt(segment: Segment): Wall[] | null {
+        const cell = this.findCell(segment)
+        return cell ? this.breakCell(cell.x, cell.y) : null
+    }
+
+    breakCell(cellX: number, cellY: number): Wall[] {
+        if (cellX < this.x1 || cellX > this.x2 || cellY < this.y1 || cellY > this.y2) {
+            return [this]
+        }
+
+        return this.splitCell(cellX, cellY)
+    }
+
+    shotAt(segment: Segment): Wall[] {
+        const cell = this.findCell(segment)
+        if (!cell) {
+            return [this]
+        }
+
+        this.hits.push(cell)
+
+
+        const hitsInCell = this.hits.filter(hit =>
+            hit.x === cell.x &&
+            hit.y === cell.y
+        ).length
+
+        if (hitsInCell < 15) return [this]
+
+        return this.splitCell(cell.x, cell.y)
     }
 }

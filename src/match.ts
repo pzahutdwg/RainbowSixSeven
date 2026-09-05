@@ -34,11 +34,20 @@ export default class Match {
     players: Player[] = []
     team1: Player[] = []
     team2: Player[] = []
+    teamSwitchRequests: Set<number> = new Set()
     team1Points: number = 0
     team2Points: number = 0
 
     firstTo: number = 4
     overtime: boolean = false
+    overtimeTeam: 'team1' | 'team2' | null = null
+    overtimeWins: number = 0
+    roundsCompleted: number = 0
+    roundNumber: number = 1
+    roundWinner: 'team1' | 'team2' | null = null
+    roundTransition: boolean = false
+    roundTransitionTime: number = 10 * 1000
+    roundTransitionTimeout: NodeJS.Timeout | null = null
 
     bullets: Bullet[] = []
     bulletIterator: number = 0
@@ -217,6 +226,44 @@ export default class Match {
         return true
     }
 
+    requestTeamSwitch(player: Player) {
+        if (player.inGame || !this.players.includes(player)) return
+
+        if (this.teamSwitchRequests.has(player.id)) {
+            this.teamSwitchRequests.delete(player.id)
+        } else {
+            this.teamSwitchRequests.add(player.id)
+
+            const opposingTeam = player.team == 'team1' ? this.team2 : this.team1
+            const partner = opposingTeam.find(p => this.teamSwitchRequests.has(p.id))
+            if (partner) {
+                this.teamSwitchRequests.delete(player.id)
+                this.teamSwitchRequests.delete(partner.id)
+
+                const playerTeam = player.team
+                const partnerTeam = partner.team
+                if (playerTeam == 'team1' && partnerTeam == 'team2') {
+                    this.team1.splice(this.team1.indexOf(player), 1, partner)
+                    this.team2.splice(this.team2.indexOf(partner), 1, player)
+                } else if (playerTeam == 'team2' && partnerTeam == 'team1') {
+                    this.team1.splice(this.team1.indexOf(partner), 1, player)
+                    this.team2.splice(this.team2.indexOf(player), 1, partner)
+                }
+
+                player.team = partnerTeam
+                partner.team = playerTeam
+                player.socket.emit('you', player.serialize())
+                partner.socket.emit('you', partner.serialize())
+            }
+        }
+
+        this.broadcastGameState()
+    }
+
+    broadcastGameState() {
+        this.players.forEach(p => p.socket.emit('gameState', this.serializeFor(p)))
+    }
+
     /*
     :::        ::::::::::     :::     :::     ::: ::::::::::
     :+:        :+:          :+: :+:   :+:     :+: :+:
@@ -229,6 +276,7 @@ export default class Match {
     leave(player: Player) {
         if (this.startCountdown) clearTimeout(this.startCountdown); this.waiting = true; this.startCountdown = null
         this.players.splice(this.players.indexOf(player), 1)
+        this.teamSwitchRequests.delete(player.id)
         if (player.team == 'team1') this.team1.splice(this.team1.indexOf(player), 1)
         else this.team2.splice(this.team2.indexOf(player), 1)
 
@@ -259,10 +307,7 @@ export default class Match {
 
     beginStateLoop() {
         console.log(`Beginning state loop`)
-        this.matchTimeout = setTimeout(() => {
-            this.matchTimeout = null
-            this.timeUp = true
-        }, this.matchTime)
+        this.startRoundTimer()
 
         // Send the game-state every so many ms
         this.gameStateInterval = setInterval(() => {
@@ -287,8 +332,10 @@ export default class Match {
         this.tick++
 
         // Do stuff ig
-        for (let player of this.players) {
-            if (player.active) player.update()
+        if (!this.roundTransition) {
+            for (let player of this.players) {
+                if (player.active) player.update()
+            }
         }
 
         // Check if a player is on a floor link
@@ -361,38 +408,25 @@ export default class Match {
         //! Check if win condition is met
         switch (this.winCondition) {
             case 'LMS': // Last Man / Team Standing
-                if (this.timeUp) {
-                    this.end()
-                }
+                if (this.timeUp) this.resolveRound('team2')
 
-                if (this.team1.filter(p => !p.dead).length == 0) {
-                    this.winner = this.players.find(p => !p.dead)!
-                    this.end()
-                }
+                else if (this.team1.filter(p => !p.dead).length == 0) this.resolveRound('team2')
 
-                if (this.team2.filter(p => !p.dead).length == 0) {
-                    this.winner = this.players.find(p => !p.dead)!
-
-                    this.end()
-                }
+                else if (this.team2.filter(p => !p.dead).length == 0) this.resolveRound('team1')
 
                 break
 
             case 'bomb':
                 if (this.timeUp && !this.defusing && !this.defuserPlanted) { // The game clock is out
-                    this.winner = this.team2[0]!
-                    this.end()
+                    this.resolveRound('team2')
                 } else if (this.defused) {
-                    this.winner = this.team1[0]!
-                    this.end()
+                    this.resolveRound('team1')
                 } else if (this.defuserDisabled ||  // Team 2 disabled the defuser
                     (!this.defusing && !this.defused && this.team1.every(p => p.dead) && this.team2.some(p => !p.dead) && !this.defuserPlanted) // Team 2 eliminated team 1
                 ) {
-                    this.winner = this.team2[0]!
-                    this.end()
+                    this.resolveRound('team2')
                 } else if (this.team2.every(p => p.dead)) {
-                    this.winner = this.team1[0]!
-                    this.end()
+                    this.resolveRound('team1')
                 }
 
                 break
@@ -416,13 +450,103 @@ export default class Match {
 
         this.team2.forEach(p => p.team = 'team2')
         this.team1.forEach(p => p.team = 'team1')
+
+        const points = this.team1Points
+        this.team1Points = this.team2Points
+        this.team2Points = points
+
+        if (this.overtimeTeam == 'team1') this.overtimeTeam = 'team2'
+        else if (this.overtimeTeam == 'team2') this.overtimeTeam = 'team1'
     }
 
     nextRound() {
-        if (this.gameStateInterval) {
-            clearInterval(this.gameStateInterval)
-            this.gameStateInterval = null
+        this.roundTransitionTimeout = null
+        this.roundTransition = false
+        this.roundNumber++
+        this.roundWinner = null
+        this.timeUp = false
+        this.defuserDropped = false
+        this.defusing = false
+        this.defused = false
+        this.defuserPlanted = false
+        this.defuserDisabled = false
+        this.disablingDefuser = false
+        this.disabler = null
+        this.bullets = []
+
+        if (this.plantDefuserTimeout) clearTimeout(this.plantDefuserTimeout)
+        if (this.bombDefuseTimeout) clearTimeout(this.bombDefuseTimeout)
+        if (this.disableDefuserTimeout) clearTimeout(this.disableDefuserTimeout)
+        this.plantDefuserTimeout = null
+        this.bombDefuseTimeout = null
+        this.disableDefuserTimeout = null
+
+        this.players.forEach(p => {
+            p.dead = false
+            p.inGame = true
+            p.keys = {}
+            p.leftMouseDown = false
+            p.leftMouseReset = true
+            p.xVel = 0
+            p.yVel = 0
+            p.hasDefuser = false
+            p.operator = assignOperatorByName(p.operator?.name ?? 'Guy')
+            p.operator.setProperties(p)
+            p.selectedWeapon = p.primary
+            p.primary?.beginRack()
+        })
+
+        this.loadMap('clubhouse')
+        const allBombs = this.stories.flatMap(story => story.bombs)
+        const siteGroups = [...new Set(allBombs.map(bomb => bomb.siteGroup))]
+        this.currentSiteGroup = siteGroups[Math.floor(Math.random() * siteGroups.length)]!
+        this.team1[0]!.hasDefuser = true
+        this.spawnPlayers()
+        this.startRoundTimer()
+    }
+
+    startRoundTimer() {
+        if (this.matchTimeout) clearTimeout(this.matchTimeout)
+        this.matchTimeout = setTimeout(() => {
+            this.matchTimeout = null
+            this.timeUp = true
+        }, this.matchTime)
+    }
+
+    resolveRound(winningTeam: 'team1' | 'team2') {
+        if (this.roundTransition || this.winner) return
+
+        this.roundTransition = true
+        this.roundWinner = winningTeam
+        this.roundsCompleted++
+
+        if (winningTeam == 'team1') this.team1Points++
+        else this.team2Points++
+
+        if (this.overtime) {
+            if (this.overtimeTeam == winningTeam) this.overtimeWins++
+            else {
+                this.overtimeTeam = winningTeam
+                this.overtimeWins = 1
+            }
+        } else if (this.team1Points == 3 && this.team2Points == 3) {
+            this.overtime = true
+            this.overtimeTeam = winningTeam
+            this.overtimeWins = 1
         }
+
+        const matchIsOver = this.overtime
+            ? this.overtimeWins >= 2
+            : Math.max(this.team1Points, this.team2Points) >= this.firstTo
+
+        if (matchIsOver) {
+            this.winner = this[winningTeam][0]!
+            this.end()
+            return
+        }
+
+        if (this.roundsCompleted % 2 == 0) this.switchTeams()
+        this.roundTransitionTimeout = setTimeout(() => this.nextRound(), this.roundTransitionTime)
     }
 
     end() {
@@ -430,6 +554,9 @@ export default class Match {
             clearInterval(this.gameStateInterval)
             this.gameStateInterval = null
         }
+
+        if (this.matchTimeout) clearTimeout(this.matchTimeout)
+        if (this.roundTransitionTimeout) clearTimeout(this.roundTransitionTimeout)
 
         const playersToRemove = [...this.players]
         playersToRemove.forEach(p => {
@@ -446,6 +573,35 @@ export default class Match {
         this.defuserX = player.x!
         this.defuserY = player.y!
         this.defuserDropped = true
+    }
+
+    breakWall(player: Player) {
+        if (player.dead || player.x == null || player.y == null || player.z == null) return
+
+        const targetX = player.x + player.mouseX
+        const targetY = player.y + player.mouseY
+        const reach = Config.gridCellSize * 3
+        if ((targetX - player.x) ** 2 + (targetY - player.y) ** 2 > reach ** 2) return
+
+        const cellX = Math.floor(targetX / Config.gridCellSize)
+        const cellY = Math.floor(targetY / Config.gridCellSize)
+
+        const walls = this.stories[player.z]?.walls
+        if (!walls) return
+
+        const hitWall = walls.find(wall =>
+            wall.destructible && !wall.seeThrough &&
+            cellX >= wall.x1 && cellX <= wall.x2 &&
+            cellY >= wall.y1 && cellY <= wall.y2
+        )
+
+        if (!hitWall) return
+        const replacementWalls = hitWall.breakCell(cellX, cellY)
+        const index = walls.indexOf(hitWall)
+        if (!replacementWalls || index === -1) return
+
+        walls.splice(index, 1, ...replacementWalls)
+        this.players.forEach(p => p.receivedMap = false)
     }
 
     /*
@@ -728,7 +884,15 @@ export default class Match {
             stories: !player.receivedMap ? this.stories.map(s => ({ ...s, bombs: s.bombs.filter(b => b.siteGroup == this.currentSiteGroup) })) : [],
             winner: this.winner?.serialize() || null,
             team1Points: this.team1Points,
-            team2Points: this.team2Points
+            team2Points: this.team2Points,
+            roundsCompleted: this.roundsCompleted,
+            roundNumber: this.roundNumber,
+            roundWinner: this.roundWinner,
+            roundTransition: this.roundTransition,
+            teamSwitchRequests: [...this.teamSwitchRequests]
+                .map(id => this.players.find(p => p.id == id))
+                .filter((p): p is Player => p != undefined)
+                .map(p => ({ id: p.id, username: p.username }))
         }
     }
 

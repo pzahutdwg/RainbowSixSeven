@@ -25,6 +25,16 @@ function populateLeaderboard(state: GameState) {
     waitingDiv.innerHTML = `${state.waiting ? 'Waiting for more players...' : 'Starting soon...'}`
 
     leaderboard?.appendChild(waitingDiv)
+
+    const switchRequests = document.getElementById('teamSwitchRequests')
+    if (switchRequests) {
+        switchRequests.innerHTML = ''
+        for (const request of state.teamSwitchRequests) {
+            const requestDiv = document.createElement('p')
+            requestDiv.textContent = `${request.username || request.id} wants to switch teams`
+            switchRequests.appendChild(requestDiv)
+        }
+    }
 }
 
 const guyBtn = document.getElementById('guy') as HTMLButtonElement
@@ -34,6 +44,9 @@ const sniperGuyBtn = document.getElementById('sniperGuy') as HTMLButtonElement
 guyBtn.addEventListener('click', () => { socket.emit('chooseOp', 'Guy') })
 otherGuyBtn.addEventListener('click', () => socket.emit('chooseOp', 'OtherGuy'))
 sniperGuyBtn.addEventListener('click', () => socket.emit('chooseOp', 'SniperGuy'))
+
+const switchTeamButton = document.getElementById('switchTeam') as HTMLButtonElement
+switchTeamButton.addEventListener('click', () => socket.emit('requestTeamSwitch'))
 
 socket.on('gameState', (state) => {
     gameState = state
