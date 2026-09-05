@@ -23,9 +23,6 @@ export default class Match {
 
     timeCreated: string
 
-
-    players: Player[] = []
-
     gameStateInterval: NodeJS.Timeout | null = null
 
     waiting: boolean = true
@@ -34,9 +31,14 @@ export default class Match {
     tick: number = 0
 
     winner: Player | null = null
-
+    players: Player[] = []
     team1: Player[] = []
     team2: Player[] = []
+    team1Points: number = 0
+    team2Points: number = 0
+
+    firstTo: number = 4
+    overtime: boolean = false
 
     bullets: Bullet[] = []
     bulletIterator: number = 0
@@ -166,6 +168,7 @@ export default class Match {
         this.disableDefuserTimeout = null
         this.disablingDefuser = false
     }
+
     /*
     ::::::::::: :::::::: ::::::::::: ::::    :::
         :+:    :+:    :+:    :+:     :+:+:   :+:
@@ -405,8 +408,24 @@ export default class Match {
     #+#        #+#   #+#+# #+#    #+#
     ########## ###    #### #########
     */
+    switchTeams() {
+        let temp1 = [...this.team1]
+        let temp2 = [...this.team2]
+        this.team2 = temp1
+        this.team1 = temp2
+
+        this.team2.forEach(p => p.team = 'team2')
+        this.team1.forEach(p => p.team = 'team1')
+    }
+
+    nextRound() {
+        if (this.gameStateInterval) {
+            clearInterval(this.gameStateInterval)
+            this.gameStateInterval = null
+        }
+    }
+
     end() {
-        //! Change later
         if (this.gameStateInterval) {
             clearInterval(this.gameStateInterval)
             this.gameStateInterval = null
@@ -548,7 +567,6 @@ export default class Match {
     */
     start() {
         this.players.forEach(p => {
-            p.socket.off('chooseOp', () => { })
             p.x = 0
             p.y = 0
             p.z = 0
@@ -559,7 +577,7 @@ export default class Match {
 
             p.hasDefuser = false
 
-            p.operator = !p.operator ? new Guy() : p.operator
+            p.operator = p.operator || new Guy()
             p.operator.setProperties(p)
             p.selectedWeapon = p.primary
             p.primary?.beginRack()
@@ -708,7 +726,9 @@ export default class Match {
             playersInfo: players,
             bullets: visibleBullets,
             stories: !player.receivedMap ? this.stories.map(s => ({ ...s, bombs: s.bombs.filter(b => b.siteGroup == this.currentSiteGroup) })) : [],
-            winner: this.winner?.serialize() || null
+            winner: this.winner?.serialize() || null,
+            team1Points: this.team1Points,
+            team2Points: this.team2Points
         }
     }
 

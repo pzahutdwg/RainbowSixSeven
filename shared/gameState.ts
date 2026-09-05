@@ -9,7 +9,6 @@ import Story from './story.js'
 export default interface GameState {
     creator: string | number
     timeCreated: string
-
     id: number
     defuserDropped: boolean
     defuserX: number
@@ -23,4 +22,6 @@ export default interface GameState {
     bullets: SerializedBullet[]
     stories: Story[]
     winner: SerializedPlayer | null
+    team1Points: number
+    team2Points: number
 }
