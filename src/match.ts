@@ -86,6 +86,7 @@ export default class Match {
         /*
         LMS (Last Man Standing): Last player alive wins. Players do not respawn.
         bomb: Team 1 defuses the bomb to win.
+        FFA (Free For All): Last player alive wins. No teams.
         */
         while (matches.some(m => m.id === this.id)) this.id++
         matches.push(this)
@@ -188,42 +189,71 @@ export default class Match {
      #####      ######## ########### ###    ####
     */
     join(player: Player) {
-        if (this.players.length >= this.mode * 2) return
+        if (this.players.length >= this.mode) return
         if (this.players.some(p => p.id == player.id)) return
 
-        this.players.push(player)
-
-        player.socket.emit('youJoined')
-
-        if (this.team1.length < this.mode) {
-            this.team1.push(player)
+        if (this.winCondition = 'FFA') { // FFA is different because mode represents the total players in the game, and all players are on the same team.
+            this.players.push(player)
+            player.socket.emit('youJoined')
             player.team = 'team1'
+            player.socket.emit('redirect', '/lobby')
+
+            if (this.players.length === this.mode) {
+                console.log(`Enough players in match.`)
+                this.players.forEach(p => p.socket.emit('starting'))
+                if (!this.startCountdown) this.startCountdown = setTimeout(this.start.bind(this), 10 * 1000)
+                this.waiting = false
+            }
+
+            player.match = this
+            player.socket.emit('you', player.serialize())
+            console.log(`Player ${player.id} joined.`)
+
+            this.players.forEach(p => {
+                p.socket.emit('playerJoined', player.id)
+                p.socket.emit('gameState', this.serializeFor(p))
+            })
+
+            return true
+
+        } else {
+
+            if (this.players.length >= this.mode * 2) return
+
+            this.players.push(player)
+
+            player.socket.emit('youJoined')
+
+            if (this.team1.length < this.mode) {
+                this.team1.push(player)
+                player.team = 'team1'
+            }
+
+            else if (this.team2.length < this.mode) {
+                this.team2.push(player)
+                player.team = 'team2'
+            }
+
+            player.socket.emit('redirect', '/lobby')
+
+            if (this.players.length == this.mode * 2) {
+                console.log(`Enough players in match.`)
+                this.players.forEach(p => p.socket.emit('starting'))
+                if (!this.startCountdown) this.startCountdown = setTimeout(this.start.bind(this), 10 * 1000)
+                this.waiting = false
+            }
+
+            player.match = this
+            player.socket.emit('you', player.serialize())
+            console.log(`Player ${player.id} joined.`)
+
+            this.players.forEach(p => {
+                p.socket.emit('playerJoined', player.id)
+                p.socket.emit('gameState', this.serializeFor(p))
+            })
+
+            return true
         }
-
-        else if (this.team2.length < this.mode) {
-            this.team2.push(player)
-            player.team = 'team2'
-        }
-
-        player.socket.emit('redirect', '/lobby')
-
-        if (this.players.length == this.mode * 2) {
-            console.log(`Enough players in match.`)
-            this.players.forEach(p => p.socket.emit('starting'))
-            if (!this.startCountdown) this.startCountdown = setTimeout(this.start.bind(this), 10 * 1000)
-            this.waiting = false
-        }
-
-        player.match = this
-        player.socket.emit('you', player.serialize())
-        console.log(`Player ${player.id} joined.`)
-
-        this.players.forEach(p => {
-            p.socket.emit('playerJoined', player.id)
-            p.socket.emit('gameState', this.serializeFor(p))
-        })
-
-        return true
     }
 
     requestTeamSwitch(player: Player) {
@@ -407,6 +437,15 @@ export default class Match {
         */
         //! Check if win condition is met
         switch (this.winCondition) {
+            case 'FFA': // Free for all
+                if (this.timeUp) this.end()
+
+                else if (this.players.filter(p => !p.dead).length === 1) {
+                    this.winner = this.players.find(p => !p.dead)!
+                    this.end()
+                }
+
+                break
             case 'LMS': // Last Man / Team Standing
                 if (this.timeUp) this.resolveRound('team2')
 

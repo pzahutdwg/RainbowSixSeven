@@ -199,11 +199,14 @@ function drawRoundHud() {
     ctx.fillStyle = '#ffffff'
     ctx.fillText(`ROUND ${gameState.roundNumber}`, 36, 38)
 
+    ctx.textAlign = 'center'
     ctx.font = 'bold 20px sans-serif'
     ctx.fillStyle = '#6ea8ff'
-    ctx.fillText(`TEAM 1  ${gameState.team1Points}`, 36, 66)
+    ctx.fillText(`${gameState.team1Points}`, 160, 38)
+    ctx.fillStyle = '#ffffff'
+    ctx.fillText(`:`, 175, 38)
     ctx.fillStyle = '#ff6e6e'
-    ctx.fillText(`${gameState.team2Points}  TEAM 2`, 154, 66)
+    ctx.fillText(`${gameState.team2Points}`, 190, 38)
 
     if (gameState.roundTransition && gameState.roundWinner) {
         ctx.font = '16px sans-serif'
