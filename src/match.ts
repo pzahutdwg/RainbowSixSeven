@@ -718,7 +718,7 @@ export default class Match {
                         return teamMatch && siteMatch
                     } else if (this.winCondition == 'LMS' && sl.spawn.team == 'team2') {
                         return true
-                    }
+                    } else if (this.winCondition == 'FFA') return true
                 }
             )
 
@@ -778,7 +778,7 @@ export default class Match {
             p.primary?.beginRack()
         })
 
-        this.team1[0]!.hasDefuser = true
+        if (this.winCondition == 'bomb') this.team1[0]!.hasDefuser = true
         this.loadMap('clubhouse') //! Change this later
 
         let allBombs = []
@@ -893,9 +893,9 @@ export default class Match {
     serializeFor(player: Player): GameState {
         // Only show players with line of sight
         const visiblePlayers = this.players.filter(target =>
-            ((target === player) ||
-                (target.inGame && hasLineOfSight(player, target, this.stories[player.z!]!.walls.filter(w => !w.seeThrough))) ||
-                (target.team == player.team)) && player.z === target.z
+        ((target === player) ||
+            (target.inGame && hasLineOfSight(player, target, this.stories[player.z!]!.walls.filter(w => !w.seeThrough))) ||
+            (this.winCondition !== 'FFA' && (target.team == player.team)) && player.z === target.z)
         ).map(p => p.serialize())
 
         const players = this.players.map(p => p.serializeGameInfo())
