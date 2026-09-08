@@ -189,10 +189,10 @@ export default class Match {
      #####      ######## ########### ###    ####
     */
     join(player: Player) {
-        if (this.players.length >= this.mode) return
         if (this.players.some(p => p.id == player.id)) return
 
         if (this.winCondition == 'FFA') { // FFA is different because mode represents the total players in the game, and all players are on the same team.
+            if (this.players.length >= this.mode) return
             this.players.push(player)
             player.socket.emit('youJoined')
             player.team = 'team1'

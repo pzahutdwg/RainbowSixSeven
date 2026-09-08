@@ -5,7 +5,7 @@ let gameMode = getCookie('gameMode')
 if (gameMode) winCondition.value = gameMode
 
 document.getElementById('1v1')?.addEventListener('click', () => {
-    socket.emit('queueMatch', 3, 'FFA')
+    socket.emit('queueMatch', 1, winCondition.value)
     setCookie('gameMode', winCondition.value, 5)
 })
 
