@@ -192,13 +192,13 @@ export default class Match {
         if (this.players.length >= this.mode) return
         if (this.players.some(p => p.id == player.id)) return
 
-        if (this.winCondition = 'FFA') { // FFA is different because mode represents the total players in the game, and all players are on the same team.
+        if (this.winCondition == 'FFA') { // FFA is different because mode represents the total players in the game, and all players are on the same team.
             this.players.push(player)
             player.socket.emit('youJoined')
             player.team = 'team1'
             player.socket.emit('redirect', '/lobby')
 
-            if (this.players.length === this.mode) {
+            if (this.players.length == 2) {
                 console.log(`Enough players in match.`)
                 this.players.forEach(p => p.socket.emit('starting'))
                 if (!this.startCountdown) this.startCountdown = setTimeout(this.start.bind(this), 10 * 1000)
@@ -254,6 +254,23 @@ export default class Match {
 
             return true
         }
+    }
+
+    initPlayer(player: Player) {
+        player.x = 0
+        player.y = 0
+        player.z = 0
+        player.inGame = true
+        player.dead = false
+        player.keys = {}
+        player.leftMouseDown = false
+
+        player.hasDefuser = false
+
+        player.operator = player.operator || new Guy()
+        player.operator.setProperties(player)
+        player.selectedWeapon = player.primary
+        player.primary?.beginRack()
     }
 
     requestTeamSwitch(player: Player) {
@@ -761,22 +778,7 @@ export default class Match {
      ########     ### ###     ### ###    ###    ###
     */
     start() {
-        this.players.forEach(p => {
-            p.x = 0
-            p.y = 0
-            p.z = 0
-            p.inGame = true
-            p.dead = false
-            p.keys = {}
-            p.leftMouseDown = false
-
-            p.hasDefuser = false
-
-            p.operator = p.operator || new Guy()
-            p.operator.setProperties(p)
-            p.selectedWeapon = p.primary
-            p.primary?.beginRack()
-        })
+        this.players.forEach(p => { this.initPlayer(p) })
 
         if (this.winCondition == 'bomb') this.team1[0]!.hasDefuser = true
         this.loadMap('clubhouse') //! Change this later
@@ -1089,7 +1091,7 @@ function rayIntersectsCircle(x1: number, y1: number, x2: number, y2: number, cx:
 
 export function findMatch(mode: number, winCondition: string): Match {
     // Find a match that isn't full and is the right kind and is still waiting to start
-    let foo = matches.find(m => m.mode == mode && m.waiting && m.players.length < m.mode * 2 && m.winCondition == winCondition)
+    let foo = matches.find(m => m.mode == mode && (m.waiting || m.winCondition == 'FFA') && m.players.length < m.mode * 2 && m.winCondition == winCondition)
 
     if (!foo) foo = new Match(mode, winCondition) // Make a new match if none found
 
