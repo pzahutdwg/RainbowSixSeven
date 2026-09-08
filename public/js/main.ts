@@ -215,6 +215,8 @@ function drawRoundHud() {
     }
 }
 
+let lastFocus: any = {x: null, y: null}
+
 function main() {
     // Start Grid
     ctx!.clearRect(0, 0, canvas.width, canvas.height)
@@ -276,7 +278,9 @@ function main() {
         if (foo) foo.x = me.y
         let meObj = players.find(p => p.id == (me as any).id)
 
-        MainCamera.focus = meObj!.dead ? players.filter(p => !p.dead && p.team == meObj!.team)[0] : meObj
+        lastFocus = meObj!.dead ? players.filter(p => !p.dead && p.team == meObj!.team)[0] || lastFocus : meObj
+
+        MainCamera.focus = lastFocus
         MainCamera.update(canvas)
 
         const floorPadding = 75

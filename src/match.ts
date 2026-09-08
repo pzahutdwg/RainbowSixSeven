@@ -197,6 +197,10 @@ export default class Match {
             player.socket.emit('youJoined')
             player.team = 'team1'
             player.socket.emit('redirect', '/lobby')
+            if (this.tick >= 1) {
+                this.initPlayer(player)
+                this.spawnPlayer(player)
+            }
 
             if (this.players.length == 2) {
                 console.log(`Enough players in match.`)
@@ -271,6 +275,9 @@ export default class Match {
         player.operator.setProperties(player)
         player.selectedWeapon = player.primary
         player.primary?.beginRack()
+
+        player.socket.emit('redirect', '/game')
+        player.socket.emit('started')
     }
 
     requestTeamSwitch(player: Player) {
@@ -557,7 +564,7 @@ export default class Match {
         const siteGroups = [...new Set(allBombs.map(bomb => bomb.siteGroup))]
         this.currentSiteGroup = siteGroups[Math.floor(Math.random() * siteGroups.length)]!
         this.team1[0]!.hasDefuser = true
-        this.spawnPlayers()
+        this.players.forEach(p => this.spawnPlayer(p))
         this.startRoundTimer()
     }
 
@@ -665,7 +672,7 @@ export default class Match {
     :+:    :+: :+:    :+:  :+: :+:   :+:       :+: :+:+:   :+:
     +:+        +:+    +:+ +:+   +:+  +:+       +:+ :+:+:+  +:+
     +#++:++#++ +#++:++#+ +#++:++#++: +#+  +:+  +#+ +#+ +:+ +#+
-           +#+ +#+       +#+     +#+ +#+ +#+#+ +#+ +#+  +#+#+#
+           +#+ +#+       +#+     +#+ +#+    +#+    +#+  +#+#+#
     #+#    #+# #+#       #+#     #+#  #+#+# #+#+#  #+#   #+#+#
      ########  ###       ###     ###   ###   ###   ###    ####
     */
@@ -702,69 +709,67 @@ export default class Match {
         return { x: 0, y: 0, z: 0 }
     }
 
-    spawnPlayers() {
-        for (const player of this.players) {
-            // Collect spawn areas from all stories
-            const allSpawnAreas: Array<{ spawn: SpawnArea, storyIndex: number }> = []
+    spawnPlayer(player: Player) {
+        // Collect spawn areas from all stories
+        const allSpawnAreas: Array<{ spawn: SpawnArea, storyIndex: number }> = []
 
-            for (let i = 0; i < this.stories.length; i++) {
-                const story = this.stories[i]
-                if (Array.isArray(story!.spawnAreas)) {
-                    for (const spawn of story!.spawnAreas) {
-                        allSpawnAreas.push({ spawn, storyIndex: i })
-                    }
+        for (let i = 0; i < this.stories.length; i++) {
+            const story = this.stories[i]
+            if (Array.isArray(story!.spawnAreas)) {
+                for (const spawn of story!.spawnAreas) {
+                    allSpawnAreas.push({ spawn, storyIndex: i })
                 }
             }
+        }
 
-            if (allSpawnAreas.length === 0) {
-                console.warn(
-                    `No spawn areas found for player ${player.id}`
-                )
-                continue
-            }
-
-            shuffleArray(allSpawnAreas)
-
-            const spawnData = allSpawnAreas.find(
-                (sl: { spawn: SpawnArea, storyIndex: number }) => {
-                    if (this.winCondition == 'bomb') {
-                        // Check if spawn is for this player's team or 'any'
-                        const teamMatch = sl.spawn.team === player.team || sl.spawn.team === 'any'
-                        // For team2, also check siteGroup matches
-                        const siteMatch = player.team === 'team1' || (sl.spawn.siteGroup === this.currentSiteGroup)
-                        return teamMatch && siteMatch
-                    } else if (this.winCondition == 'LMS' && sl.spawn.team == 'team2') {
-                        return true
-                    } else if (this.winCondition == 'FFA') return true
-                }
+        if (allSpawnAreas.length === 0) {
+            console.warn(
+                `No spawn areas found for player ${player.id}`
             )
+            return
+        }
 
-            if (spawnData) {
-                const spawn = spawnData.spawn
-                const angle = Math.random() * 2 * Math.PI
-                const playerRadius = 50
-                const maxDistanceFromCenter = Math.max(0, spawn.radius - playerRadius)
-                const distance = Math.random() * maxDistanceFromCenter
+        shuffleArray(allSpawnAreas)
 
-                player.x =
-                    spawn.centerX +
-                    distance * Math.cos(angle)
-
-                player.y =
-                    spawn.centerY +
-                    distance * Math.sin(angle)
-
-                player.z = spawnData.storyIndex
-
-                console.log(
-                    `Player ${player.id} spawned at (${player.x}, ${player.y}, floor ${player.z}).`
-                )
-            } else {
-                console.warn(
-                    `No spawn found for player ${player.id} (team: ${player.team}, currentSiteGroup: ${this.currentSiteGroup}). Available spawns:`,
-                    allSpawnAreas
-                )
+        const spawnData = allSpawnAreas.find(
+            (sl: { spawn: SpawnArea, storyIndex: number }) => {
+                if (this.winCondition == 'bomb') {
+                    // Check if spawn is for this player's team or 'any'
+                    const teamMatch = sl.spawn.team === player.team || sl.spawn.team === 'any'
+                    // For team2, also check siteGroup matches
+                    const siteMatch = player.team === 'team1' || (sl.spawn.siteGroup === this.currentSiteGroup)
+                    return teamMatch && siteMatch
+                } else if ((this.winCondition == 'LMS' || this.winCondition == 'FFA') && sl.spawn.team == 'team2') {
+                    return true
+                }
             }
+        )
+
+        if (spawnData) {
+            const spawn = spawnData.spawn
+            const angle = Math.random() * 2 * Math.PI
+            const playerRadius = 50
+            const maxDistanceFromCenter = Math.max(0, spawn.radius - playerRadius)
+            const distance = Math.random() * maxDistanceFromCenter
+
+            player.x =
+                spawn.centerX +
+                distance * Math.cos(angle)
+
+            player.y =
+                spawn.centerY +
+                distance * Math.sin(angle)
+
+            player.z = spawnData.storyIndex
+
+            console.log(
+                `Player ${player.id} spawned at (${player.x}, ${player.y}, floor ${player.z}).`
+            )
+        } else {
+            console.warn(
+                `No spawn found for player ${player.id} (team: ${player.team}, currentSiteGroup: ${this.currentSiteGroup}). Available spawns:`,
+                allSpawnAreas
+            )
         }
     }
 
@@ -789,7 +794,7 @@ export default class Match {
         const siteGroups = [...new Set(allBombs.map(bomb => bomb.siteGroup))]
         this.currentSiteGroup = siteGroups[Math.floor(Math.random() * siteGroups.length)]!
 
-        this.spawnPlayers()
+        this.players.forEach(p => this.spawnPlayer(p))
 
         // Send initial game state to all players
         this.players.forEach(p => {
@@ -895,9 +900,21 @@ export default class Match {
     serializeFor(player: Player): GameState {
         // Only show players with line of sight
         const visiblePlayers = this.players.filter(target =>
-        ((target === player) ||
-            (target.inGame && hasLineOfSight(player, target, this.stories[player.z!]!.walls.filter(w => !w.seeThrough))) ||
-            (this.winCondition !== 'FFA' && (target.team == player.team)) && player.z === target.z)
+            target === player ||
+            (
+                target.inGame &&
+                target.z === player.z &&
+                hasLineOfSight(
+                    player,
+                    target,
+                    this.stories[player.z!]!.walls.filter(w => !w.seeThrough)
+                )
+            ) ||
+            (
+                this.winCondition !== 'FFA' &&
+                target.team === player.team &&
+                player.z === target.z
+            )
         ).map(p => p.serialize())
 
         const players = this.players.map(p => p.serializeGameInfo())

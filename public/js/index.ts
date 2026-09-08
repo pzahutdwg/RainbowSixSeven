@@ -14,6 +14,10 @@ document.getElementById('2v2')?.addEventListener('click', () => {
     setCookie('gameMode', winCondition.value, 5)
 })
 
+document.getElementById('ffa')?.addEventListener('click', () => {
+    socket.emit('queueMatch', 10, 'FFA')
+})
+
 function joinSpecific(id: number) { socket.emit('joinSpecific', id) }
 
 const playerCount = document.getElementById('playerCount')
