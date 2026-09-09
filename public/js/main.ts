@@ -73,6 +73,8 @@ socket.on('gameState', (state: GameState) => {
             clientPlayer.health = player.health
             clientPlayer.maxHealth = player.maxHealth
             clientPlayer.hasDefuser = player.hasDefuser
+            clientPlayer.kills = player.kills
+            clientPlayer.deaths = player.deaths
 
             // Go through the primary gun and secondary gun and apply the properties from the game-state
             for (const slot of ['primary', 'secondary'] as const) {
@@ -215,7 +217,7 @@ function drawRoundHud() {
     }
 }
 
-let lastFocus: any = {x: null, y: null}
+let lastFocus: any = { x: null, y: null }
 
 function main() {
     // Start Grid

@@ -166,12 +166,13 @@ export default class Bullet {
         this.x += Math.cos(this.direction) * this.velocity
         this.y += Math.sin(this.direction) * this.velocity
 
-        for (let player of this.owner.match!.players) {
+        for (let player of this.owner.match!.players.filter(p => !p.dead)) {
             if (player === this.owner || player.z !== this.z) continue // You can't shoot yourself or players on a different floor
 
             if (intersectsPlayer(player, this.toSegment())) {
 
                 player.health -= this.damage
+                if (player.health <= 0) player.deaths++; this.owner.kills++
                 return this.remove()
 
             }

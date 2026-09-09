@@ -16,6 +16,8 @@ export default class Player {
     selectedWeapon: Gun | null = null
     id: number
     username: string = ''
+    kills: number = 0
+    deaths: number = 0
 
     constructor(id: number) {
         this.id = id

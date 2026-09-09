@@ -280,6 +280,16 @@ export default class Match {
         player.socket.emit('started')
     }
 
+    respawnPlayer(player: Player) {
+        player.dead = false
+        player.hasDefuser = false
+        player.operator = player.operator || new Guy()
+        player.operator.setProperties(player)
+        player.selectedWeapon = player.primary
+        player.primary?.beginRack()
+        this.spawnPlayer(player)
+    }
+
     requestTeamSwitch(player: Player) {
         if (player.inGame || !this.players.includes(player)) return
 
@@ -462,7 +472,10 @@ export default class Match {
         //! Check if win condition is met
         switch (this.winCondition) {
             case 'FFA': // Free for all
-                if (this.timeUp) this.end()
+                if (this.timeUp) {
+                    this.winner = this.players.sort((p1, p2) => p2.kills - p1.kills)[0]!
+                    this.end()
+                }
 
                 else if (this.players.filter(p => !p.dead).length === 1) {
                     this.winner = this.players.find(p => !p.dead)!

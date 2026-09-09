@@ -42,6 +42,9 @@ export default class Player {
     mouseX: number = 0
     mouseY: number = 0
 
+    kills: number = 0
+    deaths: number = 0
+
     leftMouseDown: boolean = false
     leftMouseReset: boolean = true
 
@@ -361,7 +364,9 @@ export default class Player {
             dead: this.dead,
             primary: this.primary?.serialize(),
             secondary: this.secondary?.serialize(),
-            selectedWeapon: this.selectedWeapon?.serialize()
+            selectedWeapon: this.selectedWeapon?.serialize(),
+            kills: this.kills,
+            deaths: this.deaths
         }
     }
 

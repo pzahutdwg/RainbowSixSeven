@@ -14,4 +14,6 @@ export default interface SerializedPlayer {
     primary: SerializedGun | undefined
     secondary: SerializedGun | undefined
     selectedWeapon: SerializedGun | undefined
+    kills: number
+    deaths: number
 }
