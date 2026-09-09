@@ -86,7 +86,7 @@ export default class Match {
         /*
         LMS (Last Man Standing): Last player alive wins. Players do not respawn.
         bomb: Team 1 defuses the bomb to win.
-        FFA (Free For All): Last player alive wins. No teams.
+        FFA (Free For All): Last player alive wins. No teams. Players respawn after 5 seconds.
         */
         while (matches.some(m => m.id === this.id)) this.id++
         matches.push(this)
@@ -471,18 +471,15 @@ export default class Match {
         */
         //! Check if win condition is met
         switch (this.winCondition) {
+
             case 'FFA': // Free for all
                 if (this.timeUp) {
                     this.winner = this.players.sort((p1, p2) => p2.kills - p1.kills)[0]!
                     this.end()
                 }
 
-                else if (this.players.filter(p => !p.dead).length === 1) {
-                    this.winner = this.players.find(p => !p.dead)!
-                    this.end()
-                }
-
                 break
+
             case 'LMS': // Last Man / Team Standing
                 if (this.timeUp) this.resolveRound('team2')
 

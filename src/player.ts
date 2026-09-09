@@ -59,6 +59,8 @@ export default class Player {
     maxHealth: number = 0
     username: string
 
+    respawning: boolean = false
+
     hasDefuser: boolean = false
     vKeyDown: boolean = false
 
@@ -238,6 +240,13 @@ export default class Player {
         if (this.health <= 0) {
             this.dead = true
             this.health = 0
+
+            if (this.match?.winCondition == 'FFA' && !this.respawning) setTimeout(() => {
+                this.match?.respawnPlayer(this)
+                this.respawning = false
+            }, 5 * 1000)
+
+            this.respawning = true
         }
 
         if (this.dead || this.keys.x) {
