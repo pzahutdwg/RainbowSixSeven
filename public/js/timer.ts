@@ -11,7 +11,8 @@ export default class Timer {
         this.intervalObject = setInterval(() => {
             this.time -= this.interval / 1000
             if (time <= 0) {
-                clearInterval(this.intervalObject as NodeJS.Timeout)
+                this.time = 0
+                clearInterval(this.intervalObject!)
                 this.intervalObject = null
             }
         }, this.interval)

@@ -2,8 +2,8 @@ import { canvas, MainCamera } from "./main.js"
 import { me, socket } from "./requirements.js"
 
 export let keys: Record<string, boolean> = {}
-let mouseX = canvas.width / 2
-let mouseY = canvas.height / 2
+let mouseX = 0
+let mouseY = 0
 
 function sendInput() {
     socket.emit('updateInput', {

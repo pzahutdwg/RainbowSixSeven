@@ -29,4 +29,6 @@ export default interface GameState {
     roundWinner: 'team1' | 'team2' | null
     roundTransition: boolean
     teamSwitchRequests: Array<{ id: number, username: string }>
+    teamsSwitched: boolean
+    winCondition: string
 }

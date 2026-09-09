@@ -76,6 +76,8 @@ export default class Match {
     defuserDisabled: boolean = false
     disabler: Player | null = null
 
+    teamsSwitched: boolean = false
+
     prepPhaseTime: number = 45 * 1000
     prepPhaseTimeout: NodeJS.Timeout | null = null
 
@@ -522,6 +524,8 @@ export default class Match {
     ########## ###    #### #########
     */
     switchTeams() {
+        this.teamsSwitched = !this.teamsSwitched
+        console.log(this.teamsSwitched)
         let temp1 = [...this.team1]
         let temp2 = [...this.team2]
         this.team2 = temp1
@@ -966,7 +970,9 @@ export default class Match {
             teamSwitchRequests: [...this.teamSwitchRequests]
                 .map(id => this.players.find(p => p.id == id))
                 .filter((p): p is Player => p != undefined)
-                .map(p => ({ id: p.id, username: p.username }))
+                .map(p => ({ id: p.id, username: p.username })),
+            teamsSwitched: this.teamsSwitched,
+            winCondition: this.winCondition
         }
     }
 

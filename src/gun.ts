@@ -94,6 +94,7 @@ export default class Gun {
     fillAmmo() {
         this.quitReload()
         this.bulletsInMag = this.magSize
+        this.bulletInChamber = false
     }
 
     calculateDamage(lifetime: number): number {
