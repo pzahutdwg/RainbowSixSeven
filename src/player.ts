@@ -241,12 +241,15 @@ export default class Player {
             this.dead = true
             this.health = 0
 
-            if (this.match?.winCondition == 'FFA' && !this.respawning) setTimeout(() => {
-                this.match?.respawnPlayer(this)
-                this.respawning = false
-            }, 5 * 1000)
+            if (this.match?.winCondition == 'FFA' && !this.respawning) {
+                setTimeout(() => {
+                    this.match?.respawnPlayer(this)
+                    this.respawning = false
+                }, 5 * 1000)
 
-            this.respawning = true
+                this.respawning = true
+            }
+
         }
 
         if (this.dead || this.keys.x) {
