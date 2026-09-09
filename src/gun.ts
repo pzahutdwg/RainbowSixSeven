@@ -128,7 +128,7 @@ export default class Gun {
 
         this.rackingTimeout = setTimeout(() => {
             this.racking = false
-            if (this.bulletInChamber) this.magSize--
+            if (this.bulletInChamber) this.bulletsInMag
             this.bulletInChamber = true
         }, this.rackTime)
     }
