@@ -204,7 +204,7 @@ function drawRoundHud() {
 
         if (gameState.roundTransition && gameState.roundWinner) {
 
-            ctx.font = '40px sans-serif'
+            ctx.font = 'bold 40px sans-serif'
             if (gameState?.teamsSwitched) {
                 ctx.fillStyle = me.team == 'team1' ? '#9b0000ff' : '#0043a7'
             } else {
@@ -212,7 +212,7 @@ function drawRoundHud() {
             }
             ctx.fillText('YOUR TEAM', canvas.width / 2, canvas.height / 2 - 50)
 
-            ctx.font = '50px sans-serif'
+            ctx.font = 'bold 50px sans-serif'
             ctx.fillStyle = '#ffffff'
             ctx.fillText(`${gameState.roundWinner == me.team ? 'WON' : 'LOST'}  ROUND ${gameState.roundsCompleted}`, canvas.width / 2, canvas.height / 2)
         }
@@ -250,14 +250,23 @@ function drawRoundHud() {
         }
     }
 
-    if (matchTimer === null) matchTimer = new Timer(120, 1000)
-    ctx.fillStyle = 'white'
-    ctx.font = 'bold 28px sans-serif'
+    if (gameState.defuserPlanted) {
+        if (defuseTimer === null) defuseTimer = new Timer(30, 1000)
+        ctx.fillStyle = 'red'
+        ctx.font = 'bold 28px sans-serif'
+        ctx.fillText(`${defuseTimer.time}`, canvas.width / 2, 25)
+    } else {
 
-    ctx.fillText(`${Math.max(Math.floor(matchTimer.time / 60), 0)}:${matchTimer.time % 60 < 10 ? '0' + Math.max(matchTimer.time % 60, 0) : matchTimer.time % 60}`, canvas.width / 2, 25)
+        if (matchTimer === null) matchTimer = new Timer(120, 1000)
+        ctx.fillStyle = 'white'
+        ctx.font = 'bold 28px sans-serif'
+
+        ctx.fillText(`${Math.max(Math.floor(matchTimer.time / 60), 0)}:${matchTimer.time % 60 < 10 ? '0' + Math.max(matchTimer.time % 60, 0) : matchTimer.time % 60}`, canvas.width / 2, 25)
+    }
 
     if (gameState.winCondition == 'FFA') return
 
+    ctx.fillStyle = 'white'
     ctx.fillText(`${gameState.teamsSwitched ? gameState.team2Points : gameState.team1Points}`, canvas.width / 2 - 75, 25)
     ctx.fillText(`${gameState.teamsSwitched ? gameState.team1Points : gameState.team2Points}`, canvas.width / 2 + 75, 25)
 
@@ -408,15 +417,6 @@ function main() {
             ctx.textAlign = 'center'
             ctx.textBaseline = 'middle'
             ctx.fillText('You are dead.', canvas.width / 2, 42)
-        } else if (gameState.defuserPlanted) {
-            if (defuseTimer === null) defuseTimer = new Timer(30, 1000)
-            ctx.fillStyle = '#00000099'
-            ctx.fillRect((canvas.width / 2) - 300, 20, 600, 44)
-            ctx.fillStyle = '#ff0000'
-            ctx.font = '28px sans-serif'
-            ctx.textAlign = 'center'
-            ctx.textBaseline = 'middle'
-            ctx.fillText(`Team 1 has planted the defuser.${defuseTimer ? ` (${defuseTimer.time})` : ''}`, canvas.width / 2, 42)
         }
 
         if (gameState.defuserDropped || gameState.defuserPlanted) {
