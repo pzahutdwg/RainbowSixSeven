@@ -285,6 +285,8 @@ export default class Match {
         player.hasDefuser = false
         player.operator = player.operator || new Guy()
         player.operator.setProperties(player)
+        player.primary?.fillAmmo()
+        player.secondary?.fillAmmo()
         player.selectedWeapon = player.primary
         player.primary?.beginRack()
         this.spawnPlayer(player)

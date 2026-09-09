@@ -91,6 +91,11 @@ export default class Gun {
         this.fireTimeout = setTimeout(() => { this.onCooldown = false }, this.shootCooldown)
     }
 
+    fillAmmo() {
+        this.quitReload()
+        this.bulletsInMag = this.magSize
+    }
+
     calculateDamage(lifetime: number): number {
         if (lifetime < this.dropOff) return this.damage
         else return this.damage * (1 - ((lifetime - this.dropOff) ** 2) / ((this.zeroPoint - this.dropOff) ** 2)) || 0
