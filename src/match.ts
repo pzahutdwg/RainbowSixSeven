@@ -57,6 +57,7 @@ export default class Match {
     defuserDropped: boolean = false
     defuserX: number = 0
     defuserY: number = 0
+    defuserZ: number = 0
 
     plantDefuserTime: number = 7.5 * 1000 // Time it takes to plant the defuser
     defusing: boolean = false
@@ -120,6 +121,7 @@ export default class Match {
 
         this.defuserX = player.x!
         this.defuserY = player.y!
+        this.defuserZ = player.z!
         this.plantDefuserTimeout = setTimeout(() => {
             this.defusing = false
             this.defuserPlanted = true
@@ -154,7 +156,7 @@ export default class Match {
                     )
                 ) &&
             (player.x! - this.defuserX) ** 2 +
-            (player.y! - this.defuserY) ** 2 <= 200 * 200
+            (player.y! - this.defuserY) ** 2 <= 200 * 200 && player.z == this.defuserZ
 
         if (!canDisable) return
 
@@ -456,11 +458,11 @@ export default class Match {
         // Check if player can pick up the defuser
 
         if (this.defuserDropped) {
-            const player = this.players.find(p =>
+            const player: Player | undefined = this.players.find(p =>
                 p.active && !p.dead &&
                 (p.x! - this.defuserX) * (p.x! - this.defuserX) +
                 (p.y! - this.defuserY) * (p.y! - this.defuserY) <= 50 * 50 &&
-                p.keys.f && p.team == 'team1'
+                p.keys.f && p.team == 'team1' && this.defuserZ == p.z
             )
 
             if (player) {
@@ -655,6 +657,7 @@ export default class Match {
         this.quitDefuse()
         this.defuserX = player.x!
         this.defuserY = player.y!
+        this.defuserZ = player.z!
         this.defuserDropped = true
     }
 
@@ -949,9 +952,10 @@ export default class Match {
             timeCreated: this.timeCreated,
 
             id: this.id,
-            defuserDropped: this.defuserDropped,
+            defuserDropped: this.defuserZ == player.z ? this.defuserDropped : false,
             defuserX: this.defuserX,
             defuserY: this.defuserY,
+            defuserZ: this.defuserZ,
             defusing: this.defusing,
             disablingDefuser: this.disablingDefuser,
             defuserPlanted: this.defuserPlanted,

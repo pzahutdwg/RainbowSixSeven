@@ -13,6 +13,7 @@ export default interface GameState {
     defuserDropped: boolean
     defuserX: number
     defuserY: number
+    defuserZ: number
     defusing: boolean
     disablingDefuser: boolean
     defuserPlanted: boolean
