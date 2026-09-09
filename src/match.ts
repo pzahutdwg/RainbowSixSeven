@@ -380,7 +380,11 @@ export default class Match {
             this.update()
 
             for (let player of this.players) {
-                if (player.active) player.socket.emit('gameState', this.serializeFor(player))
+                if (player.active) {
+                    const state = this.serializeFor(player)
+                    player.socket.emit('gameState', state)
+                    if (state.stories.length > 0) player.receivedMap = true
+                }
             }
 
         }, Config.relayMs)
