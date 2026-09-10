@@ -12,6 +12,7 @@ import { keys } from "./control.js";
 import HydratedStory from "../../shared/hydratedStory.js";
 import Story from "../../shared/story.js";
 import Timer from "./timer.js";
+import drawRoundHUD from "./overlay.js";
 
 export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -29,16 +30,10 @@ export let bullets: Bullet[] = []
 export let stories: HydratedStory[] = []
 
 let alerted = false //! Change later
-let displayedRound = 1
 
 socket.emit('noReceive')
 
 socket.on('gameState', (state: GameState) => {
-    if (state.roundNumber !== displayedRound) {
-        displayedRound = state.roundNumber
-        matchTimer = null
-        defuseTimer = null
-    }
 
     if (state.winner && !alerted) {
         alert(state.winner.id == (me! as Player).id ? 'You win!' : `${state.winner.username ? state.winner.username : state.winner.id} wins!`)
@@ -181,112 +176,33 @@ socket.on('gameState', (state: GameState) => {
 })
 
 export let gameState: GameState | null
-let defuseTimer: Timer | null = null
-let matchTimer: Timer | null = null
 
 export const MainCamera = new Camera(0, 0)
 let xVel = 0
 let yVel = 0
 
-const swordImg = new Image()
-swordImg.src = '/img/swords.png'
-
-const castleImg = new Image()
-castleImg.src = '/img/castle.png'
-
-function drawRoundHud() {
-    if (!gameState) return
-
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-
-    if (gameState.winCondition !== 'FFA') {
-
-        ctx.font = 'bold 15px sans-serif'
-        ctx.fillText(`ROUND ${gameState.roundNumber}`, canvas.width / 2, 50)
-
-        ctx.font = 'bold 28px sans-serif'
-
-        if (gameState.roundTransition && gameState.roundWinner) {
-
-            ctx.font = 'bold 40px sans-serif'
-            if (gameState?.teamsSwitched) {
-                ctx.fillStyle = me.team == 'team1' ? '#9b0000' : '#0043a7'
-            } else {
-                ctx.fillStyle = me.team == 'team1' ? '#0043a7' : '#9b0000'
-            }
-
-            ctx.fillText('YOUR TEAM', canvas.width / 2, canvas.height / 2 - 50)
-
-            ctx.font = 'bold 50px sans-serif'
-            ctx.fillStyle = '#ffffff'
-            ctx.fillText(`${gameState.roundWinner == me.team ? 'WON' : 'LOST'}  ROUND ${gameState.roundsCompleted}`, canvas.width / 2, canvas.height / 2)
-        }
-
-        // Draw player boxes
-        ctx.fillStyle = 'rgba(31, 90, 121, 0.8)'
-        ctx.fillRect(canvas.width / 2 - 400, 0, 350, 50)
-        ctx.fillStyle = 'rgb(24, 58, 76)'
-        ctx.fillRect(canvas.width / 2 - 140, 0, 90, 50)
-
-
-        ctx.fillStyle = 'rgba(92, 44, 36, 0.8)'
-        ctx.fillRect(canvas.width / 2 + 50, 0, 350, 50)
-        ctx.fillStyle = 'rgb(86, 36, 27)'
-        ctx.fillRect(canvas.width / 2 + 50, 0, 90, 50)
-
-        let x = !gameState.teamsSwitched ? canvas.width / 2 - 135 : canvas.width / 2 + 95
-        ctx.drawImage(swordImg, x, 5, 40, 40)
-        x = gameState.teamsSwitched ? canvas.width / 2 - 135 : canvas.width / 2 + 100
-        ctx.drawImage(castleImg, x, 5, 40, 40)
-
-        let leftTeamPlayers = 0
-        let rightTeamPlayers = 0
-
-        for (let i = 0; i < gameState.playersInfo.length; i++) {
-            let pi = gameState.playersInfo
-            let player = pi[i]!
-            const isLeftTeam = gameState.teamsSwitched
-                ? player.team == 'team2'
-                : player.team == 'team1'
-
-            ctx.strokeStyle = 'black'
-            ctx.fillStyle = isLeftTeam ? 'blue' : 'red'
-            if (player.dead) ctx.fillStyle = 'grey'
-
-            let x = isLeftTeam
-                ? canvas.width / 2 - 190 - leftTeamPlayers++ * 52
-                : canvas.width / 2 + 145 + rightTeamPlayers++ * 52
-            ctx.fillRect(x, 2.5, 45, 45)
-            ctx.strokeRect(x, 2.5, 45, 45)
-        }
-    }
-
-    if (gameState.defuserPlanted) {
-        if (defuseTimer === null) defuseTimer = new Timer(30, 1000)
-        ctx.fillStyle = 'red'
-        ctx.font = 'bold 28px sans-serif'
-        ctx.fillText(`${defuseTimer.time}`, canvas.width / 2, 25)
-    } else {
-
-        if (matchTimer === null) matchTimer = new Timer(120, 1000)
-        ctx.fillStyle = 'white'
-        ctx.font = 'bold 28px sans-serif'
-
-        ctx.fillText(`${Math.max(Math.floor(matchTimer.time / 60), 0)}:${matchTimer.time % 60 < 10 ? '0' + Math.max(matchTimer.time % 60, 0) : matchTimer.time % 60}`, canvas.width / 2, 25)
-    }
-
-    if (gameState.winCondition == 'FFA') return
-
-    ctx.fillStyle = 'white'
-    ctx.fillText(`${gameState.teamsSwitched ? gameState.team2Points : gameState.team1Points}`, canvas.width / 2 - 75, 25)
-    ctx.fillText(`${gameState.teamsSwitched ? gameState.team1Points : gameState.team2Points}`, canvas.width / 2 + 75, 25)
-
-}
-
 let lastFocus: any = { x: null, y: null }
 
+let selectedScreen = ''
+
+let frameCount = 0;
+let lastTime = performance.now();
+let fps = 0;
+
 function main() {
+    frameCount++;
+    const currentTime = performance.now();
+    const elapsed = currentTime - lastTime;
+
+    // Update FPS every 1 second (1000ms)
+    if (elapsed >= 250) {
+        fps = Math.round((frameCount * 1000) / elapsed);
+        console.log(`FPS: ${fps}`);
+
+        frameCount = 0;
+        lastTime = currentTime;
+    }
+
     // Start Grid
     ctx!.clearRect(0, 0, canvas.width, canvas.height)
 
@@ -323,7 +239,7 @@ function main() {
         #+#     #+#   #+#+# #+#    #+# #+#     #+# #+#       #+# #+#
     ########### ###    ####  ########  ###     ### ###       ### ##########
     */
-    if (gameState && me && stories.length) {
+    if (gameState && me && stories.length && !gameState.roundTransition) {
         // Vertical movement
         if (keys.w && !keys.s) yVel -= 5
         else if (keys.s && !keys.w) yVel += 5
@@ -484,7 +400,7 @@ function main() {
         }
     }
 
-    drawRoundHud()
+    if (gameState) drawRoundHUD(selectedScreen, gameState)
     requestAnimationFrame(main)
 }
 
