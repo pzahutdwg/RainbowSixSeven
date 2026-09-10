@@ -118,11 +118,6 @@ const loadBtn = document.getElementById('load') as HTMLButtonElement
 const loadName = document.getElementById('loadName') as HTMLInputElement
 
 loadBtn.addEventListener('click', () => {
-    console.log('requestMap emit', {
-        connected: socket.connected,
-        socketId: socket.id,
-        name: loadName.value.trim()
-    })
 
     if (!socket.connected) {
         alert('Not connected to the server')

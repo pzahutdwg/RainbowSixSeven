@@ -92,7 +92,6 @@ export default class Player {
         this.socket.on('chooseOp', (opName) => {
             if (this.inGame && (!this.match || !this.match.roundTransition)) return
             this.operator = assignOperatorByName(opName)
-            console.log(`Player ${this.id} chose ${this.operator.name}`)
         })
 
         this.socket.on('requestTeamSwitch', () => {
@@ -107,7 +106,6 @@ export default class Player {
 
         this.socket.on('queueMatch', (mode = 1, winCondition = 'LMS') => {
             if (this.match || !mode) return
-            console.log(`Player ${this.id} is queueing s ${mode}v${mode} match of ${winCondition}.`)
             let match = findMatch(mode, winCondition)
             if (match.join(this) && match.creator == 'unknown') match.creator = this.username || this.id
         })
@@ -115,7 +113,6 @@ export default class Player {
         this.socket.on('joinSpecific', (id) => {
             let match = matches.find(m => m.id === id)
             if (!match) return
-            console.log(`Player ${this.id} is joining match ${id}`)
             match.join(this)
         })
 
@@ -174,7 +171,6 @@ export default class Player {
         })
 
         this.socket.on('requestMap', (name: string) => {
-            console.log('requesting map')
             const requestedName = String(name ?? '').trim();
 
             if (!requestedName) {

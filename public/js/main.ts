@@ -140,7 +140,6 @@ socket.on('gameState', (state: GameState) => {
 
     if (state.stories.length) {
         socket.emit('receivedMap')
-        console.log("Received stories:", state.stories)
 
         stories = state.stories.map(story => ({
             ...story,
@@ -189,6 +188,12 @@ export const MainCamera = new Camera(0, 0)
 let xVel = 0
 let yVel = 0
 
+const swordImg = new Image()
+swordImg.src = '/img/swords.png'
+
+const castleImg = new Image()
+castleImg.src = '/img/castle.png'
+
 function drawRoundHud() {
     if (!gameState) return
 
@@ -206,10 +211,11 @@ function drawRoundHud() {
 
             ctx.font = 'bold 40px sans-serif'
             if (gameState?.teamsSwitched) {
-                ctx.fillStyle = me.team == 'team1' ? '#9b0000ff' : '#0043a7'
+                ctx.fillStyle = me.team == 'team1' ? '#9b0000' : '#0043a7'
             } else {
-                ctx.fillStyle = me.team == 'team1' ? '#0043a7' : '#9b0000ff'
+                ctx.fillStyle = me.team == 'team1' ? '#0043a7' : '#9b0000'
             }
+
             ctx.fillText('YOUR TEAM', canvas.width / 2, canvas.height / 2 - 50)
 
             ctx.font = 'bold 50px sans-serif'
@@ -223,10 +229,16 @@ function drawRoundHud() {
         ctx.fillStyle = 'rgb(24, 58, 76)'
         ctx.fillRect(canvas.width / 2 - 140, 0, 90, 50)
 
+
         ctx.fillStyle = 'rgba(92, 44, 36, 0.8)'
         ctx.fillRect(canvas.width / 2 + 50, 0, 350, 50)
         ctx.fillStyle = 'rgb(86, 36, 27)'
         ctx.fillRect(canvas.width / 2 + 50, 0, 90, 50)
+
+        let x = !gameState.teamsSwitched ? canvas.width / 2 - 135 : canvas.width / 2 + 95
+        ctx.drawImage(swordImg, x, 5, 40, 40)
+        x = gameState.teamsSwitched ? canvas.width / 2 - 135 : canvas.width / 2 + 100
+        ctx.drawImage(castleImg, x, 5, 40, 40)
 
         let leftTeamPlayers = 0
         let rightTeamPlayers = 0

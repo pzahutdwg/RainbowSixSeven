@@ -207,7 +207,6 @@ export default class Match {
             }
 
             if (this.players.length == 2) {
-                console.log(`Enough players in match.`)
                 this.players.forEach(p => p.socket.emit('starting'))
                 if (!this.startCountdown) this.startCountdown = setTimeout(this.start.bind(this), 10 * 1000)
                 this.waiting = false
@@ -215,7 +214,6 @@ export default class Match {
 
             player.match = this
             player.socket.emit('you', player.serialize())
-            console.log(`Player ${player.id} joined.`)
 
             this.players.forEach(p => {
                 p.socket.emit('playerJoined', player.id)
@@ -245,7 +243,6 @@ export default class Match {
             player.socket.emit('redirect', '/lobby')
 
             if (this.players.length == this.mode * 2) {
-                console.log(`Enough players in match.`)
                 this.players.forEach(p => p.socket.emit('starting'))
                 if (!this.startCountdown) this.startCountdown = setTimeout(this.start.bind(this), 10 * 1000)
                 this.waiting = false
@@ -253,7 +250,6 @@ export default class Match {
 
             player.match = this
             player.socket.emit('you', player.serialize())
-            console.log(`Player ${player.id} joined.`)
 
             this.players.forEach(p => {
                 p.socket.emit('playerJoined', player.id)
@@ -361,8 +357,6 @@ export default class Match {
         player.match = null
         player.inGame = false
         player.team = null
-
-        console.log(`Player ${player.id} left.`)
     }
 
     /*
@@ -376,7 +370,6 @@ export default class Match {
     */
 
     beginStateLoop() {
-        console.log(`Beginning state loop`)
         this.startRoundTimer()
 
         // Send the game-state every so many ms
@@ -527,7 +520,6 @@ export default class Match {
     */
     switchTeams() {
         this.teamsSwitched = !this.teamsSwitched
-        console.log(this.teamsSwitched)
         let temp1 = [...this.team1]
         let temp2 = [...this.team2]
         this.team2 = temp1
@@ -784,10 +776,6 @@ export default class Match {
                 distance * Math.sin(angle)
 
             player.z = spawnData.storyIndex
-
-            console.log(
-                `Player ${player.id} spawned at (${player.x}, ${player.y}, floor ${player.z}).`
-            )
         } else {
             console.warn(
                 `No spawn found for player ${player.id} (team: ${player.team}, currentSiteGroup: ${this.currentSiteGroup}). Available spawns:`,
@@ -901,9 +889,6 @@ export default class Match {
                     ? story.defuseAreas
                     : []
             }
-
-            console.log(`Loaded map ${filePath}`)
-            console.log(`Loaded ${this.stories.length} stories`)
         }
         catch (e) {
             console.error('Failed to load map', e)
@@ -1137,8 +1122,6 @@ export function findMatch(mode: number, winCondition: string): Match {
     let foo = matches.find(m => m.mode == mode && (m.waiting || m.winCondition == 'FFA') && m.players.length < m.mode * 2 && m.winCondition == winCondition)
 
     if (!foo) foo = new Match(mode, winCondition) // Make a new match if none found
-
-    console.log(`Found match.`)
     return foo
 }
 

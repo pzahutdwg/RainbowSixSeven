@@ -219,7 +219,6 @@ io.on('connection', (socket: Socket) => {
         authenticated = true;
         player.active = true;
         player.socket.emit('you', player.serialize());
-        console.log(`Player authenticated with id ${id}`);
         io.emit('playersOnline', players.filter(p => p.active).length);
         sendMatches()
         clearTimeout(authTimeout);
