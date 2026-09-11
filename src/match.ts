@@ -592,8 +592,6 @@ export default class Match {
 
     resolveRound(winningTeam: 'team1' | 'team2') {
         if (this.roundTransition || this.winner) return
-
-        this.roundTransition = true
         this.roundWinner = winningTeam
         this.roundsCompleted++
 
@@ -623,7 +621,11 @@ export default class Match {
         }
 
         if (this.roundsCompleted % 2 == 0) this.switchTeams()
-        this.roundTransitionTimeout = setTimeout(() => this.nextRound(), this.roundTransitionTime)
+
+        setTimeout(() => {
+            this.roundTransition = true
+            this.roundTransitionTimeout = setTimeout(() => this.nextRound(), this.roundTransitionTime)
+        }, 5 * 1000)
     }
 
     end() {

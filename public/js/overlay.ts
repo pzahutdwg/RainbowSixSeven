@@ -12,7 +12,7 @@ swordImg.src = '/img/icons/swords.png'
 const castleImg = new Image()
 castleImg.src = '/img/icons/castle.png'
 
-export default function drawRoundHUD(selectedScreen: string, gameState: GameState) {
+export default function drawHUD(selectedScreen: string, gameState: GameState) {
     if (gameState.roundTransition) {
 
         switch (selectedScreen) {

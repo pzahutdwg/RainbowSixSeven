@@ -66,6 +66,8 @@ export default class Player {
 
     receivedMap: boolean = false
 
+    spawnVote: string = ''
+
     constructor(id: number, socket: any) {
         this.id = id
         this.username = ''
@@ -90,8 +92,8 @@ export default class Player {
     */
     setupListeners() {
         this.socket.on('chooseOp', (opName) => {
-            if (this.inGame && (!this.match || !this.match.roundTransition)) return
-            this.operator = assignOperatorByName(opName)
+            if (this.match && (this.match.waiting || this.match.roundTransition))
+                this.operator = assignOperatorByName(opName)
         })
 
         this.socket.on('requestTeamSwitch', () => {

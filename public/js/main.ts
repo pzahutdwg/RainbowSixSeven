@@ -12,7 +12,7 @@ import { keys } from "./control.js";
 import HydratedStory from "../../shared/hydratedStory.js";
 import Story from "../../shared/story.js";
 import Timer from "./timer.js";
-import drawRoundHUD from "./overlay.js";
+import drawHUD from "./overlay.js";
 
 export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -399,7 +399,7 @@ function main() {
         }
     }
 
-    if (gameState) drawRoundHUD(selectedScreen, gameState)
+    if (gameState) drawHUD(selectedScreen, gameState)
     requestAnimationFrame(main)
 }
 
