@@ -7,10 +7,10 @@ export let defuseTimer: Timer | null = null
 export let matchTimer: Timer | null = null
 
 const swordImg = new Image()
-swordImg.src = '/img/swords.png'
+swordImg.src = '/img/icons/swords.png'
 
 const castleImg = new Image()
-castleImg.src = '/img/castle.png'
+castleImg.src = '/img/icons/castle.png'
 
 export default function drawRoundHUD(selectedScreen: string, gameState: GameState) {
     if (gameState.roundTransition) {

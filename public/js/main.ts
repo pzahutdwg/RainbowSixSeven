@@ -103,7 +103,7 @@ socket.on('gameState', (state: GameState) => {
                     clientGun.racking = serializedGun.racking
                     clientGun.rackTime = serializedGun.rackTime
                     if (!clientGun.image.src.includes(`${serializedGun.name.toLowerCase()}.png`)) {
-                        clientGun.image.src = `./img/${serializedGun.name.toLowerCase()}.png`
+                        clientGun.image.src = `./img/guns/${serializedGun.name.toLowerCase()}.png`
                     }
                 }
             }
@@ -194,7 +194,6 @@ function main() {
     const currentTime = performance.now();
     const elapsed = currentTime - lastTime;
 
-    // Update FPS every 1 second (1000ms)
     if (elapsed >= 250) {
         fps = Math.round((frameCount * 1000) / elapsed);
         console.log(`FPS: ${fps}`);
