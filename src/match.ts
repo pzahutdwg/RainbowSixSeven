@@ -577,6 +577,7 @@ export default class Match {
         const allBombs = this.stories.flatMap(story => story.bombs)
         const siteGroups = [...new Set(allBombs.map(bomb => bomb.siteGroup))]
         this.currentSiteGroup = siteGroups[Math.floor(Math.random() * siteGroups.length)]!
+        console.log(this.team1)
         this.team1[0]!.hasDefuser = true
         this.players.forEach(p => this.spawnPlayer(p))
         this.startRoundTimer()
@@ -615,6 +616,7 @@ export default class Match {
             : Math.max(this.team1Points, this.team2Points) >= this.firstTo
 
         if (matchIsOver) {
+            console.log(this)
             this.winner = this[winningTeam][0]!
             this.end()
             return
@@ -939,10 +941,10 @@ export default class Match {
             timeCreated: this.timeCreated,
 
             id: this.id,
-            defuserDropped: this.defuserZ == player.z ? this.defuserDropped : false,
-            defuserX: this.defuserX,
-            defuserY: this.defuserY,
-            defuserZ: this.defuserZ,
+            defuserDropped: this.defuserZ === player.z ? this.defuserDropped : false,
+            defuserX: this.defuserZ === player.z ? this.defuserX : 0,
+            defuserY: this.defuserZ === player.z ? this.defuserY : 0,
+            defuserZ: this.defuserZ === player.z ?this.defuserZ : 0,
             defusing: this.defusing,
             disablingDefuser: this.disablingDefuser,
             defuserPlanted: this.defuserPlanted,
