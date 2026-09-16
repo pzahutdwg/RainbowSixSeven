@@ -238,7 +238,7 @@ function main() {
         #+#     #+#   #+#+# #+#    #+# #+#     #+# #+#       #+# #+#
     ########### ###    ####  ########  ###     ### ###       ### ##########
     */
-    if (gameState && me && stories.length && !gameState.roundTransition) {
+    if (gameState && me && stories.length && (gameState.roundWinner || !gameState.roundTransition)) {
         // Vertical movement
         if (keys.w && !keys.s) yVel -= 5
         else if (keys.s && !keys.w) yVel += 5
