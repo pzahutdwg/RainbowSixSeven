@@ -540,6 +540,7 @@ export default class Match {
 
     nextRound() {
         this.roundTransitionTimeout = null
+        this.roundDone = false
         this.roundTransition = false
         this.roundNumber++
         this.roundWinner = null
@@ -579,7 +580,6 @@ export default class Match {
         const allBombs = this.stories.flatMap(story => story.bombs)
         const siteGroups = [...new Set(allBombs.map(bomb => bomb.siteGroup))]
         this.currentSiteGroup = siteGroups[Math.floor(Math.random() * siteGroups.length)]!
-        console.log(this.team1)
         this.team1[0]!.hasDefuser = true
         this.players.forEach(p => this.spawnPlayer(p))
         this.startRoundTimer()
@@ -623,7 +623,6 @@ export default class Match {
                 : Math.max(this.team1Points, this.team2Points) >= this.firstTo
 
             if (matchIsOver) {
-                console.log(this)
                 this.winner = this[winningTeam][0]!
                 this.end()
                 return
@@ -946,10 +945,10 @@ export default class Match {
             timeCreated: this.timeCreated,
 
             id: this.id,
-            defuserDropped: this.defuserZ === player.z ? this.defuserDropped : false,
-            defuserX: this.defuserZ === player.z ? this.defuserX : 0,
-            defuserY: this.defuserZ === player.z ? this.defuserY : 0,
-            defuserZ: this.defuserZ === player.z ? this.defuserZ : 0,
+            defuserDropped: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserDropped : false,
+            defuserX: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserX : 0,
+            defuserY: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserY : 0,
+            defuserZ: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserZ : 0,
             defusing: this.defusing,
             disablingDefuser: this.disablingDefuser,
             defuserPlanted: this.defuserPlanted,
@@ -1042,7 +1041,7 @@ function hasLineOfSightToBullet(player: Player, bullet: Bullet, walls: Wall[]): 
 }
 
 // Returns true if there is line of sight from playerA to playerB (ray hits any part of playerB's circle, not just center)
-function hasLineOfSight(playerA: Player, playerB: Player, walls: Wall[]): boolean {
+function hasLineOfSight(playerA: Player, playerB: any, walls: Wall[]): boolean {
     if (playerA === playerB) return true;
     if (playerA.x == null || playerA.y == null || playerB.x == null || playerB.y == null) return false;
     const ax = playerA.x, ay = playerA.y;
