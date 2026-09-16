@@ -49,6 +49,8 @@ export default class Match {
     roundTransitionTime: number = 10 * 1000
     roundTransitionTimeout: NodeJS.Timeout | null = null
 
+    roundDone: boolean = false
+
     bullets: Bullet[] = []
     bulletIterator: number = 0
     stories: Story[] = []
@@ -592,10 +594,10 @@ export default class Match {
     }
 
     resolveRound(winningTeam: 'team1' | 'team2') {
-        if (this.roundTransition || this.winner) return
-        this.roundTransition = true
-        this.roundWinner = winningTeam
+        if (this.roundTransition || this.winner || this.roundDone) return
         this.roundsCompleted++
+        this.roundDone = true
+        this.roundWinner = winningTeam
 
         if (winningTeam == 'team1') this.team1Points++
         else this.team2Points++
@@ -612,20 +614,25 @@ export default class Match {
             this.overtimeWins = 1
         }
 
-        const matchIsOver = this.overtime
-            ? this.overtimeWins >= 2
-            : Math.max(this.team1Points, this.team2Points) >= this.firstTo
 
-        if (matchIsOver) {
-            console.log(this)
-            this.winner = this[winningTeam][0]!
-            this.end()
-            return
-        }
+        setTimeout(() => {
+            this.roundTransition = true
 
-        if (this.roundsCompleted % 2 == 0) this.switchTeams()
+            const matchIsOver = this.overtime
+                ? this.overtimeWins >= 2
+                : Math.max(this.team1Points, this.team2Points) >= this.firstTo
 
-        this.roundTransitionTimeout = setTimeout(() => this.nextRound(), this.roundTransitionTime)
+            if (matchIsOver) {
+                console.log(this)
+                this.winner = this[winningTeam][0]!
+                this.end()
+                return
+            }
+
+            if (this.roundsCompleted % 2 == 0) this.switchTeams()
+
+            this.roundTransitionTimeout = setTimeout(() => this.nextRound(), this.roundTransitionTime)
+        }, 5000)
     }
 
     end() {
