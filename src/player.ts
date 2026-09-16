@@ -92,7 +92,7 @@ export default class Player {
     */
     setupListeners() {
         this.socket.on('chooseOp', (opName) => {
-            if (this.match && (this.match.waiting || this.match.roundTransition))
+            if (this.match && (!this.inGame || this.match.roundTransition))
                 this.operator = assignOperatorByName(opName)
         })
 

@@ -593,6 +593,7 @@ export default class Match {
 
     resolveRound(winningTeam: 'team1' | 'team2') {
         if (this.roundTransition || this.winner) return
+        this.roundTransition = true
         this.roundWinner = winningTeam
         this.roundsCompleted++
 
@@ -624,10 +625,7 @@ export default class Match {
 
         if (this.roundsCompleted % 2 == 0) this.switchTeams()
 
-        setTimeout(() => {
-            this.roundTransition = true
-            this.roundTransitionTimeout = setTimeout(() => this.nextRound(), this.roundTransitionTime)
-        }, 5 * 1000)
+        this.roundTransitionTimeout = setTimeout(() => this.nextRound(), this.roundTransitionTime)
     }
 
     end() {
@@ -944,7 +942,7 @@ export default class Match {
             defuserDropped: this.defuserZ === player.z ? this.defuserDropped : false,
             defuserX: this.defuserZ === player.z ? this.defuserX : 0,
             defuserY: this.defuserZ === player.z ? this.defuserY : 0,
-            defuserZ: this.defuserZ === player.z ?this.defuserZ : 0,
+            defuserZ: this.defuserZ === player.z ? this.defuserZ : 0,
             defusing: this.defusing,
             disablingDefuser: this.disablingDefuser,
             defuserPlanted: this.defuserPlanted,

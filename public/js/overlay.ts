@@ -63,11 +63,12 @@ function drawTop(gameState: GameState) {
     if (gameState.winCondition !== 'FFA') {
 
         ctx.font = 'bold 15px sans-serif'
+        ctx.fillStyle = 'white'
         ctx.fillText(`ROUND ${gameState.roundNumber}`, canvas.width / 2, 50)
 
         ctx.font = 'bold 28px sans-serif'
 
-        if (gameState.roundTransition && gameState.roundWinner) {
+        if (gameState.roundWinner) {
 
             ctx.font = 'bold 40px sans-serif'
             if (gameState?.teamsSwitched) {
