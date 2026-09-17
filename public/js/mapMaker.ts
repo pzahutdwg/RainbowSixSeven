@@ -46,6 +46,7 @@ const mouse = new Mouse(document)
 
 const placeType = document.getElementById('placeType') as HTMLSelectElement
 const destructibleWalls = document.getElementById('destructibleWalls') as HTMLInputElement
+const ssMode = document.getElementById('ss') as HTMLInputElement
 
 let dragging = false
 let dragStartX: number | null = null
@@ -177,6 +178,8 @@ floor.addEventListener('change', () => {
 if (!Number.isFinite(showingFloor) || showingFloor > stories.length || showingFloor <= 0) showingFloor = 0; floor.value = '0'
 
 function show(type: string) {
+    if (ssMode.checked && !['wall', 'floorArea', 'bomb'].includes(type)) return false
+
     return showOnly.value == type || showOnly.value == 'all' ||
         (showOnly.value == 'nonBomb' && ['wall', 'floorArea', 'spawnArea', 'floorLink'].some(v => v == type))
 }
@@ -553,7 +556,7 @@ function main() {
     ctx.lineWidth = 1;
 
     // Black grid lines
-    if (!outlineMode.checked) {
+    if (!outlineMode.checked && !ssMode.checked) {
         for (let x = -offsetX; x <= canvas.width; x += scaledGridSize) {
             ctx.beginPath();
             ctx.moveTo(x, 0);

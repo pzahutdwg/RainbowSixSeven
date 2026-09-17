@@ -13,7 +13,28 @@ const castleImg = new Image()
 castleImg.src = '/img/icons/castle.png'
 
 export default function drawHUD(selectedScreen: string, gameState: GameState) {
-    if (gameState.roundTransition) {
+    if (true) { //! CHANGE LATER
+        // if (gameState.roundTransition) {
+
+        ctx.fillStyle = '#405684'
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+        ctx.textAlign = 'right'
+        ctx.textBaseline = 'middle'
+        ctx.font = 'bold 30px sans-serif'
+        ctx.fillStyle = 'white'
+
+        let y = canvas.height / 8
+        ctx.fillText('LOCATIONS', canvas.width / 8, y)
+        ctx.fillText('OPERATORS', canvas.width / 4, y)
+        ctx.fillText('LOADOUT', canvas.width * (3 / 8), y)
+        ctx.fillText('READY', canvas.width / 2, y)
+
+        ctx.strokeStyle = '#8f8f8f'
+        ctx.beginPath()
+        ctx.moveTo(canvas.width / 8 - 100, y + 25)
+        ctx.lineTo(canvas.width / 2 - 50, y + 25)
+        ctx.stroke()
 
         switch (selectedScreen) {
             case 'locations':
@@ -156,7 +177,12 @@ function drawTop(gameState: GameState) {
 */
 
 function drawLocationsScreen() {
+    ctx.fillStyle = 'white'
+    ctx.font = 'bold 20px sans-serif'
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
 
+    ctx.fillText('SELECT SPAWN LOCATION', 50, canvas.height / 5)
 }
 
 function drawOperatorsScreen() {

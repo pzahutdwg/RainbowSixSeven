@@ -70,7 +70,7 @@ export default class Match {
     bombDefuseTimeout: NodeJS.Timeout | null = null
     defuserPlanted: boolean = false
 
-    matchTime: number = 120 * 1000 // Time before the defuser must be planted
+    matchTime: number = 60 * 60 * 1000 // Time before the defuser must be planted
     matchTimeout: NodeJS.Timeout | null = null
     timeUp: boolean = false
 
