@@ -13,6 +13,7 @@ import HydratedStory from "../../shared/hydratedStory.js";
 import Story from "../../shared/story.js";
 import Timer from "./timer.js";
 import drawHUD from "./overlay.js";
+import Mouse from "./mouse.js";
 
 export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -30,6 +31,8 @@ export let bullets: Bullet[] = []
 export let stories: HydratedStory[] = []
 
 let alerted = false //! Change later
+
+export const mouse = new Mouse(document)
 
 socket.emit('noReceive')
 
