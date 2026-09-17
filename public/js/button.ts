@@ -1,5 +1,7 @@
 import { mouse } from "./main.js"
-import { ctx } from "./main.js"
+
+const canvas = document.getElementById('canvas') as HTMLCanvasElement
+const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
 
 export function defaultDraw(button: Button) {
     ctx.fillStyle = button.backgroundColor
@@ -11,8 +13,6 @@ export function defaultDraw(button: Button) {
     ctx.font = 'bold 16px sans-serif'
     ctx.fillText(button.text, button.x + button.width / 2, button.y + button.height / 2)
 }
-
-type Pointer = () => {}
 
 export default class Button {
     x: number
@@ -26,17 +26,17 @@ export default class Button {
 
     mouseHovering: boolean = false
 
-    onClick: Pointer
-    draw: Pointer
-    hoverDraw: Pointer
+    onClick: any
+    draw: any
+    hoverDraw: any
 
     constructor(
         x: number, y: number, width: number, height: number,
         text: string, textColor: string,
         backgroundColor: string,
-        onClick: Pointer,
-        draw: Pointer,
-        hoverDraw: Pointer
+        onClick: any,
+        draw: any,
+        hoverDraw: any
     ) {
         this.x = x
         this.y = y
@@ -52,8 +52,10 @@ export default class Button {
     }
 
     update() {
-        if (mouse.x >= this.x && mouse.x <= this.width && mouse.y >= this.y && mouse.y <= this.height) this.mouseHovering = true
-        if (this.mouseHovering && mouse.click) this.onClick()
+        if (mouse.x >= this.x && mouse.x <= this.x + this.width && mouse.y >= this.y && mouse.y <= this.y + this.height) this.mouseHovering = true
+        else this.mouseHovering = false
+
+        if (this.mouseHovering && mouse.left) this.onClick()
 
         if (this.mouseHovering) this.hoverDraw(); else this.draw()
     }

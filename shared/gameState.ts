@@ -32,4 +32,5 @@ export default interface GameState {
     teamSwitchRequests: Array<{ id: number, username: string }>
     teamsSwitched: boolean
     winCondition: string
+    mapInfo: any
 }

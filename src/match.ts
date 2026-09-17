@@ -61,6 +61,8 @@ export default class Match {
     defuserY: number = 0
     defuserZ: number = 0
 
+    mapInfo: any = ''
+
     plantDefuserTime: number = 7.5 * 1000 // Time it takes to plant the defuser
     defusing: boolean = false
     plantDefuserTimeout: NodeJS.Timeout | null = null
@@ -855,6 +857,8 @@ export default class Match {
             const raw = fs.readFileSync(filePath, 'utf8')
             const map = JSON.parse(raw)
 
+            this.mapInfo = map.mapInfo
+
             // IMPORTANT
             this.stories = map.stories
 
@@ -969,7 +973,8 @@ export default class Match {
                 .filter((p): p is Player => p != undefined)
                 .map(p => ({ id: p.id, username: p.username })),
             teamsSwitched: this.teamsSwitched,
-            winCondition: this.winCondition
+            winCondition: this.winCondition,
+            mapInfo: this.mapInfo
         }
     }
 

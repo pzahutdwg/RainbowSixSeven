@@ -1,9 +1,11 @@
 import { randomBytes } from "node:crypto"
 import GameState from "../../shared/gameState.js"
 import Button, { defaultDraw } from "./button.js"
-import { canvas, ctx } from "./main.js"
 import { me } from "./requirements.js"
 import Timer from "./timer.js"
+
+const canvas = document.getElementById('canvas') as HTMLCanvasElement
+const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
 
 export let defuseTimer: Timer | null = null
 export let matchTimer: Timer | null = null
@@ -179,7 +181,9 @@ function drawTop(gameState: GameState) {
 */
 
 // Buttons
-const randomButton = new Button(50, canvas.height / 4, canvas.width / 3, 50, 'RANDOM', 'white', '#08080864', () => { }, defaultDraw(this), defaultDraw(this))
+const randomButton = new Button(50, 210, 300, 50, 'RANDOM', 'white', '#08080864', () => { console.log('click') }, () => { }, () => { })
+randomButton.draw = () => { defaultDraw(randomButton); randomButton.backgroundColor = '#08080864' }
+randomButton.hoverDraw = () => { (defaultDraw(randomButton)); randomButton.backgroundColor = '#69686864' }
 
 function drawLocationsScreen() {
     ctx.fillStyle = 'white'
@@ -188,6 +192,9 @@ function drawLocationsScreen() {
     ctx.textBaseline = 'middle'
 
     ctx.fillText('SELECT SPAWN LOCATION', 50, canvas.height / 5)
+
+    randomButton.update()
+    randomButton.draw()
 }
 
 function drawOperatorsScreen() {
