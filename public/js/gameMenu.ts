@@ -1,3 +1,12 @@
+const menu = document.getElementById('gameMenu') as HTMLDivElement
+
+function showMenu() {
+    menu.style.display = 'block'
+}
+function hideMenu() {
+    menu.style.display = 'none'
+}
+
 const spawnButtons = document.querySelectorAll('#spawns button')
 const screens = document.querySelectorAll('.screen')
 const selectors = document.querySelectorAll('.selector')

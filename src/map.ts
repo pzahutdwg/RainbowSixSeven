@@ -3,12 +3,12 @@ import Story from "./story.js"
 export default class Map {
     name: string
     stories: Story[]
-    siteGroups: any[] = []
+    mapInfo: MapInfo
 
-    constructor(name: string, stories: Story[], siteGroups: any[]) {
+    constructor(name: string, stories: Story[], mapInfo: MapInfo) {
         this.name = name
         this.stories = stories
-        this.siteGroups = siteGroups
+        this.mapInfo = mapInfo
     }
 }
 

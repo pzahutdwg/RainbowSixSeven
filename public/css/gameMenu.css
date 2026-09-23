@@ -8,6 +8,10 @@
     ###     ########  ###             ###            ###       ### ###     ### ########### ###    ####
 */
 
+#gameMenu {
+    display: none;
+}
+
 body {
     background-color: rgb(111, 111, 136);
     font-family: sans-serif;
