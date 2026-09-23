@@ -26,3 +26,9 @@ export interface DefuseArea {
     radius: number
     for: string
 }
+
+export interface MapInfo {
+    attackerSpawns: string[]
+    siteGroups: string[]
+    name: string
+}

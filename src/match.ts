@@ -49,6 +49,8 @@ export default class Match {
     roundTransitionTime: number = 10 * 1000
     roundTransitionTimeout: NodeJS.Timeout | null = null
 
+    roundDone: boolean = false
+
     bullets: Bullet[] = []
     bulletIterator: number = 0
     stories: Story[] = []
@@ -59,6 +61,8 @@ export default class Match {
     defuserY: number = 0
     defuserZ: number = 0
 
+    mapInfo: any = ''
+
     plantDefuserTime: number = 7.5 * 1000 // Time it takes to plant the defuser
     defusing: boolean = false
     plantDefuserTimeout: NodeJS.Timeout | null = null
@@ -68,7 +72,7 @@ export default class Match {
     bombDefuseTimeout: NodeJS.Timeout | null = null
     defuserPlanted: boolean = false
 
-    matchTime: number = 120 * 1000 // Time before the defuser must be planted
+    matchTime: number = 60 * 60 * 1000 // Time before the defuser must be planted
     matchTimeout: NodeJS.Timeout | null = null
     timeUp: boolean = false
 
@@ -538,6 +542,7 @@ export default class Match {
 
     nextRound() {
         this.roundTransitionTimeout = null
+        this.roundDone = false
         this.roundTransition = false
         this.roundNumber++
         this.roundWinner = null
@@ -591,11 +596,10 @@ export default class Match {
     }
 
     resolveRound(winningTeam: 'team1' | 'team2') {
-        if (this.roundTransition || this.winner) return
-
-        this.roundTransition = true
-        this.roundWinner = winningTeam
+        if (this.roundTransition || this.winner || this.roundDone) return
         this.roundsCompleted++
+        this.roundDone = true
+        this.roundWinner = winningTeam
 
         if (winningTeam == 'team1') this.team1Points++
         else this.team2Points++
@@ -612,18 +616,25 @@ export default class Match {
             this.overtimeWins = 1
         }
 
-        const matchIsOver = this.overtime
-            ? this.overtimeWins >= 2
-            : Math.max(this.team1Points, this.team2Points) >= this.firstTo
 
-        if (matchIsOver) {
-            this.winner = this[winningTeam][0]!
-            this.end()
-            return
-        }
+        setTimeout(() => {
+            this.roundWinner = null
+            this.roundTransition = true
 
-        if (this.roundsCompleted % 2 == 0) this.switchTeams()
-        this.roundTransitionTimeout = setTimeout(() => this.nextRound(), this.roundTransitionTime)
+            const matchIsOver = this.overtime
+                ? this.overtimeWins >= 2
+                : Math.max(this.team1Points, this.team2Points) >= this.firstTo
+
+            if (matchIsOver) {
+                this.winner = this[winningTeam][0]!
+                this.end()
+                return
+            }
+
+            if (this.roundsCompleted % 2 == 0) this.switchTeams()
+
+            this.roundTransitionTimeout = setTimeout(() => this.nextRound(), this.roundTransitionTime)
+        }, 5000)
     }
 
     end() {
@@ -847,6 +858,8 @@ export default class Match {
             const raw = fs.readFileSync(filePath, 'utf8')
             const map = JSON.parse(raw)
 
+            this.mapInfo = map.mapInfo
+
             // IMPORTANT
             this.stories = map.stories
 
@@ -937,10 +950,10 @@ export default class Match {
             timeCreated: this.timeCreated,
 
             id: this.id,
-            defuserDropped: this.defuserZ == player.z ? this.defuserDropped : false,
-            defuserX: this.defuserX,
-            defuserY: this.defuserY,
-            defuserZ: this.defuserZ,
+            defuserDropped: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserDropped : false,
+            defuserX: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserX : 0,
+            defuserY: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserY : 0,
+            defuserZ: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserZ : -1,
             defusing: this.defusing,
             disablingDefuser: this.disablingDefuser,
             defuserPlanted: this.defuserPlanted,
@@ -961,7 +974,8 @@ export default class Match {
                 .filter((p): p is Player => p != undefined)
                 .map(p => ({ id: p.id, username: p.username })),
             teamsSwitched: this.teamsSwitched,
-            winCondition: this.winCondition
+            winCondition: this.winCondition,
+            mapInfo: this.mapInfo
         }
     }
 
@@ -1033,7 +1047,7 @@ function hasLineOfSightToBullet(player: Player, bullet: Bullet, walls: Wall[]): 
 }
 
 // Returns true if there is line of sight from playerA to playerB (ray hits any part of playerB's circle, not just center)
-function hasLineOfSight(playerA: Player, playerB: Player, walls: Wall[]): boolean {
+function hasLineOfSight(playerA: Player, playerB: any, walls: Wall[]): boolean {
     if (playerA === playerB) return true;
     if (playerA.x == null || playerA.y == null || playerB.x == null || playerB.y == null) return false;
     const ax = playerA.x, ay = playerA.y;
