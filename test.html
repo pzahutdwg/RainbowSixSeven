@@ -5,26 +5,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
+    <link rel="stylesheet" href="./test.css">
 </head>
 
 <body>
 
     <div id="menu-select">
-        <p id="locations-select">Locations</p>
-        <p id="operators-select" class="middle-menu">Operators</p>
-        <p id="loadout-select" class="middle-menu">Loadout</p>
-        <p id="ready-select">Ready</p>
+        <p id="locations-select" class="selected selector">LOCATIONS</p>
+        <p id="operators-select" class="middle-menu selector">OPERATORS</p>
+        <p id="loadout-select" class="middle-menu selector">LOADOUT</p>
+        <p id="ready-select selector">READY</p>
     </div>
 
-    <div id="locations-screen">
-        <div id="spawns"></div>
+    <div id="locations-screen" class="screen">
+        <div id="spawns">
+            <p>SELECT SPAWN LOCATION</p>
+            <button id="random">RANDOM</button>
+            <button id="random">RANDOM</button>
+            <button id="random">RANDOM</button>
+            <button id="random">RANDOM</button>
+        </div>
         <div id="map-previews">
             <div id="spawn-circles"></div>
         </div>
         <div id="sites-located"></div>
     </div>
 
-    <div id="operators-screen">
+    <div id="operators-screen" class="hidden screen">
         <div id="operators"></div>
 
         <div id="operator-preview">
@@ -81,10 +88,17 @@
     </div>
 
     <div id="bottom">
-        <div id="team-loadout-button"></div>
-        <div id="pick-up-defuser"></div>
+        <div id="team-loadout-button">
+            <p>SHOW TEAM LOADOUT & DETAILS</p>
+        </div>
+
+        <div id="pick-up-defuser">
+            <p>PICK UP THE DEFUSER</p>
+        </div>
     </div>
 
 </body>
+
+<script src="./test.js" type="module"></script>
 
 </html>
