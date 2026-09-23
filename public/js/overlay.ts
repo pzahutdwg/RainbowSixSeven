@@ -17,47 +17,10 @@ const castleImg = new Image()
 castleImg.src = '/img/icons/castle.png'
 
 export default function drawHUD(selectedScreen: string, gameState: GameState) {
-    if (true) { //! CHANGE LATER
-        // if (gameState.roundTransition) {
+    if (gameState.roundTransition) {
 
         ctx.fillStyle = '#405684'
         ctx.fillRect(0, 0, canvas.width, canvas.height)
-
-        ctx.textAlign = 'right'
-        ctx.textBaseline = 'middle'
-        ctx.font = 'bold 30px sans-serif'
-        ctx.fillStyle = 'white'
-
-        let y = canvas.height / 8
-        ctx.fillText('LOCATIONS', canvas.width / 8, y)
-        ctx.fillText('OPERATORS', canvas.width / 4, y)
-        ctx.fillText('LOADOUT', canvas.width * (3 / 8), y)
-        ctx.fillText('READY', canvas.width / 2, y)
-
-        ctx.strokeStyle = '#8f8f8f'
-        ctx.beginPath()
-        ctx.moveTo(canvas.width / 8 - 100, y + 25)
-        ctx.lineTo(canvas.width / 2 - 50, y + 25)
-        ctx.stroke()
-
-        switch (selectedScreen) {
-            case 'locations':
-                drawLocationsScreen()
-                break
-            case 'operators':
-                drawOperatorsScreen()
-                break
-            case 'loadout':
-                drawLoadoutScreen()
-                break
-            case 'ready':
-                drawReadyScreen()
-                break
-            default:
-                drawLocationsScreen()
-                break
-
-        }
     }
 
     drawTop(gameState)
@@ -106,7 +69,7 @@ function drawTop(gameState: GameState) {
 
             ctx.font = 'bold 50px sans-serif'
             ctx.fillStyle = '#ffffff'
-            ctx.fillText(`${gameState.roundWinner == me.team ? 'WON' : 'LOST'}  ROUND ${gameState.roundsCompleted}`, canvas.width / 2, canvas.height / 2)
+            ctx.fillText(`${gameState.roundWinner == me.team ? 'WON' : 'LOST'} ROUND ${gameState.roundsCompleted}`, canvas.width / 2, canvas.height / 2)
         }
 
         // Draw player boxes
@@ -167,44 +130,5 @@ function drawTop(gameState: GameState) {
     ctx.fillStyle = 'white'
     ctx.fillText(`${gameState.teamsSwitched ? gameState.team2Points : gameState.team1Points}`, canvas.width / 2 - 75, 25)
     ctx.fillText(`${gameState.teamsSwitched ? gameState.team1Points : gameState.team2Points}`, canvas.width / 2 + 75, 25)
-
-}
-
-/*
- ::::::::   ::::::::  :::::::::  :::::::::: :::::::::: ::::    :::  ::::::::
-:+:    :+: :+:    :+: :+:    :+: :+:        :+:        :+:+:   :+: :+:    :+:
-+:+        +:+        +:+    +:+ +:+        +:+        :+:+:+  +:+ +:+
-+#++:++#++ +#+        +#++:++#:  +#++:++#   +#++:++#   +#+ +:+ +#+ +#++:++#++
-       +#+ +#+        +#+    +#+ +#+        +#+        +#+  +#+#+#        +#+
-#+#    #+# #+#    #+# #+#    #+# #+#        #+#        #+#   #+#+# #+#    #+#
- ########   ########  ###    ### ########## ########## ###    ####  ########
-*/
-
-// Buttons
-const randomButton = new Button(50, 210, 300, 50, 'RANDOM', 'white', '#08080864', () => { console.log('click') }, () => { }, () => { })
-randomButton.draw = () => { defaultDraw(randomButton); randomButton.backgroundColor = '#08080864' }
-randomButton.hoverDraw = () => { (defaultDraw(randomButton)); randomButton.backgroundColor = '#69686864' }
-
-function drawLocationsScreen() {
-    ctx.fillStyle = 'white'
-    ctx.font = 'bold 20px sans-serif'
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'middle'
-
-    ctx.fillText('SELECT SPAWN LOCATION', 50, canvas.height / 5)
-
-    randomButton.update()
-    randomButton.draw()
-}
-
-function drawOperatorsScreen() {
-
-}
-
-function drawLoadoutScreen() {
-
-}
-
-function drawReadyScreen() {
 
 }

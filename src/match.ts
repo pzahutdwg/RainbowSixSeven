@@ -618,6 +618,7 @@ export default class Match {
 
 
         setTimeout(() => {
+            this.roundWinner = null
             this.roundTransition = true
 
             const matchIsOver = this.overtime
@@ -952,7 +953,7 @@ export default class Match {
             defuserDropped: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserDropped : false,
             defuserX: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserX : 0,
             defuserY: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserY : 0,
-            defuserZ: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserZ : 0,
+            defuserZ: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserZ : -1,
             defusing: this.defusing,
             disablingDefuser: this.disablingDefuser,
             defuserPlanted: this.defuserPlanted,
