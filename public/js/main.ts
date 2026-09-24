@@ -286,7 +286,7 @@ function main() {
         for (let bomb of stories[meObj!.z]!.bombs) bomb.draw(MainCamera)
         for (let wall of stories[meObj!.z]!.walls) wall.draw(MainCamera)
         for (let bullet of bullets) bullet.draw(MainCamera)
-        for (let player of players) player.draw(MainCamera)
+        for (let player of players) if (player.z == me.z) player.draw(MainCamera)
 
         for (let i = 0; i < stories.length; i++) {
             if (i <= meObj!.z) continue

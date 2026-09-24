@@ -933,8 +933,7 @@ export default class Match {
             ) ||
             (
                 this.winCondition !== 'FFA' &&
-                target.team === player.team &&
-                player.z === target.z
+                target.team === player.team
             )
         ).map(p => p.serialize())
 
