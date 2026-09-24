@@ -1,6 +1,4 @@
-import { randomBytes } from "node:crypto"
 import GameState from "../../shared/gameState.js"
-import Button, { defaultDraw } from "./button.js"
 import { me } from "./requirements.js"
 import Timer from "./timer.js"
 

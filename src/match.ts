@@ -933,8 +933,7 @@ export default class Match {
             ) ||
             (
                 this.winCondition !== 'FFA' &&
-                target.team === player.team &&
-                player.z === target.z
+                target.team === player.team
             )
         ).map(p => p.serialize())
 
@@ -950,10 +949,10 @@ export default class Match {
             timeCreated: this.timeCreated,
 
             id: this.id,
-            defuserDropped: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserDropped : false,
-            defuserX: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserX : 0,
-            defuserY: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserY : 0,
-            defuserZ: this.defuserZ === player.z && (hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserZ : -1,
+            defuserDropped: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserDropped : false,
+            defuserX: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserX : 0,
+            defuserY: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserY : 0,
+            defuserZ: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserZ : -1,
             defusing: this.defusing,
             disablingDefuser: this.disablingDefuser,
             defuserPlanted: this.defuserPlanted,
