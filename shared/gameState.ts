@@ -5,6 +5,7 @@ import Bomb from "../src/bomb.js"
 import FloorArea from "../src/floorArea.js"
 import PlayerInfo from './playerInfo.js'
 import Story from './story.js'
+import { MapInfo } from './info.js'
 
 export default interface GameState {
     creator: string | number
@@ -32,5 +33,5 @@ export default interface GameState {
     teamSwitchRequests: Array<{ id: number, username: string }>
     teamsSwitched: boolean
     winCondition: string
-    mapInfo: any
+    mapInfo: MapInfo
 }

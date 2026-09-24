@@ -1,4 +1,5 @@
 import GameState from "../../shared/gameState.js"
+import { hideMenu, showMenu } from "./gameMenu.js"
 import { me } from "./requirements.js"
 import Timer from "./timer.js"
 
@@ -16,10 +17,10 @@ castleImg.src = '/img/icons/castle.png'
 
 export default function drawHUD(selectedScreen: string, gameState: GameState) {
     if (gameState.roundTransition) {
-
         ctx.fillStyle = '#405684'
         ctx.fillRect(0, 0, canvas.width, canvas.height)
-    }
+        showMenu()
+    } else { hideMenu() }
 
     drawTop(gameState)
 }
