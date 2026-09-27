@@ -4,8 +4,6 @@ import path from 'path'
 import { matches, sendMatches } from "../index.js"
 import Bullet, { SerializedBullet } from "./bullet.js"
 import Config from "./config.js"
-import { Rifle } from "./gun.js"
-import { assignOperatorByName, Guy, Operator, operatorOptions } from "./operator.js"
 import Player, { circleIntersectsRect } from "./player.js"
 import Wall from "./wall.js"
 import Bomb from "./bomb.js"
@@ -13,6 +11,9 @@ import FloorArea from "./floorArea.js"
 import { DefuseArea, SpawnArea } from "./map.js"
 import GameState from "../shared/gameState.js"
 import Story from "./story.js"
+import { assignOperatorByName, Operator } from "./operator.js"
+import { availableMemory } from "process"
+import { availableOperators } from "../shared/info.js"
 
 export default class Match {
     mode: number
@@ -46,7 +47,7 @@ export default class Match {
     roundNumber: number = 1
     roundWinner: 'team1' | 'team2' | null = null
     roundTransition: boolean = false
-    roundTransitionTime: number = 10 * 1000
+    roundTransitionTime: number = 20 * 1000
     roundTransitionTimeout: NodeJS.Timeout | null = null
 
     roundDone: boolean = false
@@ -275,7 +276,7 @@ export default class Match {
 
         player.hasDefuser = false
 
-        player.operator = player.operator || new Guy()
+        player.operator = player.operator || new Operator(availableOperators.find(op => (player.team == 'team1' && op.side == 'Attack') || (player.team == 'team2' && op.side == 'Defense'))!)
         player.operator.setProperties(player)
         player.selectedWeapon = player.primary
         player.primary?.beginRack()
@@ -287,7 +288,7 @@ export default class Match {
     respawnPlayer(player: Player) {
         player.dead = false
         player.hasDefuser = false
-        player.operator = player.operator || new Guy()
+        player.operator = player.operator || new Operator(availableOperators.find(op => (player.team == 'team1' && op.side == 'Attack') || (player.team == 'team2' && op.side == 'Defense'))!)
         player.operator.setProperties(player)
         player.primary?.fillAmmo()
         player.secondary?.fillAmmo()
@@ -572,7 +573,7 @@ export default class Match {
             p.xVel = 0
             p.yVel = 0
             p.hasDefuser = false
-            p.operator = assignOperatorByName(p.operator?.name ?? 'Guy')
+            p.operator = assignOperatorByName(p.team!, p.operator?.name || null)
             p.operator.setProperties(p)
             p.selectedWeapon = p.primary
             p.primary?.beginRack()
@@ -634,7 +635,7 @@ export default class Match {
             if (this.roundsCompleted % 2 == 0) this.switchTeams()
 
             this.roundTransitionTimeout = setTimeout(() => this.nextRound(), this.roundTransitionTime)
-        }, 5000)
+        }, 5 * 1000)
     }
 
     end() {
@@ -974,7 +975,8 @@ export default class Match {
                 .map(p => ({ id: p.id, username: p.username })),
             teamsSwitched: this.teamsSwitched,
             winCondition: this.winCondition,
-            mapInfo: this.mapInfo
+            mapInfo: this.mapInfo,
+            availableOperators: availableOperators
         }
     }
 

@@ -92,8 +92,8 @@ export default class Player {
     */
     setupListeners() {
         this.socket.on('chooseOp', (opName) => {
-            if (this.match && (!this.inGame || this.match.roundTransition))
-                this.operator = assignOperatorByName(opName)
+            if (this.match && this.team && (!this.inGame || this.match.roundTransition))
+                this.operator = assignOperatorByName(this.team, opName)
         })
 
         this.socket.on('requestTeamSwitch', () => {

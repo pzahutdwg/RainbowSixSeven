@@ -27,6 +27,8 @@ const operatorsScreen = document.getElementById('operators-screen') as HTMLDivEl
 
 const spawnsDiv = document.getElementById('spawns') as HTMLDivElement
 
+const opsDiv = document.getElementById('operators') as HTMLDivElement
+
 let selectedSpawn = ''
 
 function hideAll() {
@@ -63,10 +65,17 @@ function showLocationsScreen() {
 }
 
 function showOperatorsScreen() {
-    if (!document.querySelector('#spawns button.selected')) return
+    if (!gameState) return
+    if (!document.querySelector('#spawns button.selected')) return showLocationsScreen()
     hideAll()
     operatorsScreen.classList.remove('hidden')
     operatorsSelector.classList.add('selected')
+
+    for (let op of gameState.availableOperators.filter(operator => (operator.side == 'Attack' && me.team == 'team1') || operator.side == 'Defense' && me.team == 'team2')) {
+        const opBox = document.createElement('div')
+        opBox.id = op.name.toLowerCase().replace(/\s/g, "_")
+        opsDiv.appendChild(opBox)
+    }
 }
 
 locationsSelector.addEventListener('click', () => showLocationsScreen())

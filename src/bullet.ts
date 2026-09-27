@@ -1,5 +1,3 @@
-import { LargeNumberLike } from "crypto";
-import { players } from "../index.js"
 import Player from "./player.js";
 import Gun from "./gun.js";
 import Wall from "./wall.js";
@@ -121,7 +119,9 @@ export default class Bullet {
     direction: number
     velocity: number
 
-    damage: number
+    closeDamage: number
+    farDamage: number
+    maximumEffectiveRange: number
 
     x: number
     y: number
@@ -137,14 +137,16 @@ export default class Bullet {
 
     fromGun: Gun
 
-    constructor(x: number, y: number, z: number, direction: number, velocity: number, damage: number, owner: Player, fromGun: Gun) {
+    constructor(x: number, y: number, z: number, direction: number, velocity: number, closeDamage: number, farDamage: number, maximumEffectiveRange: number, owner: Player, fromGun: Gun) {
         this.x = x
         this.y = y
         this.z = z
         this.lastX = x
         this.lastY = y
 
-        this.damage = damage
+        this.closeDamage = closeDamage
+        this.farDamage = farDamage
+        this.maximumEffectiveRange = maximumEffectiveRange
 
         this.direction = direction
         this.velocity = velocity
@@ -161,7 +163,8 @@ export default class Bullet {
         this.lastX = this.x
         this.lastY = this.y
 
-        this.damage = this.fromGun.calculateDamage(this.lifetime)
+        let damage = this.closeDamage
+        if (this.lifetime * this.velocity > this.maximumEffectiveRange * 45) damage = this.farDamage
 
         this.x += Math.cos(this.direction) * this.velocity
         this.y += Math.sin(this.direction) * this.velocity
@@ -171,7 +174,7 @@ export default class Bullet {
 
             if (intersectsPlayer(player, this.toSegment())) {
 
-                player.health -= this.damage
+                player.health -= damage
                 if (player.health <= 0) player.deaths++; this.owner.kills++
                 return this.remove()
 

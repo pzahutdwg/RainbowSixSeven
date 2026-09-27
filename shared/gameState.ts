@@ -5,7 +5,7 @@ import Bomb from "../src/bomb.js"
 import FloorArea from "../src/floorArea.js"
 import PlayerInfo from './playerInfo.js'
 import Story from './story.js'
-import { MapInfo } from './info.js'
+import { MapInfo, OperatorInfo } from './info.js'
 
 export default interface GameState {
     creator: string | number
@@ -34,4 +34,5 @@ export default interface GameState {
     teamsSwitched: boolean
     winCondition: string
     mapInfo: MapInfo
+    availableOperators: OperatorInfo[]
 }

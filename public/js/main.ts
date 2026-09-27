@@ -105,8 +105,8 @@ socket.on('gameState', (state: GameState) => {
                     clientGun.reloadTime = serializedGun.reloadTime
                     clientGun.racking = serializedGun.racking
                     clientGun.rackTime = serializedGun.rackTime
-                    if (!clientGun.image.src.includes(`${serializedGun.name.toLowerCase()}.png`)) {
-                        clientGun.image.src = `./img/guns/${serializedGun.name.toLowerCase()}.png`
+                    if (!clientGun.image.src.includes(`${serializedGun.name.toLowerCase().replace(/\s/g, "_")}.png`)) {
+                        clientGun.image.src = `./img/guns/${serializedGun.name.toLowerCase().replace(/\s/g, "_")}.png`
                     }
                 }
             }
@@ -368,8 +368,8 @@ function main() {
         ctx.fillRect(canvas.width - 150, canvas.height - 150, 100, 100)
 
         ctx.imageSmoothingEnabled = false
-        ctx.drawImage(meObj!.primary!.image, canvas.width - 253, canvas.height - 148, 96, 96)
-        ctx.drawImage(meObj!.secondary!.image, canvas.width - 148, canvas.height - 148, 96, 96)
+        ctx.drawImage(meObj!.primary!.image, canvas.width - 253, canvas.height - 148, 96, 96 / meObj!.primary!.image.height)
+        ctx.drawImage(meObj!.secondary!.image, canvas.width - 148, canvas.height - 148, 96, 96 / meObj!.secondary!.image.height)
         ctx.imageSmoothingEnabled = true
 
         ctx.fillStyle = '#00000075'
