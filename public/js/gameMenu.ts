@@ -1,5 +1,5 @@
 import { canvas, gameState } from "./main.js"
-import { me } from "./requirements.js"
+import { me, socket } from "./requirements.js"
 
 const menu = document.getElementById('gameMenu') as HTMLDivElement
 
@@ -30,6 +30,7 @@ const spawnsDiv = document.getElementById('spawns') as HTMLDivElement
 const opsDiv = document.getElementById('operators') as HTMLDivElement
 
 let selectedSpawn = ''
+let selectedOp = ''
 
 function hideAll() {
     screens.forEach(el => (el as HTMLDivElement).classList.add('hidden'))
@@ -71,9 +72,17 @@ function showOperatorsScreen() {
     operatorsScreen.classList.remove('hidden')
     operatorsSelector.classList.add('selected')
 
+    opsDiv.innerHTML = ''
+
     for (let op of gameState.availableOperators.filter(operator => (operator.side == 'Attack' && me.team == 'team1') || operator.side == 'Defense' && me.team == 'team2')) {
         const opBox = document.createElement('div')
-        opBox.id = op.name.toLowerCase().replace(/\s/g, "_")
+        opBox.id = op.name
+        opBox.style.backgroundImage = `url("img/icons/operators/${op.name.toLowerCase().replace(/\s/g, "_")}.png")`
+        opBox.classList.add('operatorIcon')
+
+        const opName = document.createElement('p')
+        opName.innerText = op.name
+        opBox.appendChild(opName)
         opsDiv.appendChild(opBox)
     }
 }
@@ -97,3 +106,22 @@ function selectSpawnButton(el: HTMLButtonElement) {
 
     showOperatorsScreen()
 }
+
+opsDiv.addEventListener('click', e => {
+    const target = e.target as HTMLElement
+
+    if (!(target instanceof HTMLDivElement)) return
+
+    selectOperator(target)
+})
+
+function selectOperator(el: HTMLDivElement) {
+    opsDiv.querySelectorAll('div').forEach(el => el.classList.remove('selected'))
+    el.classList.add('selected')
+
+    selectedOp = el.id
+    socket.emit('chooseOp', el.id)
+
+    showOperatorsScreen()
+}
+

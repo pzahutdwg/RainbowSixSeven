@@ -119,6 +119,55 @@ body {
 }
 
 /*
+ ::::::::  :::::::::  :::::::::: :::::::::      ::: ::::::::::: ::::::::  :::::::::   ::::::::
+:+:    :+: :+:    :+: :+:        :+:    :+:   :+: :+:   :+:    :+:    :+: :+:    :+: :+:    :+:
++:+    +:+ +:+    +:+ +:+        +:+    +:+  +:+   +:+  +:+    +:+    +:+ +:+    +:+ +:+
++#+    +:+ +#++:++#+  +#++:++#   +#++:++#:  +#++:++#++: +#+    +#+    +:+ +#++:++#:  +#++:++#++
++#+    +#+ +#+        +#+        +#+    +#+ +#+     +#+ +#+    +#+    +#+ +#+    +#+        +#+
+#+#    #+# #+#        #+#        #+#    #+# #+#     #+# #+#    #+#    #+# #+#    #+# #+#    #+#
+ ########  ###        ########## ###    ### ###     ### ###     ########  ###    ###  ########
+*/
+
+#operators {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 10px;
+
+    height: 75%;
+    width: 50%;
+    overflow: hidden;
+}
+
+.operatorIcon {
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    position: relative;
+    align-items: center;
+    justify-content: center;
+}
+
+.operatorIcon p {
+    align-self: center;
+    justify-self: center;
+    position: absolute;
+    bottom: -1em;
+    opacity: 0;
+    transition: all 100ms ease;
+}
+
+.operatorIcon:hover p {
+    opacity: 1;
+    background: linear-gradient(black, red);
+}
+
+/*
 :::::::::   :::::::: ::::::::::: ::::::::::: ::::::::  ::::    ::::
 :+:    :+: :+:    :+:    :+:         :+:    :+:    :+: +:+:+: :+:+:+
 +:+    +:+ +:+    +:+    +:+         +:+    +:+    +:+ +:+ +:+:+ +:+

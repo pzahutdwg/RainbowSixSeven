@@ -280,23 +280,25 @@ export default class Player {
         if (this.match?.winCondition == 'bomb' && this.match.disabler == this && this.match.disablingDefuser) return
 
         // Vertical movement
-        if (this.keys.w && !this.keys.s) this.yVel -= 5
-        else if (this.keys.s && !this.keys.w) this.yVel += 5
+        if (this.keys.w && !this.keys.s) this.yVel -= 5 - this.operator!.info!.speed! + 1
+        else if (this.keys.s && !this.keys.w) this.yVel += 5 + this.operator!.info!.speed! - 1
         else this.yVel *= 0.8
 
         // Horizontal movement
-        if (this.keys.a && !this.keys.d) this.xVel -= 5
-        else if (this.keys.d && !this.keys.a) this.xVel += 5
+        if (this.keys.a && !this.keys.d) this.xVel -= 5 - this.operator!.info!.speed! + 1
+        else if (this.keys.d && !this.keys.a) this.xVel += 5 + this.operator!.info!.speed! - 1
         else this.xVel *= 0.8
 
         // Remove all velocity if below threshold
         if (Math.abs(this.yVel) <= 0.1) this.yVel = 0
         if (Math.abs(this.xVel) <= 0.1) this.xVel = 0
 
-        this.xVel = this.xVel >= 100 ? 100 : this.xVel
-        this.xVel = this.xVel <= -100 ? -100 : this.xVel
-        this.yVel = this.yVel >= 100 ? 100 : this.yVel
-        this.yVel = this.yVel <= -100 ? -100 : this.yVel
+        let threshold = 100 + (this.operator!.info!.speed! - 1) * 25
+
+        this.xVel = this.xVel >= threshold ? threshold : this.xVel
+        this.xVel = this.xVel <= -threshold ? -threshold : this.xVel
+        this.yVel = this.yVel >= threshold ? threshold : this.yVel
+        this.yVel = this.yVel <= -threshold ? -threshold : this.yVel
 
         // --- Collision and sliding logic ---
         // Assume player is a circle with radius 50 (same as bullet hitbox)

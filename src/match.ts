@@ -47,7 +47,7 @@ export default class Match {
     roundNumber: number = 1
     roundWinner: 'team1' | 'team2' | null = null
     roundTransition: boolean = false
-    roundTransitionTime: number = 20 * 1000
+    roundTransitionTime: number = 20 * 1000 //! Change later
     roundTransitionTimeout: NodeJS.Timeout | null = null
 
     roundDone: boolean = false

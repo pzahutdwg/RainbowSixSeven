@@ -368,8 +368,10 @@ function main() {
         ctx.fillRect(canvas.width - 150, canvas.height - 150, 100, 100)
 
         ctx.imageSmoothingEnabled = false
-        ctx.drawImage(meObj!.primary!.image, canvas.width - 253, canvas.height - 148, 96, 96 / meObj!.primary!.image.height)
-        ctx.drawImage(meObj!.secondary!.image, canvas.width - 148, canvas.height - 148, 96, 96 / meObj!.secondary!.image.height)
+        let primary = meObj!.primary!.image
+        let secondary = meObj!.secondary!.image
+        ctx.drawImage(primary, canvas.width - 253, canvas.height - 148, 96, primary.height * (96 / primary.width))
+        ctx.drawImage(secondary, canvas.width - 148, canvas.height - 148, 96, secondary.height * (96 / secondary.width))
         ctx.imageSmoothingEnabled = true
 
         ctx.fillStyle = '#00000075'
