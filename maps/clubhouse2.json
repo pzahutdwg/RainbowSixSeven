@@ -6270,41 +6270,6 @@
       ],
       "spawnAreas": [
         {
-          "centerX": 3510.428700066245,
-          "centerY": 127.08184936364421,
-          "radius": 309.7532346238945,
-          "team": "team2",
-          "siteGroup": "1f"
-        },
-        {
-          "centerX": 4047.168023190823,
-          "centerY": 29.982410367361013,
-          "radius": 231.87315631675483,
-          "team": "team2",
-          "siteGroup": "1f"
-        },
-        {
-          "centerX": 5835.533362509816,
-          "centerY": -160.31014117020737,
-          "radius": 218.63354300454102,
-          "team": "team2",
-          "siteGroup": "1f"
-        },
-        {
-          "centerX": 6162.629691399802,
-          "centerY": -156.4161372548504,
-          "radius": 218.63354300454102,
-          "team": "team2",
-          "siteGroup": "1f"
-        },
-        {
-          "centerX": 6474.15000462836,
-          "centerY": -142.39772315956526,
-          "radius": 220.96994535375507,
-          "team": "team2",
-          "siteGroup": "1f"
-        },
-        {
           "centerX": 4511.241158546129,
           "centerY": 3905.211078846783,
           "radius": 106.02720481672895,
@@ -6408,6 +6373,41 @@
           "radius": 277.51242086866796,
           "team": "team1",
           "siteGroup": "Shipping Dock"
+        },
+        {
+          "centerX": 3489.6782122544473,
+          "centerY": 111.81126397993887,
+          "radius": 279.9300095533972,
+          "team": "team2",
+          "siteGroup": "Bar/Stage"
+        },
+        {
+          "centerX": 4042.2093978943612,
+          "centerY": 27.234167153650105,
+          "radius": 241.37581791985167,
+          "team": "team2",
+          "siteGroup": "Bar/Stage"
+        },
+        {
+          "centerX": 5813.972753562697,
+          "centerY": -173.54121454989183,
+          "radius": 220.40866952062197,
+          "team": "team2",
+          "siteGroup": "Bar/Stage"
+        },
+        {
+          "centerX": 6155.271335839041,
+          "centerY": -163.0576403502771,
+          "radius": 220.40866952062197,
+          "team": "team2",
+          "siteGroup": "Bar/Stage"
+        },
+        {
+          "centerX": 6487.251185493506,
+          "centerY": -154.90374930613234,
+          "radius": 220.40866952062197,
+          "team": "team2",
+          "siteGroup": "Bar/Stage"
         }
       ],
       "defuseAreas": [
@@ -8702,130 +8702,130 @@
       ],
       "spawnAreas": [
         {
-          "centerX": 3130.193345197534,
-          "centerY": 228.48998188099574,
-          "radius": 234.6254166842068,
+          "centerX": 4196.8959559536925,
+          "centerY": -580.3201416039971,
+          "radius": 293.4897224683923,
           "team": "team2",
-          "siteGroup": "gym/bedroom"
+          "siteGroup": "Master/Gym"
         },
         {
-          "centerX": 3133.176994592817,
-          "centerY": -326.46880564155583,
-          "radius": 206.28074742902254,
+          "centerX": 3723.2224646255495,
+          "centerY": -481.52538484127007,
+          "radius": 139.7907281451362,
           "team": "team2",
-          "siteGroup": "gym/bedroom"
+          "siteGroup": "Master/Gym"
         },
         {
-          "centerX": 4209.2743446163195,
-          "centerY": -568.0487868683708,
-          "radius": 306.4300892111837,
+          "centerX": 3701.5688193076917,
+          "centerY": 80.1160405906711,
+          "radius": 139.7907281451362,
           "team": "team2",
-          "siteGroup": "gym/bedroom"
+          "siteGroup": "Master/Gym"
         },
         {
-          "centerX": 4352.133802385379,
-          "centerY": 204.84224130201812,
-          "radius": 178.8817731838485,
+          "centerX": 4348.471473178699,
+          "centerY": 204.6245011683544,
+          "radius": 188.5114301103158,
           "team": "team2",
-          "siteGroup": "gym/bedroom"
+          "siteGroup": "Master/Gym"
         },
         {
-          "centerX": 3701.6373906459694,
-          "centerY": 73.6496876739019,
-          "radius": 135.1509219744762,
+          "centerX": 3139.9273938757506,
+          "centerY": -334.00992611336227,
+          "radius": 203.39831126634317,
           "team": "team2",
-          "siteGroup": "gym/bedroom"
+          "siteGroup": "Master/Gym"
         },
         {
-          "centerX": 3728.830099396894,
-          "centerY": -483.9474378177772,
-          "radius": 135.1509219744762,
+          "centerX": 3134.513982546286,
+          "centerY": 227.6314993185789,
+          "radius": 229.1120150812999,
           "team": "team2",
-          "siteGroup": "gym/bedroom"
+          "siteGroup": "Master/Gym"
         },
         {
-          "centerX": 5765.809643708445,
-          "centerY": 933.2571921050323,
-          "radius": 166.30849497337067,
+          "centerX": 5719.083367185634,
+          "centerY": -803.7921698185926,
+          "radius": 146.40826306211738,
           "team": "team2",
-          "siteGroup": "cash/servers"
+          "siteGroup": "Cast/CCTV"
         },
         {
-          "centerX": 6124.1217331957305,
-          "centerY": 926.580569319555,
-          "radius": 166.30849497337067,
+          "centerX": 5728.402099807514,
+          "centerY": -581.3074284712144,
+          "radius": 146.40826306211738,
           "team": "team2",
-          "siteGroup": "cash/servers"
+          "siteGroup": "Cast/CCTV"
         },
         {
-          "centerX": 6631.5450648920105,
-          "centerY": 937.7082739620173,
-          "radius": 166.30849497337067,
+          "centerX": 5735.391149273931,
+          "centerY": -348.3391129242218,
+          "radius": 146.40826306211738,
           "team": "team2",
-          "siteGroup": "cash/servers"
+          "siteGroup": "Cast/CCTV"
         },
         {
-          "centerX": 6825.242070883182,
-          "centerY": 494.954857771868,
-          "radius": 147.09890932100598,
+          "centerX": 5728.402099807521,
+          "centerY": -58.29356006821581,
+          "radius": 146.40826306211738,
           "team": "team2",
-          "siteGroup": "cash/servers"
+          "siteGroup": "Cast/CCTV"
         },
         {
-          "centerX": 5768.413166656693,
-          "centerY": 438.4691749597624,
-          "radius": 147.09890932100598,
+          "centerX": 5934.579059066609,
+          "centerY": -26.84283746937183,
+          "radius": 146.40826306211738,
           "team": "team2",
-          "siteGroup": "cash/servers"
+          "siteGroup": "Cast/CCTV"
         },
         {
-          "centerX": 6381.461952127257,
-          "centerY": 95.49263249569827,
-          "radius": 184.26991001205306,
+          "centerX": 6383.043066494572,
+          "centerY": 90.80616188185985,
+          "radius": 181.35351039416628,
           "team": "team2",
-          "siteGroup": "cash/servers"
+          "siteGroup": "Cast/CCTV"
         },
         {
-          "centerX": 5932.461952127263,
-          "centerY": -29.507367504299623,
-          "radius": 144.26991001205397,
+          "centerX": 5770.156416524983,
+          "centerY": 432.74552940747003,
+          "radius": 142.52139646944988,
           "team": "team2",
-          "siteGroup": "cash/servers"
+          "siteGroup": "Cast/CCTV"
         },
         {
-          "centerX": 5730.461952127267,
-          "centerY": -62.507367504299054,
-          "radius": 144.26991001205397,
+          "centerX": 6824.664043547286,
+          "centerY": 490.56223236204795,
+          "radius": 142.52139646944988,
           "team": "team2",
-          "siteGroup": "cash/servers"
+          "siteGroup": "Cast/CCTV"
         },
         {
-          "centerX": 5737.461952127267,
-          "centerY": -348.5073675042943,
-          "radius": 144.26991001205397,
+          "centerX": 6631.350054589507,
+          "centerY": 939.3483866289496,
+          "radius": 161.83163200762056,
           "team": "team2",
-          "siteGroup": "cash/servers"
+          "siteGroup": "Cast/CCTV"
         },
         {
-          "centerX": 5715.461952127267,
-          "centerY": -590.50736750429,
-          "radius": 144.26991001205397,
+          "centerX": 6125.421883489439,
+          "centerY": 920.0381510907791,
+          "radius": 161.83163200762056,
           "team": "team2",
-          "siteGroup": "cash/servers"
+          "siteGroup": "Cast/CCTV"
         },
         {
-          "centerX": 5716.461952127267,
-          "centerY": -802.5073675042864,
-          "radius": 144.26991001205397,
+          "centerX": 5759.814757300078,
+          "centerY": 932.9116414495594,
+          "radius": 161.83163200762056,
           "team": "team2",
-          "siteGroup": "cash/servers"
+          "siteGroup": "Cast/CCTV"
         },
         {
-          "centerX": 6263.461952127258,
-          "centerY": -779.5073675042868,
-          "radius": 144.26991001205397,
+          "centerX": 6255.169391502243,
+          "centerY": -783.7687058441877,
+          "radius": 137.50327992455868,
           "team": "team2",
-          "siteGroup": "cash/servers"
+          "siteGroup": "Cast/CCTV"
         }
       ],
       "defuseAreas": [
@@ -9615,5 +9615,19 @@
       "defuseAreas": [],
       "floorLinks": []
     }
-  ]
+  ],
+  "mapInfo": {
+    "spawns": [
+      "Main Gate",
+      "Shipping Dock",
+      "Warehouse",
+      "Construction Site"
+    ],
+    "sites": [
+      "Bar/Stage",
+      "Cast/CCTV",
+      "Master/Gym"
+    ],
+    "name": "Clubhouse"
+  }
 }

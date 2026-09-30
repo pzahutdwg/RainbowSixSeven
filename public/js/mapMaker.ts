@@ -6,6 +6,7 @@ import Mouse from "./mouse.js"
 import { socket } from "./requirements.js"
 import Wall from "./wall.js"
 import HydratedStory from "../../shared/hydratedStory.js"
+import { MapInfo } from "../../shared/info.js"
 
 const canvas = document.getElementById('canvas') as HTMLCanvasElement
 const ctx = canvas.getContext("2d") as CanvasRenderingContext2D
@@ -47,6 +48,32 @@ const mouse = new Mouse(document)
 const placeType = document.getElementById('placeType') as HTMLSelectElement
 const destructibleWalls = document.getElementById('destructibleWalls') as HTMLInputElement
 const ssMode = document.getElementById('ss') as HTMLInputElement
+
+const infoType = document.getElementById('infoType') as HTMLSelectElement
+const infoName = document.getElementById('mapInfo') as HTMLInputElement
+const addInfoButton = document.getElementById('addInfo') as HTMLButtonElement
+
+let mapInfo: MapInfo = {
+    sites: [],
+    spawns: [],
+    name: ''
+}
+
+addInfoButton.addEventListener('click', () => {
+    switch (infoType.value) {
+        case 'spawn':
+            mapInfo.spawns.push(infoName.value)
+            break
+        case 'siteGroup':
+            mapInfo.sites.push(infoName.value)
+            break
+        case 'name':
+            mapInfo.name = infoName.value
+            break
+    }
+
+    updateGroups()
+})
 
 let dragging = false
 let dragStartX: number | null = null
@@ -103,7 +130,8 @@ const placeColor = document.getElementById('placeColor') as HTMLInputElement
 saveBtn.addEventListener('click', (e) => {
     socket.emit('saveMap', {
         name: saveName.value,
-        stories: stories
+        stories: stories,
+        mapInfo: mapInfo
     },
         (response: { ok: boolean; error?: string }) => {
             if (!response?.ok) {
@@ -134,6 +162,8 @@ socket.on('loadMap', (map: any | null) => {
         return
     }
 
+    mapInfo = map.mapInfo
+
     stories = map.stories.map((story: HydratedStory) => ({
         walls: story.walls.map(wall => hydrateEntity(Wall, wall)),
         floorAreas: story.floorAreas.map(area => hydrateEntity(FloorArea, area)),
@@ -150,6 +180,8 @@ socket.on('loadMap', (map: any | null) => {
 
     showingFloor = 0
     floor.value = '0'
+
+    updateGroups()
 })
 
 const gridColor = document.getElementById('gridColor') as HTMLInputElement
@@ -158,12 +190,28 @@ gridColor.value = 'grey'
 export let outlineMode = document.getElementById('outlineMode') as HTMLInputElement
 
 const siteName = document.getElementById('siteName') as HTMLInputElement
-const siteGroupName = document.getElementById('sites') as HTMLInputElement
+const siteGroupName = document.getElementById('siteGroupName') as HTMLSelectElement
 const showOnly = document.getElementById('showOnly') as HTMLInputElement
 const seeThroughWalls = document.getElementById('seeThroughWalls') as HTMLInputElement
 const floor = document.getElementById('floor') as HTMLInputElement
 const linkTo = document.getElementById('linkTo') as HTMLInputElement
 let showingFloor = (Number(floor.value))
+
+function updateGroups() {
+    siteGroupName.innerHTML = '<option value="none">None</option>'
+    if (mapInfo.spawns.length) for (let spawn of mapInfo.spawns) {
+        let option = document.createElement('option')
+        option.value = spawn
+        option.innerText = spawn
+        siteGroupName.appendChild(option)
+    }
+    if (mapInfo.sites.length) for (let site of mapInfo.sites) {
+        let option = document.createElement('option')
+        option.value = site
+        option.innerText = site
+        siteGroupName.appendChild(option)
+    }
+}
 
 floor.addEventListener('change', () => {
     const value = Number(floor.value)
@@ -204,6 +252,9 @@ document.addEventListener('keydown', (e) => {
             break
         case 'f':
             placeType.value = 'floor area'
+            break
+        case 'a':
+            placeType.value = 'spawnArea'
             break
     }
 })
@@ -518,6 +569,7 @@ function main() {
             ctx.textAlign = 'center'
             ctx.textBaseline = 'middle'
             ctx.fillText(spawnArea.team, (spawnArea.centerX - MainCamera.x) * MainCamera.scale, (spawnArea.centerY - MainCamera.y) * MainCamera.scale)
+            ctx.fillText(spawnArea.siteGroup, (spawnArea.centerX - MainCamera.x) * MainCamera.scale, (spawnArea.centerY - MainCamera.y) * MainCamera.scale + 40 * MainCamera.scale)
         }
 
         if (show('defuseArea') && onFloor) for (let defuseArea of story.defuseAreas) {

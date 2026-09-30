@@ -580,7 +580,7 @@ export default class Match {
             p.primary?.beginRack()
         })
 
-        this.loadMap('clubhouse')
+        this.loadMap('clubhouse2')
         const allBombs = this.stories.flatMap(story => story.bombs)
         const siteGroups = [...new Set(allBombs.map(bomb => bomb.siteGroup))]
         this.currentSiteGroup = siteGroups[Math.floor(Math.random() * siteGroups.length)]!
@@ -814,7 +814,7 @@ export default class Match {
         this.players.forEach(p => { this.initPlayer(p) })
 
         if (this.winCondition == 'bomb') this.team1[0]!.hasDefuser = true
-        this.loadMap('clubhouse') //! Change this later
+        this.loadMap('clubhouse2') //! Change this later
 
         let allBombs = []
         for (let story of this.stories) for (let bomb of story.bombs) allBombs.push(bomb)
