@@ -60,6 +60,7 @@ export default class Player {
     username: string
 
     respawning: boolean = false
+    chosenSpawn: string = ''
 
     hasDefuser: boolean = false
     vKeyDown: boolean = false
@@ -94,6 +95,10 @@ export default class Player {
         this.socket.on('chooseOp', (opName) => {
             if (this.match && this.team && (!this.inGame || this.match.roundTransition))
                 this.operator = assignOperatorByName(this.team, opName)
+        })
+
+        this.socket.on('chooseSpawn', (spawn: string) => {
+            this.chosenSpawn = spawn
         })
 
         this.socket.on('requestTeamSwitch', () => {
