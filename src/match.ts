@@ -14,6 +14,7 @@ import Story from "./story.js"
 import { assignOperatorByName, Operator } from "./operator.js"
 import { availableMemory } from "process"
 import { availableOperators } from "../shared/info.js"
+import strict from "assert/strict"
 
 export default class Match {
     mode: number
@@ -741,13 +742,17 @@ export default class Match {
         const allSpawnAreas: Array<{ spawn: SpawnArea, storyIndex: number }> = []
 
         for (let i = 0; i < this.stories.length; i++) {
-            const story = this.stories[i]
+            let story = this.stories[i]
+            // Choose a spawn area in of the player's preferred name. Can only choose spawn in non arcade modes.
+            if (this.winCondition != 'FFA' && story!.spawnAreas.some(sa => sa.siteGroup == player.chosenSpawn)) story!.spawnAreas = story!.spawnAreas.filter(sa => sa.siteGroup === player.chosenSpawn)
             if (Array.isArray(story!.spawnAreas)) {
                 for (const spawn of story!.spawnAreas) {
                     allSpawnAreas.push({ spawn, storyIndex: i })
                 }
             }
         }
+
+        player.chosenSpawn = ''
 
         if (allSpawnAreas.length === 0) {
             console.warn(

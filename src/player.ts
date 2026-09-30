@@ -67,8 +67,6 @@ export default class Player {
 
     receivedMap: boolean = false
 
-    spawnVote: string = ''
-
     constructor(id: number, socket: any) {
         this.id = id
         this.username = ''
