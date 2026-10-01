@@ -51,6 +51,7 @@ function showLocationsScreen() {
             locationButton.id = location.toLowerCase().replace(/\s/g, "_")
             locationButton.innerText = location
             spawnsDiv.appendChild(locationButton)
+            locationButton.addEventListener('click', () => socket.emit('chooseSpawn', location))
         }
     } else {
         for (let location of gameState.mapInfo.sites) {
@@ -58,6 +59,7 @@ function showLocationsScreen() {
             locationButton.id = location.toLowerCase().replace(/\s/g, "_")
             locationButton.innerText = location
             spawnsDiv.appendChild(locationButton)
+            locationButton.addEventListener('click', () => socket.emit('chooseSpawn', location))
         }
     }
 

@@ -1,3 +1,4 @@
+import { MapInfo } from "../shared/info.js"
 import Story from "./story.js"
 
 export default class Map {
@@ -25,10 +26,4 @@ export interface DefuseArea {
     centerY: number
     radius: number
     for: string
-}
-
-export interface MapInfo {
-    attackerSpawns: string[]
-    siteGroups: string[]
-    name: string
 }

@@ -32,7 +32,7 @@ export interface GunInfo {
     name: string
     closeDamage: number
     farDamage: number
-    maximumEffectiveRange: number
+    maximumEffectiveRange: number // Meters
     destruction: string
     spread: number
     fireRate: number // RPM

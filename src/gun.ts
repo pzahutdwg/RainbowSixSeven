@@ -13,6 +13,7 @@ export default class Gun {
     farDamage: number
     maximumEffectiveRange: number
     damageVariation: number
+    destruction: number
 
     bulletCount: number
     bulletVelocity: number
@@ -53,6 +54,16 @@ export default class Gun {
         this.reloadTime = info.reloadTime * 1000 // ms
         this.emptyReloadTime = info.emptyReloadTime * 1000 // ms
         this.rackTime = 400
+        this.destruction = 1
+
+        switch (info.destruction) {
+            case 'Medium':
+                this.destruction = 7
+                break
+            case 'High':
+                this.destruction = 15
+                break
+        }
     }
 
     fire(from: Player) {

@@ -164,7 +164,9 @@ export default class Bullet {
         this.lastY = this.y
 
         let damage = this.closeDamage
-        if (this.lifetime * this.velocity > this.maximumEffectiveRange * 45) damage = this.farDamage
+        let range = this.lifetime * this.velocity * (.45 / 100)
+        let closeRange = range <= this.maximumEffectiveRange
+        if (!closeRange) damage = this.farDamage
 
         this.x += Math.cos(this.direction) * this.velocity
         this.y += Math.sin(this.direction) * this.velocity
@@ -202,14 +204,19 @@ export default class Bullet {
             return this.remove()
         }
 
-        const replacementWalls = hitWall.shotAt(segment)
-        const index = walls.indexOf(hitWall)
+        let rand = Math.ceil(Math.random() * this.fromGun.destruction)
+        if (!closeRange) rand = Math.round(rand / 4) // Do less damage when shooting at walls from out of range
 
-        const wallBroke = replacementWalls.length !== 1 || replacementWalls[0] !== hitWall
+        for (let i = 0; i < rand; i++) {
+            const replacementWalls = hitWall.shotAt(segment)
+            const index = walls.indexOf(hitWall)
 
-        if (index !== -1 && wallBroke) {
-            walls.splice(index, 1, ...replacementWalls)
-            this.owner.match?.players.forEach(p => p.receivedMap = false)
+            const wallBroke = replacementWalls.length !== 1 || replacementWalls[0] !== hitWall
+
+            if (index !== -1 && wallBroke) {
+                walls.splice(index, 1, ...replacementWalls)
+                this.owner.match?.players.forEach(p => p.receivedMap = false)
+            }
         }
 
         return

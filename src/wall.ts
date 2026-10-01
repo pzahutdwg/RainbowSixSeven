@@ -149,7 +149,6 @@ export default class Wall {
 
         this.hits.push(cell)
 
-
         const hitsInCell = this.hits.filter(hit =>
             hit.x === cell.x &&
             hit.y === cell.y

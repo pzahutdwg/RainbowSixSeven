@@ -13,7 +13,7 @@ import GameState from "../shared/gameState.js"
 import Story from "./story.js"
 import { assignOperatorByName, Operator } from "./operator.js"
 import { availableMemory } from "process"
-import { availableOperators } from "../shared/info.js"
+import { availableOperators, MapInfo } from "../shared/info.js"
 import strict from "assert/strict"
 
 export default class Match {
@@ -63,7 +63,11 @@ export default class Match {
     defuserY: number = 0
     defuserZ: number = 0
 
-    mapInfo: any = ''
+    mapInfo: MapInfo = {
+        sites: [],
+        spawns: [],
+        name: ''
+    }
 
     plantDefuserTime: number = 7.5 * 1000 // Time it takes to plant the defuser
     defusing: boolean = false
@@ -581,9 +585,7 @@ export default class Match {
         })
 
         this.loadMap('clubhouse2')
-        const allBombs = this.stories.flatMap(story => story.bombs)
-        const siteGroups = [...new Set(allBombs.map(bomb => bomb.siteGroup))]
-        this.currentSiteGroup = siteGroups[Math.floor(Math.random() * siteGroups.length)]!
+        this.chooseSite()
         this.team1[0]!.hasDefuser = true
         this.players.forEach(p => this.spawnPlayer(p))
         this.startRoundTimer()
@@ -634,6 +636,8 @@ export default class Match {
             }
 
             if (this.roundsCompleted % 2 == 0) this.switchTeams()
+
+            this.players.forEach(p => p.socket.emit('you', p.serialize()))
 
             this.roundTransitionTimeout = setTimeout(() => this.nextRound(), this.roundTransitionTime)
         }, 5 * 1000)
@@ -744,7 +748,7 @@ export default class Match {
         for (let i = 0; i < this.stories.length; i++) {
             let story = this.stories[i]
             // Choose a spawn area in of the player's preferred name. Can only choose spawn in non arcade modes.
-            if (this.winCondition != 'FFA' && story!.spawnAreas.some(sa => sa.siteGroup == player.chosenSpawn)) story!.spawnAreas = story!.spawnAreas.filter(sa => sa.siteGroup === player.chosenSpawn)
+            if (this.winCondition != 'FFA' && story!.spawnAreas.some(sa => sa.siteGroup == player.chosenSpawn && player.team == 'team1')) story!.spawnAreas = story!.spawnAreas.filter(sa => sa.siteGroup === player.chosenSpawn)
             if (Array.isArray(story!.spawnAreas)) {
                 for (const spawn of story!.spawnAreas) {
                     allSpawnAreas.push({ spawn, storyIndex: i })
@@ -794,10 +798,7 @@ export default class Match {
 
             player.z = spawnData.storyIndex
         } else {
-            console.warn(
-                `No spawn found for player ${player.id} (team: ${player.team}, currentSiteGroup: ${this.currentSiteGroup}). Available spawns:`,
-                allSpawnAreas
-            )
+            console.error(`No spawn found for player ${player.id} (team: ${player.team}, currentSiteGroup: ${this.currentSiteGroup}.`)
         }
     }
 
@@ -816,11 +817,7 @@ export default class Match {
         if (this.winCondition == 'bomb') this.team1[0]!.hasDefuser = true
         this.loadMap('clubhouse2') //! Change this later
 
-        let allBombs = []
-        for (let story of this.stories) for (let bomb of story.bombs) allBombs.push(bomb)
-
-        const siteGroups = [...new Set(allBombs.map(bomb => bomb.siteGroup))]
-        this.currentSiteGroup = siteGroups[Math.floor(Math.random() * siteGroups.length)]!
+        this.chooseSite()
 
         this.players.forEach(p => this.spawnPlayer(p))
 
@@ -832,6 +829,24 @@ export default class Match {
         })
 
         this.beginStateLoop()
+    }
+
+    chooseSite() {
+        let siteVotes: number[] = []
+        for (let site of this.mapInfo.sites) {
+            siteVotes.push(0)
+        }
+
+        for (let player of this.team2) {
+            if (player.chosenSpawn && this.mapInfo.sites.includes(player.chosenSpawn)) {
+                siteVotes[this.mapInfo.sites.indexOf(player.chosenSpawn)]! ++
+            }
+        }
+
+        let largest = Math.max(...siteVotes)
+        let sites = this.mapInfo.sites
+        if (siteVotes.every(g => g === 0)) sites = shuffleArray(sites)
+        this.currentSiteGroup = this.mapInfo.sites[siteVotes.indexOf(largest)]!
     }
 
     /*
