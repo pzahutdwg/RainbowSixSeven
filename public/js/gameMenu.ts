@@ -12,6 +12,7 @@ export function showMenu() {
     canvas.style.display = 'none'
 }
 export function hideMenu() {
+    document.body.style.margin = '0'
     alreadyShown = false
     menu.classList.add('hidden')
     canvas.style.display = 'block'
@@ -24,6 +25,18 @@ const operatorsSelector = document.getElementById('operators-select') as HTMLPar
 
 const locationsScreen = document.getElementById('locations-screen') as HTMLDivElement
 const operatorsScreen = document.getElementById('operators-screen') as HTMLDivElement
+
+// Operator preview div
+const opPreview = document.getElementById('operator-preview') as HTMLDivElement
+const opName = document.getElementById('operator-name') as HTMLParagraphElement
+const opOrigin = document.getElementById('operator-origin') as HTMLParagraphElement
+const opStats = document.getElementById('operator-stats') as HTMLDivElement
+const opSpecialties = document.getElementById('specialties-list') as HTMLDivElement
+const opAbility = document.getElementById('ability-name') as HTMLHeadingElement
+const abilityDescription = document.getElementById('ability-description') as HTMLParagraphElement
+const primaries = document.getElementById('operator-primaries') as HTMLDivElement
+const secondaries = document.getElementById('operator-secondaries') as HTMLDivElement
+const gadgets = document.getElementById('operator-gadgets') as HTMLDivElement
 
 const spawnsDiv = document.getElementById('spawns') as HTMLDivElement
 
@@ -67,6 +80,10 @@ function showLocationsScreen() {
     if (foo) foo.classList.add('selected')
 }
 
+function getOpInfo(name: string) {
+    return gameState!.availableOperators.find(op => op.name == name)
+}
+
 function showOperatorsScreen() {
     if (!gameState) return
     if (!document.querySelector('#spawns button.selected')) return showLocationsScreen()
@@ -86,6 +103,81 @@ function showOperatorsScreen() {
         opName.innerText = op.name
         opBox.appendChild(opName)
         opsDiv.appendChild(opBox)
+    }
+
+    // Operator preview
+    let op = getOpInfo(selectedOp)
+    if (!op) return
+    opName.innerText = op.name.toUpperCase()
+    opOrigin.innerText = op.origin.toUpperCase()
+    opSpecialties.innerHTML = ''
+
+    for (let specialty of op.specialties) {
+        let el = document.createElement('p')
+        el.classList.add('operator-specialty')
+        el.innerText = specialty.toUpperCase()
+        opSpecialties.appendChild(el)
+    }
+
+    opAbility.innerText = op.utility.name
+    abilityDescription.innerText = op.utility.description
+
+    primaries.innerHTML = ''
+    secondaries.innerHTML = ''
+    gadgets.innerHTML = ''
+
+    for (let gun of op.primaries) {
+        const el = document.createElement('div')
+        el.classList.add('operator-tool')
+
+        const type = document.createElement('p')
+        type.classList.add('tool-type')
+        type.innerText = gun.type.toUpperCase()
+
+        const name = document.createElement('p')
+        name.classList.add('tool-name')
+        name.innerText = gun.name.toUpperCase()
+
+        el.appendChild(type)
+        el.appendChild(name)
+
+        primaries.appendChild(el)
+    }
+
+    for (let gun of op.secondaries) {
+        const el = document.createElement('div')
+        el.classList.add('operator-tool')
+
+        const type = document.createElement('p')
+        type.classList.add('tool-type')
+        type.innerText = gun.type.toUpperCase()
+
+        const name = document.createElement('p')
+        name.classList.add('tool-name')
+        name.innerText = gun.name.toUpperCase()
+
+        el.appendChild(type)
+        el.appendChild(name)
+
+        secondaries.appendChild(el)
+    }
+
+    for (let gadget of op.gadgets) {
+        const el = document.createElement('div')
+        el.classList.add('operator-tool')
+
+        const type = document.createElement('p')
+        type.classList.add('tool-type')
+        type.innerText = 'GADGET'
+
+        const name = document.createElement('p')
+        name.classList.add('tool-name')
+        name.innerText = gadget.name.toUpperCase()
+
+        el.appendChild(type)
+        el.appendChild(name)
+
+        gadgets.appendChild(el)
     }
 }
 
