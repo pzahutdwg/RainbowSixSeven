@@ -497,7 +497,7 @@ function main() {
                 centerX: worldMouseX,
                 centerY: worldMouseY,
                 radius: spawnAreaRadius,
-                for: siteName.value.trim()
+                for: siteGroupName.value.trim()
             })
         }
 

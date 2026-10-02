@@ -127,6 +127,8 @@ export default class Bullet {
     y: number
     z: number
 
+    queueRemove = false
+
     lastX: number
     lastY: number
 
@@ -159,6 +161,8 @@ export default class Bullet {
     }
 
     update() {
+        if (this.queueRemove) return this.remove()
+
         this.lifetime++
         this.lastX = this.x
         this.lastY = this.y
@@ -170,18 +174,6 @@ export default class Bullet {
 
         this.x += Math.cos(this.direction) * this.velocity
         this.y += Math.sin(this.direction) * this.velocity
-
-        for (let player of this.owner.match!.players.filter(p => !p.dead)) {
-            if (player === this.owner || player.z !== this.z) continue // You can't shoot yourself or players on a different floor
-
-            if (intersectsPlayer(player, this.toSegment())) {
-
-                player.health -= damage
-                if (player.health <= 0) player.deaths++; this.owner.kills++
-                return this.remove()
-
-            }
-        }
 
         const walls = this.owner.match!.stories[this.z]!.walls
         const segment = this.toSegment()
@@ -198,10 +190,29 @@ export default class Bullet {
             }
         }
 
+        for (let player of this.owner.match!.players.filter(p => !p.dead)) {
+            if (player === this.owner || player.z !== this.z) continue // You can't shoot yourself or players on a different floor
+
+            if (intersectsPlayer(player, segment)) {
+                // Do not damage a player if a wall is between the bullet and player.
+                const dx = segment.x2 - segment.x1
+                const dy = segment.y2 - segment.y1
+                const playerEntry = ((player.x! - segment.x1) * dx + (player.y! - segment.y1) * dy) / (dx * dx + dy * dy)
+                if (hitWall && closestEntry <= playerEntry) continue
+
+                player.health -= damage
+                if (player.health <= 0) player.deaths++; this.owner.kills++
+                return this.remove()
+
+            }
+        }
+
         if (!hitWall) return
 
         if (!hitWall.destructible) {
-            return this.remove()
+            this.x = segment.x1 + closestEntry * (segment.x2 - segment.x1)
+            this.y = segment.y1 + closestEntry * (segment.y2 - segment.y1)
+            return this.queueRemove = true
         }
 
         let rand = Math.ceil(Math.random() * this.fromGun.destruction)

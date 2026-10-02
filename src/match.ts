@@ -48,7 +48,7 @@ export default class Match {
     roundNumber: number = 1
     roundWinner: 'team1' | 'team2' | null = null
     roundTransition: boolean = false
-    roundTransitionTime: number = 60 * 60 * 1000 //! Change later
+    roundTransitionTime: number = 20 * 1000 //! Change later
     roundTransitionTimeout: NodeJS.Timeout | null = null
 
     roundDone: boolean = false
@@ -120,7 +120,7 @@ export default class Match {
                 .filter(bomb => bomb.siteGroup === this.currentSiteGroup)
                 .some(bomb =>
                     this.stories[player.z!]!.defuseAreas.some(area =>
-                        area.for === bomb.name &&
+                        area.for === this.currentSiteGroup &&
                         (player.x! - area.centerX) ** 2 +
                         (player.y! - area.centerY) ** 2 <= area.radius ** 2
                     )
