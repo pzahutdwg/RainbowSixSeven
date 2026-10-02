@@ -2,6 +2,7 @@ import SerializedGun from "./serializedGun.js"
 
 export default interface SerializedPlayer {
     hasDefuser: boolean
+    canDefuse: boolean
     x: number
     y: number
     z: number

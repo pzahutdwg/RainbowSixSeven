@@ -4,6 +4,7 @@ import { canvas, ctx, gameState, players } from './main.js'
 
 export default class Player {
     hasDefuser: boolean = false
+    canDefuse: boolean = false
     x: number = 0
     y: number = 0
     z: number = 0

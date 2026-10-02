@@ -30,7 +30,7 @@ const operatorsScreen = document.getElementById('operators-screen') as HTMLDivEl
 const opPreview = document.getElementById('operator-preview') as HTMLDivElement
 const opName = document.getElementById('operator-name') as HTMLParagraphElement
 const opOrigin = document.getElementById('operator-origin') as HTMLParagraphElement
-const opStats = document.getElementById('operator-stats') as HTMLDivElement
+const opIcon = document.getElementById('operator-icon') as HTMLDivElement
 const opSpecialties = document.getElementById('specialties-list') as HTMLDivElement
 const opAbility = document.getElementById('ability-name') as HTMLHeadingElement
 const abilityDescription = document.getElementById('ability-description') as HTMLParagraphElement
@@ -110,6 +110,7 @@ function showOperatorsScreen() {
     if (!op) return
     opName.innerText = op.name.toUpperCase()
     opOrigin.innerText = op.origin.toUpperCase()
+    opIcon.style.backgroundImage = `url("img/icons/operators/${op.name.toLowerCase().replace(/\s/g, "_")}.png")`
     opSpecialties.innerHTML = ''
 
     for (let specialty of op.specialties) {

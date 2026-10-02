@@ -402,6 +402,13 @@ function main() {
             ctx.fillStyle = 'white'
             ctx.fillText('Press X to drop the defuser.', 300, canvas.height - 70)
         }
+        if (gameState.winCondition == 'bomb' && me.canDefuse) {
+            ctx.font = '20px sans-serif'
+            ctx.textAlign = 'left'
+            ctx.textBaseline = 'top'
+            ctx.fillStyle = 'white'
+            ctx.fillText('Hold F to defuse.', 600, canvas.height - 70)
+        }
     }
 
     if (gameState) drawHUD(selectedScreen, gameState)

@@ -64,6 +64,7 @@ export default class Player {
 
     hasDefuser: boolean = false
     vKeyDown: boolean = false
+    canDefuse: boolean = false
 
     receivedMap: boolean = false
 
@@ -269,6 +270,19 @@ export default class Player {
             this.vKeyDown = false
         }
 
+        if (this.match) {
+            this.canDefuse = this.hasDefuser &&
+                this.match.stories[this.z!]!.bombs // Check to see if the player with the defuser is in a valid defuse area
+                    .filter(bomb => bomb.siteGroup === this.match!.currentSiteGroup)
+                    .some(bomb =>
+                        this.match!.stories[this.z!]!.defuseAreas.some(area =>
+                            area.for === bomb.name &&
+                            (this.x! - area.centerX) ** 2 +
+                            (this.y! - area.centerY) ** 2 <= area.radius ** 2
+                        )
+                    ) && !this.match.defusing // Can't defuse if already defusing\
+        }
+
         if (this.match?.winCondition == 'bomb' && this.hasDefuser) { // Plant the defuser
             if (this.keys.f && !this.match.defusing) this.match.beginDefuse(this)
             if (!this.keys.f && this.match.defusing) this.match.quitDefuse()
@@ -368,6 +382,7 @@ export default class Player {
     serialize(): SerializedPlayer {
         return {
             hasDefuser: this.hasDefuser,
+            canDefuse: this.canDefuse,
             x: this.x!,
             y: this.y!,
             z: this.z!,

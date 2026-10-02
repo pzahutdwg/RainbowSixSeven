@@ -189,8 +189,25 @@ body {
     width: 50%;
 }
 
+#operator-top {
+    display: flex
+}
+
+#operator-icon {
+    height: 8em;
+    aspect-ratio: 1/1;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#next-to-icon {
+    display: flex;
+    flex-direction: column;
+}
+
 #operator-name {
-    font-size: xx-large;
+    font-size: 3em;
     margin: 0;
 }
 
