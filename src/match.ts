@@ -115,12 +115,13 @@ export default class Match {
     #########  ########## ###         ########   ########  ########## ###    ###
     */
     beginDefuse(player: Player) {
+        const story = this.stories[player.z!]!
         const canDefuse = player.hasDefuser &&
-            this.stories[player.z!]!.bombs // Check to see if the player with the defuser is in a valid defuse area
+            story.bombs // Check to see if the player with the defuser is in a valid defuse area
                 .filter(bomb => bomb.siteGroup === this.currentSiteGroup)
                 .some(bomb =>
-                    this.stories[player.z!]!.defuseAreas.some(area =>
-                        area.for === this.currentSiteGroup &&
+                    story.defuseAreas.some(area =>
+                        area.for === bomb.name &&
                         (player.x! - area.centerX) ** 2 +
                         (player.y! - area.centerY) ** 2 <= area.radius ** 2
                     )
@@ -584,7 +585,7 @@ export default class Match {
             p.primary?.beginRack()
         })
 
-        this.loadMap('clubhouse2')
+        this.loadMap('ethan')
         this.chooseSite()
         this.team1[0]!.hasDefuser = true
         this.players.forEach(p => this.spawnPlayer(p))
@@ -815,7 +816,7 @@ export default class Match {
         this.players.forEach(p => { this.initPlayer(p) })
 
         if (this.winCondition == 'bomb') this.team1[0]!.hasDefuser = true
-        this.loadMap('clubhouse2') //! Change this later
+        this.loadMap('ethan') //! Change this later
 
         this.chooseSite()
 
