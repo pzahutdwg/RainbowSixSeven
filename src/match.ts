@@ -585,7 +585,7 @@ export default class Match {
             p.primary?.beginRack()
         })
 
-        this.loadMap('ethan')
+        this.loadMap('clubhouse2')
         this.chooseSite()
         this.team1[0]!.hasDefuser = true
         this.players.forEach(p => this.spawnPlayer(p))
@@ -816,7 +816,7 @@ export default class Match {
         this.players.forEach(p => { this.initPlayer(p) })
 
         if (this.winCondition == 'bomb') this.team1[0]!.hasDefuser = true
-        this.loadMap('ethan') //! Change this later
+        this.loadMap('clubhouse2') //! Change this later
 
         this.chooseSite()
 
