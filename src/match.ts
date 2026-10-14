@@ -580,6 +580,9 @@ export default class Match {
             p.yVel = 0
             p.hasDefuser = false
             p.operator = assignOperatorByName(p.team!, p.operator?.name || null)
+            p.operator.choosePrimary(p.preferredPrimary)
+            p.operator.chooseSecondary(p.preferredSecondary)
+            p.operator.chooseGadget(p.preferredGadget)
             p.operator.setProperties(p)
             p.selectedWeapon = p.primary
             p.primary?.beginRack()

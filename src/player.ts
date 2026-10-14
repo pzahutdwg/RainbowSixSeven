@@ -51,6 +51,9 @@ export default class Player {
     primary: Gun | null = null
     secondary: Gun | null = null
     selectedWeapon: Gun | null = null
+    preferredPrimary: string | null = null
+    preferredSecondary: string | null = null
+    preferredGadget: string | null = null
 
     operator: Operator | null = null
 
@@ -98,6 +101,18 @@ export default class Player {
 
         this.socket.on('chooseSpawn', (spawn: string) => {
             this.chosenSpawn = spawn
+        })
+
+        this.socket.on('choosePrimary', (gun: string) => {
+            this.preferredPrimary = gun
+        })
+
+        this.socket.on('chooseSecondary', (gun: string) => {
+            this.preferredSecondary = gun
+        })
+
+        this.socket.on('chooseGadget', (gadget: string) => {
+            this.preferredGadget = gadget
         })
 
         this.socket.on('requestTeamSwitch', () => {

@@ -6,6 +6,7 @@ export class Operator {
     info: OperatorInfo
     name: string
     primary: Gun
+    gadget: any = null
     secondary: Gun
     health: number
     maxHealth: number
@@ -30,11 +31,29 @@ export class Operator {
             (player as any)[prop] = this[prop as keyof this]
         }
     }
+
+    choosePrimary(gun: string | null) {
+        if (this.info.primaries.some(p => p.name === gun)) {
+            this.primary = new Gun(this.info.primaries.find(g => g.name === gun)!)
+        }
+    }
+
+    chooseSecondary(gun: string | null) {
+        if
+            (this.info.secondaries.some(p => p.name === gun)) {
+            this.secondary = new Gun(this.info.secondaries.find(g => g.name === gun)!)
+        }
+    }
+
+    chooseGadget(gadget: string | null) {
+        return
+    }
 }
+
 
 export function assignOperatorByName(side: string, name: string | null): Operator {
     if (!name) return new Operator(availableOperators.find(op => (side == 'team1' && op.side == 'Attack') || (side == 'team2' && op.side == 'Defense'))!)
-    let o = availableOperators.find(o => o.name == name)
+    let o = availableOperators.find(o => o.name == name && (side == 'team1' && o.side == 'Attack') || (side == 'team2' && o.side == 'Defense'))
 
     return o ? new Operator(o) : new Operator(availableOperators.find(op => (side == 'team1' && op.side == 'Attack') || (side == 'team2' && op.side == 'Defense'))!)
 }
