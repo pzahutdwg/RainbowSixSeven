@@ -291,11 +291,11 @@ export default class Player {
                     .filter(bomb => bomb.siteGroup === this.match!.currentSiteGroup)
                     .some(bomb =>
                         this.match!.stories[this.z!]!.defuseAreas.some(area =>
-                            area.for === bomb.name &&
+                            area.for === bomb.siteGroup &&
                             (this.x! - area.centerX) ** 2 +
                             (this.y! - area.centerY) ** 2 <= area.radius ** 2
                         )
-                    ) && !this.match.defusing // Can't defuse if already defusing\
+                    ) && !this.match.defusing // Can't defuse if already defusing
         }
 
         if (this.match?.winCondition == 'bomb' && this.hasDefuser) { // Plant the defuser

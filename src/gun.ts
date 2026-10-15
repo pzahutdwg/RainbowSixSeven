@@ -61,7 +61,7 @@ export default class Gun {
                 this.destruction = 7
                 break
             case 'High':
-                this.destruction = 15
+                this.destruction = 20
                 break
         }
     }

@@ -1,7 +1,6 @@
 
 import 'dotenv/config';
-import express from 'express';
-import fs from 'fs';
+import express, { Request, Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
@@ -9,30 +8,74 @@ import { createServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
 import type { Socket } from 'socket.io';
 
-import Config from './src/config.js'
 import Player from './src/player.js'
 import Match from './src/match.js'
-import Map from './src/map.js';
-import saveMap from './src/saveMap.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const publicDir = path.join(__dirname, 'public')
 
 const app = express();
+
 const PORT = process.env.PORT || 3000;
+const ADMIN_IDS = process.env.ADMIN_IDS?.split(',') || []
+const FORMBAR_OAUTH = process.env.FORMBAR_OAUTH || 'https://formbar.yorktechapps.com/oauth'
+const FORMBAR_API = process.env.FORMBAR_API || 'https://formbar.yorktechapps.com/api'
+const THIS_URL = process.env.THIS_URL || 'http://localhost:3000'
+
+const MAPMAKER_PIN = process.env.MAPMAKER_PIN?.trim() ?? ''
 const httpServer = createServer(app);
 const io = new SocketIOServer(httpServer, {
     maxHttpBufferSize: 25 * 1024 * 1024,
-});
+})
+
+async function isLoggedIn(req: any, res: any, next: any) {
+    const jwtFromSession = req.session?.JWT
+    const jwtFromCookie = getCookieValue(req.headers?.cookie, 'formbar_jwt')
+    const jwt = jwtFromSession ?? jwtFromCookie
+
+    if (jwt) {
+        try {
+            const me = await fetch(`${FORMBAR_API}/me`, {
+                headers: {
+                    Authorization: `Bearer ${jwt}`
+                }
+            }).then(response => response.json())
+
+            if (req.session) {
+                req.session.formbarId = me?.data?.id || 0
+                req.session.JWT = jwt
+                if (ADMIN_IDS.includes(req.session.formbarId)) req.session.isAdmin = true
+            }
+
+            return next()
+        } catch {
+            res.setHeader('Set-Cookie', 'formbar_jwt=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0')
+        }
+    }
+
+    else if (req.query.token) {
+        const queryToken = String(req.query.token)
+
+        if (req.session) {
+            req.session.JWT = queryToken
+        }
+
+        res.setHeader('Set-Cookie', `formbar_jwt=${encodeURIComponent(queryToken)}; Path=/; HttpOnly; SameSite=Lax`)
+        return next()
+    }
+
+    res.redirect(`${FORMBAR_OAUTH}?redirectURL=${THIS_URL}`)
+}
+
+//! Formbar OAUTH
+// app.use(isLoggedIn)
 
 // Set EJS as the view engine
 app.set('views', path.join(publicDir, 'views'))
 app.set('view engine', 'ejs')
 app.use(express.urlencoded({ extended: false }))
 app.use(express.static(publicDir))
-
-const MAPMAKER_PIN = process.env.MAPMAKER_PIN?.trim() ?? ''
 
 function getCookieValue(cookieHeader: string | undefined, key: string) {
     if (!cookieHeader) return null
@@ -87,7 +130,6 @@ app.get('/lobby', (req, res) => {
         if (player && player.inGame) {
             return res.redirect('/game')
         }
-
     }
 
     res.render('lobby')

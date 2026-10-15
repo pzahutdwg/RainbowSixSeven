@@ -68,6 +68,16 @@ function hideAll() {
     selectors.forEach(el => (el as HTMLParagraphElement).classList.remove('selected'))
 }
 
+/*
+:::        ::::::::   ::::::::      ::: ::::::::::: ::::::::::: ::::::::  ::::    :::  ::::::::
+:+:       :+:    :+: :+:    :+:   :+: :+:   :+:         :+:    :+:    :+: :+:+:   :+: :+:    :+:
++:+       +:+    +:+ +:+         +:+   +:+  +:+         +:+    +:+    +:+ :+:+:+  +:+ +:+
++#+       +#+    +:+ +#+        +#++:++#++: +#+         +#+    +#+    +:+ +#+ +:+ +#+ +#++:++#++
++#+       +#+    +#+ +#+        +#+     +#+ +#+         +#+    +#+    +#+ +#+  +#+#+#        +#+
+#+#       #+#    #+# #+#    #+# #+#     #+# #+#         #+#    #+#    #+# #+#   #+#+# #+#    #+#
+########## ########   ########  ###     ### ###     ########### ########  ###    ####  ########
+*/
+
 function showLocationsScreen() {
     if (!gameState) return
     hideAll()
@@ -105,6 +115,16 @@ function getOpInfo(name: string) {
 function getGunImagePath(name: string) {
     return `img/guns/${name.toLowerCase().replace(/\s/g, "_")}.png`
 }
+
+/*
+ ::::::::  :::::::::  :::::::::: :::::::::      ::: ::::::::::: ::::::::  :::::::::   ::::::::
+:+:    :+: :+:    :+: :+:        :+:    :+:   :+: :+:   :+:    :+:    :+: :+:    :+: :+:    :+:
++:+    +:+ +:+    +:+ +:+        +:+    +:+  +:+   +:+  +:+    +:+    +:+ +:+    +:+ +:+
++#+    +:+ +#++:++#+  +#++:++#   +#++:++#:  +#++:++#++: +#+    +#+    +:+ +#++:++#:  +#++:++#++
++#+    +#+ +#+        +#+        +#+    +#+ +#+     +#+ +#+    +#+    +#+ +#+    +#+        +#+
+#+#    #+# #+#        #+#        #+#    #+# #+#     #+# #+#    #+#    #+# #+#    #+# #+#    #+#
+ ########  ###        ########## ###    ### ###     ### ###     ########  ###    ###  ########
+*/
 
 function showOperatorsScreen() {
     if (!gameState) return
@@ -208,6 +228,33 @@ let selectedPrimary = 0
 let selectedSecondary = 0
 let selectedGadget = 0
 
+/*
+:::        ::::::::      :::     :::::::::   ::::::::  :::    ::: :::::::::::
+:+:       :+:    :+:   :+: :+:   :+:    :+: :+:    :+: :+:    :+:     :+:
++:+       +:+    +:+  +:+   +:+  +:+    +:+ +:+    +:+ +:+    +:+     +:+
++#+       +#+    +:+ +#++:++#++: +#+    +:+ +#+    +:+ +#+    +:+     +#+
++#+       +#+    +#+ +#+     +#+ +#+    +#+ +#+    +#+ +#+    +#+     +#+
+#+#       #+#    #+# #+#     #+# #+#    #+# #+#    #+# #+#    #+#     #+#
+########## ########  ###     ### #########   ########   ########      ###
+*/
+
+const nextPrimary = document.getElementById('nextPrimary') as HTMLButtonElement
+const previousPrimary = document.getElementById('previousPrimary') as HTMLButtonElement
+const nextSecondary = document.getElementById('nextSecondary') as HTMLButtonElement
+const previousSecondary = document.getElementById('previousSecondary') as HTMLButtonElement
+const nextGadget = document.getElementById('nextGadget') as HTMLButtonElement
+const previousGadget = document.getElementById('previousGadget') as HTMLButtonElement
+
+const primaryDamage = document.getElementById('primaryDamage') as HTMLParagraphElement
+const primaryFireRate = document.getElementById('primaryFireRate') as HTMLParagraphElement
+const primaryDestruction = document.getElementById('primaryDestruction') as HTMLParagraphElement
+const primarySpread = document.getElementById('primarySpread') as HTMLParagraphElement
+
+const secondaryDamage = document.getElementById('secondaryDamage') as HTMLParagraphElement
+const secondaryFireRate = document.getElementById('secondaryFireRate') as HTMLParagraphElement
+const secondaryDestruction = document.getElementById('secondaryDestruction') as HTMLParagraphElement
+const secondarySpread = document.getElementById('secondarySpread') as HTMLParagraphElement
+
 function showLoadoutScreen() {
     if (!gameState) return
     if (!document.querySelector('#spawns button.selected')) return showLocationsScreen()
@@ -237,21 +284,18 @@ function showLoadoutScreen() {
     secondaryName.innerText = secondary.name
 
     abilityName.innerText = op.utility.name
-    loadoutAbilityDescription.innerText = op.utility.description
 
     if (selectedGadget >= op.gadgets.length) selectedGadget = 0
     const gadget = op.gadgets[selectedGadget]
     if (!gadget) return
 
     gadgetName.innerText = gadget.name
-}
 
-const nextPrimary = document.getElementById('nextPrimary') as HTMLButtonElement
-const previousPrimary = document.getElementById('previousPrimary') as HTMLButtonElement
-const nextSecondary = document.getElementById('nextSecondary') as HTMLButtonElement
-const previousSecondary = document.getElementById('previousSecondary') as HTMLButtonElement
-const nextGadget = document.getElementById('nextGadget') as HTMLButtonElement
-const previousGadget = document.getElementById('previousGadget') as HTMLButtonElement
+    primaryDamage.innerText = String(op.primaries[selectedPrimary]!.closeDamage)
+    primaryFireRate.innerText = String(op.primaries[selectedPrimary]!.closeDamage)
+    primaryDestruction.innerText = String(op.primaries[selectedPrimary]!.closeDamage)
+    primarySpread.innerText = String(op.primaries[selectedPrimary]!.closeDamage)
+}
 
 nextPrimary.addEventListener('click', () => {
     if (selectedPrimary < getOpInfo(selectedOp)!.primaries.length - 1) {

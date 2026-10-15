@@ -17,7 +17,7 @@ import { availableOperators, MapInfo } from "../shared/info.js"
 import strict from "assert/strict"
 
 export default class Match {
-    mode: number
+    mode: number // Amount of players per team or max players in FFA
     winCondition: string
 
     id: number = 0
@@ -48,7 +48,7 @@ export default class Match {
     roundNumber: number = 1
     roundWinner: 'team1' | 'team2' | null = null
     roundTransition: boolean = false
-    roundTransitionTime: number = 60 * 60 * 1000 //! Change later
+    roundTransitionTime: number = 60 * 60 * 60 * 1000 //! Change later
     roundTransitionTimeout: NodeJS.Timeout | null = null
 
     roundDone: boolean = false
@@ -116,16 +116,7 @@ export default class Match {
     */
     beginDefuse(player: Player) {
         const story = this.stories[player.z!]!
-        const canDefuse = player.hasDefuser &&
-            story.bombs // Check to see if the player with the defuser is in a valid defuse area
-                .filter(bomb => bomb.siteGroup === this.currentSiteGroup)
-                .some(bomb =>
-                    story.defuseAreas.some(area =>
-                        area.for === bomb.name &&
-                        (player.x! - area.centerX) ** 2 +
-                        (player.y! - area.centerY) ** 2 <= area.radius ** 2
-                    )
-                ) && !this.defusing // Can't defuse if already defusing
+        const canDefuse = player.hasDefuser && player.canDefuse && !this.defusing // Can't defuse if already defusing
 
         if (!canDefuse) return
         this.defusing = true
@@ -161,7 +152,7 @@ export default class Match {
                 .filter(bomb => bomb.siteGroup === this.currentSiteGroup)
                 .some(bomb =>
                     this.stories[player.z!]!.defuseAreas.some(area =>
-                        area.for === bomb.name &&
+                        area.for === bomb.siteGroup &&
                         (player.x! - area.centerX) ** 2 +
                         (player.y! - area.centerY) ** 2 <= area.radius ** 2
                     )
@@ -591,7 +582,10 @@ export default class Match {
         this.loadMap('clubhouse2')
         this.chooseSite()
         this.team1[0]!.hasDefuser = true
-        this.players.forEach(p => this.spawnPlayer(p))
+        this.players.forEach(p => {
+            this.spawnPlayer(p)
+            p.chosenSpawn = ''
+        })
         this.startRoundTimer()
     }
 
