@@ -55,30 +55,46 @@
 
         </div>
 
-        <div id="loadout-screen" class="hidden screen">
-            <div id="left">
-                <button id="ready-button">READY</button>
-                <div id="primary">
-                    <p class="tool-title">PRIMARY WEAPON</p>
-                    <img id="primary-image">
-                    <p id="primary-name"></p>
-                </div>
-                <div id="secondary">
-                    <p class="tool-title">SECONDARY WEAPON</p>
-                    <img id="secondary-image">
-                    <p id="secondary-name"></p>
-                </div>
-                <div id="unique-ability">
-                    <p class="tool-title">UNIQUE ABILITY</p>
-                    <img id="ability-image">
-                    <p id="ability-name"></p>
-                </div>
-                <div id="gadget">
-                    <p class="tool-title">GADGET</p>
-                    <img id="gadget-image">
-                    <p id="gadget-name"></p>
-                </div>
+    </div>
+
+    <div id="loadout-screen" class="hidden screen">
+        <div id="loadoutLeft">
+            <p id="confirmLoadout">CONFIRM LOADOUT</p>
+
+            <p class="weaponType">PRIMARY WEAPON</p>
+            <div id="primarySelect">
+                <button id="previousPrimary">&lt;</button>
+                <div id="primaryImage"></div>
+                <p id="primaryName"></p>
+                <button id="nextPrimary">&gt;</button>
             </div>
+
+            <p class="weaponType">SECONDARY WEAPON</p>
+            <div id="secondarySelect">
+                <button id="previousSecondary">&lt;</button>
+                <div id="secondaryImage"></div>
+                <p id="secondaryName"></p>
+                <button id="nextSecondary">&gt;</button>
+            </div>
+
+            <p class="weaponType">UNIQUE ABILITY</p>
+            <div id="abilitySelect">
+                <div id="abilityImage"></div>
+                <p id="abilityName"></p>
+                <p id="abilityDescription"></p>
+            </div>
+
+            <p class="weaponType">GADGET</p>
+            <div id="gadgetSelect">
+                <p id="previousGadget">&lt;</p>
+                <div id="gadgetImage"></div>
+                <p id="gadgetName"></p>
+                <p id="nextGadget">&gt;</p>
+            </div>
+        </div>
+
+        <div id="loadoutRight">
+
         </div>
     </div>
 

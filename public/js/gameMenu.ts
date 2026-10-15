@@ -22,9 +22,11 @@ const selectors = document.querySelectorAll('.selector')
 
 const locationsSelector = document.getElementById('locations-select') as HTMLParagraphElement
 const operatorsSelector = document.getElementById('operators-select') as HTMLParagraphElement
+const loadoutSelector = document.getElementById('loadout-select') as HTMLParagraphElement
 
 const locationsScreen = document.getElementById('locations-screen') as HTMLDivElement
 const operatorsScreen = document.getElementById('operators-screen') as HTMLDivElement
+const loadoutScreen = document.getElementById('loadout-screen') as HTMLDivElement
 
 // Operator preview div
 const opPreview = document.getElementById('operator-preview') as HTMLDivElement
@@ -38,6 +40,14 @@ const primaries = document.getElementById('operator-primaries') as HTMLDivElemen
 const secondaries = document.getElementById('operator-secondaries') as HTMLDivElement
 const gadgets = document.getElementById('operator-gadgets') as HTMLDivElement
 
+// Loadout screen
+const primaryImage = document.getElementById('primaryImage') as HTMLDivElement
+const primaryName = document.getElementById('primaryName') as HTMLParagraphElement
+const secondaryImage = document.getElementById('secondaryImage') as HTMLDivElement
+const secondaryName = document.getElementById('secondaryName') as HTMLParagraphElement
+const abilityName = document.getElementById('abilityName') as HTMLParagraphElement
+const loadoutAbilityDescription = document.getElementById('abilityDescription') as HTMLParagraphElement
+const gadgetName = document.getElementById('gadgetName') as HTMLParagraphElement
 const spawnsDiv = document.getElementById('spawns') as HTMLDivElement
 
 const opsDiv = document.getElementById('operators') as HTMLDivElement
@@ -82,6 +92,10 @@ function showLocationsScreen() {
 
 function getOpInfo(name: string) {
     return gameState!.availableOperators.find(op => op.name == name)
+}
+
+function getGunImagePath(name: string) {
+    return `img/guns/${name.toLowerCase().replace(/\s/g, "_")}.png`
 }
 
 function showOperatorsScreen() {
@@ -182,6 +196,97 @@ function showOperatorsScreen() {
     }
 }
 
+let selectedPrimary = 0
+let selectedSecondary = 0
+let selectedGadget = 0
+
+function showLoadoutScreen() {
+    if (!gameState) return
+    if (!document.querySelector('#spawns button.selected')) return showLocationsScreen()
+    if (!selectedOp) return showOperatorsScreen()
+    hideAll()
+
+    loadoutScreen.classList.remove('hidden')
+    loadoutSelector.classList.add('selected')
+
+    const op = getOpInfo(selectedOp)
+    if (!op) return showOperatorsScreen()
+
+    // Reset an invalid index instead of recursively calling this function forever.
+    if (selectedPrimary >= op.primaries.length) selectedPrimary = 0
+
+    const primary = op.primaries[selectedPrimary]
+    if (!primary) return
+
+    primaryImage.style.backgroundImage = `url("${getGunImagePath(primary.name)}")`
+    primaryName.innerText = primary.name
+
+    if (selectedSecondary >= op.secondaries.length) selectedSecondary = 0
+    const secondary = op.secondaries[selectedSecondary]
+    if (!secondary) return
+
+    secondaryImage.style.backgroundImage = `url("${getGunImagePath(secondary.name)}")`
+    secondaryName.innerText = secondary.name
+
+    abilityName.innerText = op.utility.name
+    loadoutAbilityDescription.innerText = op.utility.description
+
+    if (selectedGadget >= op.gadgets.length) selectedGadget = 0
+    const gadget = op.gadgets[selectedGadget]
+    if (!gadget) return
+
+    gadgetName.innerText = gadget.name
+}
+
+const nextPrimary = document.getElementById('nextPrimary') as HTMLButtonElement
+const previousPrimary = document.getElementById('previousPrimary') as HTMLButtonElement
+const nextSecondary = document.getElementById('nextSecondary') as HTMLButtonElement
+const previousSecondary = document.getElementById('previousSecondary') as HTMLButtonElement
+const nextGadget = document.getElementById('nextGadget') as HTMLButtonElement
+const previousGadget = document.getElementById('previousGadget') as HTMLButtonElement
+
+nextPrimary.addEventListener('click', () => {
+    if (selectedPrimary < getOpInfo(selectedOp)!.primaries.length - 1) {
+        selectedPrimary++
+        showLoadoutScreen()
+    }
+})
+
+previousPrimary.addEventListener('click', () => {
+    if (selectedPrimary > 0) {
+        selectedPrimary--
+        showLoadoutScreen()
+    }
+})
+
+nextSecondary.addEventListener('click', () => {
+    if (selectedSecondary < getOpInfo(selectedOp)!.secondaries.length - 1) {
+        selectedSecondary++
+        showLoadoutScreen()
+    }
+})
+
+previousSecondary.addEventListener('click', () => {
+    if (selectedSecondary > 0) {
+        selectedSecondary--
+        showLoadoutScreen()
+    }
+})
+
+nextGadget.addEventListener('click', () => {
+    if (selectedGadget < getOpInfo(selectedOp)!.gadgets.length - 1) {
+        selectedGadget++
+        showLoadoutScreen()
+    }
+})
+
+previousGadget.addEventListener('click', () => {
+    if (selectedGadget > 0) {
+        selectedGadget--
+        showLoadoutScreen()
+    }
+})
+
 locationsSelector.addEventListener('click', () => showLocationsScreen())
 operatorsSelector.addEventListener('click', () => showOperatorsScreen())
 
@@ -208,6 +313,7 @@ opsDiv.addEventListener('click', e => {
     if (!(target instanceof HTMLDivElement)) return
 
     selectOperator(target)
+    showLoadoutScreen()
 })
 
 function selectOperator(el: HTMLDivElement) {
@@ -217,6 +323,5 @@ function selectOperator(el: HTMLDivElement) {
     selectedOp = el.id
     socket.emit('chooseOp', el.id)
 
-    showOperatorsScreen()
+    showLoadoutScreen()
 }
-
