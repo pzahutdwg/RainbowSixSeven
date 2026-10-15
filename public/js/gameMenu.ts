@@ -49,6 +49,14 @@ const abilityName = document.getElementById('abilityName') as HTMLParagraphEleme
 const loadoutAbilityDescription = document.getElementById('abilityDescription') as HTMLParagraphElement
 const gadgetName = document.getElementById('gadgetName') as HTMLParagraphElement
 const spawnsDiv = document.getElementById('spawns') as HTMLDivElement
+const confirmLoadoutBtn = document.getElementById('confirmLoadout') as HTMLParagraphElement
+
+confirmLoadoutBtn.addEventListener('click', () => {
+    let op = getOpInfo(selectedOp)!
+    socket.emit('choosePrimary', op.primaries[selectedPrimary]?.name)
+    socket.emit('chooseSecondary', op.secondaries[selectedSecondary]?.name)
+    socket.emit('chooseGadget', op.gadgets[selectedGadget]?.name)
+})
 
 const opsDiv = document.getElementById('operators') as HTMLDivElement
 
