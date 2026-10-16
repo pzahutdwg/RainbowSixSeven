@@ -23,10 +23,12 @@ const selectors = document.querySelectorAll('.selector')
 const locationsSelector = document.getElementById('locations-select') as HTMLParagraphElement
 const operatorsSelector = document.getElementById('operators-select') as HTMLParagraphElement
 const loadoutSelector = document.getElementById('loadout-select') as HTMLParagraphElement
+const readySelector = document.getElementById('ready-select') as HTMLParagraphElement
 
 const locationsScreen = document.getElementById('locations-screen') as HTMLDivElement
 const operatorsScreen = document.getElementById('operators-screen') as HTMLDivElement
 const loadoutScreen = document.getElementById('loadout-screen') as HTMLDivElement
+const readyScreen = document.getElementById('ready-screen') as HTMLDivElement
 
 // Operator preview div
 const opPreview = document.getElementById('operator-preview') as HTMLDivElement
@@ -46,22 +48,15 @@ const primaryName = document.getElementById('primaryName') as HTMLParagraphEleme
 const secondaryImage = document.getElementById('secondaryImage') as HTMLDivElement
 const secondaryName = document.getElementById('secondaryName') as HTMLParagraphElement
 const abilityName = document.getElementById('abilityName') as HTMLParagraphElement
-const loadoutAbilityDescription = document.getElementById('abilityDescription') as HTMLParagraphElement
 const gadgetName = document.getElementById('gadgetName') as HTMLParagraphElement
 const spawnsDiv = document.getElementById('spawns') as HTMLDivElement
 const confirmLoadoutBtn = document.getElementById('confirmLoadout') as HTMLParagraphElement
-
-confirmLoadoutBtn.addEventListener('click', () => {
-    let op = getOpInfo(selectedOp)!
-    socket.emit('choosePrimary', op.primaries[selectedPrimary]?.name)
-    socket.emit('chooseSecondary', op.secondaries[selectedSecondary]?.name)
-    socket.emit('chooseGadget', op.gadgets[selectedGadget]?.name)
-})
 
 const opsDiv = document.getElementById('operators') as HTMLDivElement
 
 let selectedSpawn = ''
 let selectedOp = ''
+socket.once('gameState', (state) => selectedOp = state.availableOperators[0].name)
 
 function hideAll() {
     screens.forEach(el => (el as HTMLDivElement).classList.add('hidden'))
@@ -114,6 +109,23 @@ function getOpInfo(name: string) {
 
 function getGunImagePath(name: string) {
     return `img/guns/${name.toLowerCase().replace(/\s/g, "_")}.png`
+}
+
+spawnsDiv.addEventListener('click', e => {
+    const target = e.target as HTMLElement
+
+    if (!(target instanceof HTMLButtonElement)) return
+
+    selectSpawnButton(target)
+})
+
+function selectSpawnButton(el: HTMLButtonElement) {
+    spawnsDiv.querySelectorAll('button').forEach(el => el.classList.remove('selected'))
+    el.classList.add('selected')
+
+    selectedSpawn = el.id
+
+    showOperatorsScreen()
 }
 
 /*
@@ -224,9 +236,32 @@ function showOperatorsScreen() {
     }
 }
 
-let selectedPrimary = 0
-let selectedSecondary = 0
-let selectedGadget = 0
+opsDiv.addEventListener('click', e => {
+    const target = e.target as HTMLElement
+
+    if (!(target instanceof HTMLDivElement)) return
+
+    selectOperator(target)
+    showLoadoutScreen()
+})
+
+opsDiv.addEventListener('mouseover', e => {
+    const target = e.target as HTMLElement
+
+    if (!(target instanceof HTMLDivElement)) return
+
+    selectOperator(target)
+})
+
+function selectOperator(el: HTMLDivElement) {
+    opsDiv.querySelectorAll('div').forEach(el => el.classList.remove('selected'))
+    el.classList.add('selected')
+    let foo = selectedOp
+
+    selectedOp = el.id
+    socket.emit('chooseOp', el.id)
+    if (selectedOp !== foo) showOperatorsScreen()
+}
 
 /*
 :::        ::::::::      :::     :::::::::   ::::::::  :::    ::: :::::::::::
@@ -237,6 +272,10 @@ let selectedGadget = 0
 #+#       #+#    #+# #+#     #+# #+#    #+# #+#    #+# #+#    #+#     #+#
 ########## ########  ###     ### #########   ########   ########      ###
 */
+
+let selectedPrimary = 0
+let selectedSecondary = 0
+let selectedGadget = 0
 
 const nextPrimary = document.getElementById('nextPrimary') as HTMLButtonElement
 const previousPrimary = document.getElementById('previousPrimary') as HTMLButtonElement
@@ -254,6 +293,9 @@ const secondaryDamage = document.getElementById('secondaryDamage') as HTMLParagr
 const secondaryFireRate = document.getElementById('secondaryFireRate') as HTMLParagraphElement
 const secondaryDestruction = document.getElementById('secondaryDestruction') as HTMLParagraphElement
 const secondarySpread = document.getElementById('secondarySpread') as HTMLParagraphElement
+
+const loadoutOpName = document.getElementById('loadoutOpName') as HTMLParagraphElement
+const loadoutOpOrigin = document.getElementById('loadoutOpOrigin') as HTMLParagraphElement
 
 function showLoadoutScreen() {
     if (!gameState) return
@@ -292,10 +334,26 @@ function showLoadoutScreen() {
     gadgetName.innerText = gadget.name
 
     primaryDamage.innerText = String(op.primaries[selectedPrimary]!.closeDamage)
-    primaryFireRate.innerText = String(op.primaries[selectedPrimary]!.closeDamage)
-    primaryDestruction.innerText = String(op.primaries[selectedPrimary]!.closeDamage)
-    primarySpread.innerText = String(op.primaries[selectedPrimary]!.closeDamage)
+    primaryFireRate.innerText = String(op.primaries[selectedPrimary]!.fullAuto ? op.primaries[selectedPrimary]!.fireRate + ' RPM' : 'SINGLE SHOT')
+    primaryDestruction.innerText = String(op.primaries[selectedPrimary]!.destruction.toUpperCase())
+    primarySpread.innerText = String(op.primaries[selectedPrimary]!.spread)
+
+    secondaryDamage.innerText = String(op.secondaries[selectedSecondary]!.closeDamage)
+    secondaryFireRate.innerText = String(op.secondaries[selectedSecondary]!.fullAuto ? op.secondaries[selectedSecondary]!.fireRate + ' RPM' : 'SINGLE SHOT')
+    secondaryDestruction.innerText = String(op.secondaries[selectedSecondary]!.destruction.toUpperCase())
+    secondarySpread.innerText = String(op.secondaries[selectedSecondary]!.spread)
+
+    loadoutOpName.innerText = op.name
+    loadoutOpOrigin.innerText = op.origin
 }
+
+confirmLoadoutBtn.addEventListener('click', () => {
+    let op = getOpInfo(selectedOp)!
+    socket.emit('choosePrimary', op.primaries[selectedPrimary]?.name)
+    socket.emit('chooseSecondary', op.secondaries[selectedSecondary]?.name)
+    socket.emit('chooseGadget', op.gadgets[selectedGadget]?.name)
+    showReadyScreen()
+})
 
 nextPrimary.addEventListener('click', () => {
     if (selectedPrimary < getOpInfo(selectedOp)!.primaries.length - 1) {
@@ -339,41 +397,58 @@ previousGadget.addEventListener('click', () => {
     }
 })
 
+/*
+:::::::::  ::::::::::     :::     :::::::::  :::   :::
+:+:    :+: :+:          :+: :+:   :+:    :+: :+:   :+:
++:+    +:+ +:+         +:+   +:+  +:+    +:+  +:+ +:+
++#++:++#:  +#++:++#   +#++:++#++: +#+    +:+   +#++:
++#+    +#+ +#+        +#+     +#+ +#+    +#+    +#+
+#+#    #+# #+#        #+#     #+# #+#    #+#    #+#
+###    ### ########## ###     ### #########     ###
+*/
+
+function showReadyScreen() {
+    if (!gameState) return
+    if (!document.querySelector('#spawns button.selected')) return showLocationsScreen()
+    if (!selectedOp) return showOperatorsScreen()
+    hideAll()
+
+    readyScreen.classList.remove('hidden')
+    readySelector.classList.add('selected')
+
+    readyScreen.innerHTML = ''
+
+    for (let player of gameState!.playersInfo.filter(p => p.team === me.team && p.operator)) {
+
+        const opProfile = document.createElement('div')
+        opProfile.classList.add('readyOpProfile')
+
+        const bottom = document.createElement('div')
+        bottom.classList.add('readyOpBottom')
+
+        const opName = document.createElement('p')
+        opName.innerText = player.operator!
+        opName.classList.add('readyOpName')
+
+        const userName = document.createElement('p')
+        userName.classList.add('readyUsername')
+        userName.innerText = player.username || String(player.id)
+
+        bottom.appendChild(opName)
+        bottom.appendChild(userName)
+
+        if (me.team === 'team1') {
+            const spawn = document.createElement('p')
+            spawn.classList.add('readyOpSpawn')
+            spawn.innerText = player.spawn!
+            bottom.appendChild(spawn)
+        }
+
+        opProfile.appendChild(bottom)
+        readyScreen.appendChild(opProfile)
+    }
+}
+
 locationsSelector.addEventListener('click', () => showLocationsScreen())
 operatorsSelector.addEventListener('click', () => showOperatorsScreen())
-
-spawnsDiv.addEventListener('click', e => {
-    const target = e.target as HTMLElement
-
-    if (!(target instanceof HTMLButtonElement)) return
-
-    selectSpawnButton(target)
-})
-
-function selectSpawnButton(el: HTMLButtonElement) {
-    spawnsDiv.querySelectorAll('button').forEach(el => el.classList.remove('selected'))
-    el.classList.add('selected')
-
-    selectedSpawn = el.id
-
-    showOperatorsScreen()
-}
-
-opsDiv.addEventListener('click', e => {
-    const target = e.target as HTMLElement
-
-    if (!(target instanceof HTMLDivElement)) return
-
-    selectOperator(target)
-    showLoadoutScreen()
-})
-
-function selectOperator(el: HTMLDivElement) {
-    opsDiv.querySelectorAll('div').forEach(el => el.classList.remove('selected'))
-    el.classList.add('selected')
-
-    selectedOp = el.id
-    socket.emit('chooseOp', el.id)
-
-    showLoadoutScreen()
-}
+loadoutSelector.addEventListener('click', () => showLoadoutScreen())

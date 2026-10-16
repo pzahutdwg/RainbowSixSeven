@@ -382,8 +382,8 @@ function main() {
         ctx.font = '16px sans-serif'
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
-        ctx.fillText(`${meObj?.primary?.bulletInChamber ? (meObj.primary.bulletsInMag - 1).toString() + ' +1' : meObj?.primary?.bulletsInMag}/${meObj!.primary!.magSize}`, canvas.width - 205, canvas.height - 37.5)
-        ctx.fillText(`${meObj?.secondary?.bulletInChamber ? (meObj.secondary.bulletsInMag - 1).toString() + ' +1' : meObj?.secondary?.bulletsInMag}/${meObj!.secondary!.magSize}`, canvas.width - 105, canvas.height - 37.5)
+        ctx.fillText(`${meObj?.primary?.bulletsInMag}/${meObj!.primary!.magSize}`, canvas.width - 205, canvas.height - 37.5)
+        ctx.fillText(`${meObj?.secondary?.bulletsInMag}/${meObj!.secondary!.magSize}`, canvas.width - 105, canvas.height - 37.5)
 
         // Show health bar
         ctx.fillStyle = '#00000094'

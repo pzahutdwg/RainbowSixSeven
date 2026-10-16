@@ -956,7 +956,14 @@ export default class Match {
             )
         ).map(p => p.serialize())
 
-        const players = this.players.map(p => p.serializeGameInfo())
+        const players = this.players.map(p => {
+            let foo = p.serializeGameInfo()
+            if (player.team === foo.team) {
+                foo.operator = p.operator?.name || ''
+                foo.spawn = p.chosenSpawn
+            }
+            return foo
+        })
 
         // Only show bullets with line of sight
         const visibleBullets = this.bullets.filter(bullet => bullet.z === player.z &&
