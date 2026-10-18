@@ -830,8 +830,10 @@ export default class Match {
             this.roundTransition = false
             clearTimeout(this.roundTransitionTimeout!)
             this.roundTransitionTimeout = null
+            this.chooseSite()
 
             this.players.forEach(p => {
+                p.receivedMap = false
                 p.dead = false
                 p.inGame = true
                 p.keys = {}
@@ -847,11 +849,6 @@ export default class Match {
                 p.operator.setProperties(p)
                 p.selectedWeapon = p.primary
                 p.primary?.beginRack()
-            })
-
-            this.chooseSite()
-
-            this.players.forEach(p => {
                 this.spawnPlayer(p)
                 p.socket.emit('gameState', this.serializeFor(p))
             })

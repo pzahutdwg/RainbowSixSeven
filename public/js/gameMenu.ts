@@ -1,3 +1,4 @@
+import type { OperatorInfo } from "../../shared/info.js"
 import { canvas, gameState } from "./main.js"
 import { me, socket } from "./requirements.js"
 
@@ -56,7 +57,7 @@ const opsDiv = document.getElementById('operators') as HTMLDivElement
 
 let selectedSpawn = ''
 let selectedOp = ''
-socket.once('gameState', (state) => selectedOp = state.availableOperators[0].name)
+socket.once('gameState', (state) => selectedOp = state.availableOperators.find((o: OperatorInfo) => (o.side === 'Defense' && me.team === 'team2') || (o.side === 'Attack' && me.team === 'team1')))
 
 function hideAll() {
     screens.forEach(el => (el as HTMLDivElement).classList.add('hidden'))
