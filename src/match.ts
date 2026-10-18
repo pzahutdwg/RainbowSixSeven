@@ -48,7 +48,7 @@ export default class Match {
     roundNumber: number = 1
     roundWinner: 'team1' | 'team2' | null = null
     roundTransition: boolean = false
-    roundTransitionTime: number = 60 * 60 * 60 * 1000 //! Change later
+    roundTransitionTime: number = 20 * 1000 //! Change later
     roundTransitionTimeout: NodeJS.Timeout | null = null
 
     roundDone: boolean = false
@@ -725,7 +725,7 @@ export default class Match {
         let x: number
         let y: number
         let z: number
-        const maxAttempts = 100
+        const maxAttempts = 5000
         for (let i = 0; i < maxAttempts; i++) {
             x = (Math.random() * 40 - 20) * Config.gridCellSize
             y = (Math.random() * 40 - 20) * Config.gridCellSize
@@ -740,14 +740,17 @@ export default class Match {
 
     spawnPlayer(player: Player) {
         // Collect spawn areas from all stories
-        const allSpawnAreas: Array<{ spawn: SpawnArea, storyIndex: number }> = []
+        const allSpawnAreas: { spawn: SpawnArea, storyIndex: number }[] = []
 
         for (let i = 0; i < this.stories.length; i++) {
-            let story = this.stories[i]
+            const story = this.stories[i]
             // Choose a spawn area in of the player's preferred name. Can only choose spawn in non arcade modes.
-            if (this.winCondition != 'FFA' && story!.spawnAreas.some(sa => sa.siteGroup == player.chosenSpawn && player.team == 'team1')) story!.spawnAreas = story!.spawnAreas.filter(sa => sa.siteGroup === player.chosenSpawn)
-            if (Array.isArray(story!.spawnAreas)) {
-                for (const spawn of story!.spawnAreas) {
+            const spawnAreas = this.winCondition != 'FFA' && player.team == 'team1' &&
+                story!.spawnAreas.some(sa => sa.siteGroup == player.chosenSpawn)
+                ? story!.spawnAreas.filter(sa => sa.siteGroup === player.chosenSpawn)
+                : story!.spawnAreas
+            if (Array.isArray(spawnAreas)) {
+                for (const spawn of spawnAreas) {
                     allSpawnAreas.push({ spawn, storyIndex: i })
                 }
             }
@@ -814,9 +817,7 @@ export default class Match {
         if (this.winCondition == 'bomb') this.team1[0]!.hasDefuser = true
         this.loadMap('clubhouse2') //! Change this later
 
-        this.chooseSite()
-
-        this.players.forEach(p => this.spawnPlayer(p))
+        this.roundTransition = true
 
         // Send initial game state to all players
         this.players.forEach(p => {
@@ -825,7 +826,39 @@ export default class Match {
             p.socket.emit('gameState', this.serializeFor(p))
         })
 
-        this.beginStateLoop()
+        this.roundTransitionTimeout = setTimeout(() => {
+            this.roundTransition = false
+            clearTimeout(this.roundTransitionTimeout!)
+            this.roundTransitionTimeout = null
+
+            this.players.forEach(p => {
+                p.dead = false
+                p.inGame = true
+                p.keys = {}
+                p.leftMouseDown = false
+                p.leftMouseReset = true
+                p.xVel = 0
+                p.yVel = 0
+                p.hasDefuser = false
+                p.operator = assignOperatorByName(p.team!, p.operator?.name || null)
+                p.operator.choosePrimary(p.preferredPrimary)
+                p.operator.chooseSecondary(p.preferredSecondary)
+                p.operator.chooseGadget(p.preferredGadget)
+                p.operator.setProperties(p)
+                p.selectedWeapon = p.primary
+                p.primary?.beginRack()
+            })
+
+            this.chooseSite()
+
+            this.players.forEach(p => {
+                this.spawnPlayer(p)
+                p.socket.emit('gameState', this.serializeFor(p))
+            })
+
+            this.beginStateLoop()
+
+        }, this.roundTransitionTime)
     }
 
     chooseSite() {
