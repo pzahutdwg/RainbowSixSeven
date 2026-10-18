@@ -153,8 +153,7 @@ export default class Match {
                 .some(bomb =>
                     this.stories[player.z!]!.defuseAreas.some(area =>
                         area.for === bomb.siteGroup &&
-                        (player.x! - area.centerX) ** 2 +
-                        (player.y! - area.centerY) ** 2 <= area.radius ** 2
+                        player.x! / Config.gridCellSize >= area.x1 && player.x! / Config.gridCellSize <= area.x2 + 1 && player.y! / Config.gridCellSize >= area.y1 && player.y! / Config.gridCellSize <= area.y2 + 1
                     )
                 ) &&
             (player.x! - this.defuserX) ** 2 +

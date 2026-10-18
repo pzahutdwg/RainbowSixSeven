@@ -292,8 +292,7 @@ export default class Player {
                     .some(bomb =>
                         this.match!.stories[this.z!]!.defuseAreas.some(area =>
                             area.for === bomb.siteGroup &&
-                            (this.x! - area.centerX) ** 2 +
-                            (this.y! - area.centerY) ** 2 <= area.radius ** 2
+                            this.x! / Config.gridCellSize >= area.x1 && this.x! / Config.gridCellSize <= area.x2 + 1 && this.y! / Config.gridCellSize >= area.y1 && this.y! / Config.gridCellSize <= area.y2 + 1
                         )
                     ) && !this.match.defusing // Can't defuse if already defusing
         }

@@ -22,8 +22,9 @@ export interface SpawnArea {
 }
 
 export interface DefuseArea {
-    centerX: number
-    centerY: number
-    radius: number
+    x1: number
+    x2: number
+    y1: number
+    y2: number
     for: string
 }
