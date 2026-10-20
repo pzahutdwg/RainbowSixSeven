@@ -8,6 +8,11 @@ import Story from './story.js'
 import { MapInfo, OperatorInfo } from './info.js'
 
 export default interface GameState {
+    physicsObjects: Array<{
+        x: number
+        y: number
+        z: number
+    }>
     creator: string | number
     timeCreated: string
     id: number

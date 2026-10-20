@@ -15,6 +15,7 @@ import { assignOperatorByName, Operator } from "./operator.js"
 import { availableMemory } from "process"
 import { availableOperators, MapInfo } from "../shared/info.js"
 import strict from "assert/strict"
+import PhysicsObject from "./physicsObject.js"
 
 export default class Match {
     mode: number // Amount of players per team or max players in FFA
@@ -55,8 +56,11 @@ export default class Match {
 
     bullets: Bullet[] = []
     bulletIterator: number = 0
+    physicsObjects: PhysicsObject[] = []
     stories: Story[] = []
     currentSiteGroup: string = ''
+
+
 
     defuserDropped: boolean = false
     defuserX: number = 0
@@ -447,6 +451,10 @@ export default class Match {
 
         for (let bullet of this.bullets) {
             bullet.update()
+        }
+
+        for (const object of this.physicsObjects) {
+            object.update()
         }
 
         // Check if player can pick up the defuser
@@ -1004,6 +1012,11 @@ export default class Match {
             timeCreated: this.timeCreated,
 
             id: this.id,
+            physicsObjects: this.physicsObjects.map(object => ({
+                x: object.x,
+                y: object.y,
+                z: object.floor
+            })),
             defuserDropped: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserDropped : false,
             defuserX: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserX : 0,
             defuserY: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserY : 0,

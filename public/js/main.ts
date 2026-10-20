@@ -288,6 +288,15 @@ function main() {
         for (let bullet of bullets) bullet.draw(MainCamera)
         for (let player of players) if (player.z == me.z) player.draw(MainCamera)
 
+        for (let object of gameState.physicsObjects.filter(o => o.z === me.z)) {
+            ctx.fillStyle = 'grey'
+            ctx.strokeStyle = 'black'
+            ctx.beginPath()
+            ctx.arc(object.x - MainCamera.x, object.y - MainCamera.y, 5, 0, Math.PI * 2)
+            ctx.fill()
+            ctx.stroke()
+        }
+
         for (let i = 0; i < stories.length; i++) {
             if (i <= meObj!.z) continue
 

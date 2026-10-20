@@ -9,6 +9,7 @@ import { assignOperatorByName, Operator } from "./operator.js"
 import SerializedPlayer from "../shared/serializedPlayer.js"
 import PlayerInfo from "../shared/playerInfo.js"
 import Map from "./map.js"
+import Grenade from "./grenade.js"
 import saveMap from "./saveMap.js"
 import path from "path"
 import fs from 'fs';
@@ -67,6 +68,7 @@ export default class Player {
 
     hasDefuser: boolean = false
     vKeyDown: boolean = false
+    gKeyDown: boolean = false
     canDefuse: boolean = false
 
     receivedMap: boolean = false
@@ -142,6 +144,7 @@ export default class Player {
                 this.keys = input.keys ?? {}
                 if (Number.isFinite(input.mouseX)) this.mouseX = input.mouseX
                 if (Number.isFinite(input.mouseY)) this.mouseY = input.mouseY
+                this.aimDir = input.aimDir
             } else {
                 this.keys = input ?? {}
             }
@@ -278,15 +281,24 @@ export default class Player {
             if (this.dead) return
         }
 
-        if (this.keys.v) {
+        if (this.keys.v && !this.dead) {
             if (!this.vKeyDown) this.match?.breakWall(this)
             this.vKeyDown = true
         } else {
             this.vKeyDown = false
         }
 
+        if (this.keys.g && !this.dead) {
+            if (!this.gKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
+                new Grenade(this.x, this.y, 5, this.z, this.aimDir, 30, this.match)
+            }
+            this.gKeyDown = true
+        } else {
+            this.gKeyDown = false
+        }
+
         if (this.match) {
-            this.canDefuse = this.hasDefuser &&
+            this.canDefuse = this.hasDefuser && !this.dead &&
                 this.match.stories[this.z!]!.bombs // Check to see if the player with the defuser is in a valid defuse area
                     .filter(bomb => bomb.siteGroup === this.match!.currentSiteGroup)
                     .some(bomb =>
