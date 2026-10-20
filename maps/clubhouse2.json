@@ -1651,15 +1651,6 @@
           "seeThrough": false
         },
         {
-          "x1": 99,
-          "y1": 26,
-          "x2": 109,
-          "y2": 26,
-          "destructible": false,
-          "color": "#454545",
-          "seeThrough": false
-        },
-        {
           "x1": 62,
           "y1": 22,
           "x2": 85,
@@ -3097,6 +3088,15 @@
           "y2": -68,
           "destructible": false,
           "color": "#ff0000",
+          "seeThrough": false
+        },
+        {
+          "x1": 99,
+          "y1": 26,
+          "x2": 109,
+          "y2": 26,
+          "destructible": false,
+          "color": "#454545",
           "seeThrough": false
         }
       ],
@@ -6109,13 +6109,6 @@
           "y1": 24,
           "x2": 110,
           "y2": 61,
-          "color": "#000000"
-        },
-        {
-          "x1": 98,
-          "y1": 26,
-          "x2": 109,
-          "y2": 26,
           "color": "#000000"
         },
         {
