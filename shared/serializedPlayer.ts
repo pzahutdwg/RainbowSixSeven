@@ -17,4 +17,5 @@ export default interface SerializedPlayer {
     selectedWeapon: SerializedGun | undefined
     kills: number
     deaths: number
+    flashBanged: number
 }

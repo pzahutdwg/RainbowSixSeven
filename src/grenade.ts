@@ -5,7 +5,7 @@ import Config from "./config.js"
 
 export default class Grenade extends PhysicsObject {
 
-    detonateTime: number = 3 * 1000
+    detonateTime: number = 4 * 1000
     maxDamage: number = 200
     maxRange: number = 400
 

@@ -19,6 +19,7 @@ export default class Player {
     username: string = ''
     kills: number = 0
     deaths: number = 0
+    flashBanged: number = 0
 
     constructor(id: number) {
         this.id = id

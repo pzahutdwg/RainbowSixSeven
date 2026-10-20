@@ -570,6 +570,7 @@ export default class Match {
         this.disableDefuserTimeout = null
 
         this.players.forEach(p => {
+            p.flashBanged = 0
             p.dead = false
             p.inGame = true
             p.keys = {}

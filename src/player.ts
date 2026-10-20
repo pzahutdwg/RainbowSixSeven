@@ -14,6 +14,7 @@ import saveMap from "./saveMap.js"
 import path from "path"
 import fs from 'fs';
 import ImpactGrenade from "./impactGrenade.js"
+import FlashBang from "./flashbang.js"
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -41,6 +42,7 @@ export default class Player {
     yVel: number = 0
 
     defaultThrowSpeed: number = 40
+    flashBanged: number = 0 // Represents the alpha amount to cover the screen with white
 
     aimDir: number = 0
     mouseX: number = 0
@@ -259,6 +261,12 @@ export default class Player {
         this.inGame = true
         this.socket.emit('you', this.serialize())
 
+        if (this.flashBanged > 0) {
+            this.flashBanged -= 0.005
+        } else {
+            this.flashBanged = 0
+        }
+
         // Check if alive
         if (this.health <= 0) {
             this.dead = true
@@ -293,7 +301,7 @@ export default class Player {
 
         if (this.keys.g && !this.dead) {
             if (!this.gKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
-                new Grenade(this.x, this.y, 5, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                new FlashBang(this.x, this.y, 5, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
             }
             this.gKeyDown = true
         } else {
@@ -425,7 +433,8 @@ export default class Player {
             secondary: this.secondary?.serialize(),
             selectedWeapon: this.selectedWeapon?.serialize(),
             kills: this.kills,
-            deaths: this.deaths
+            deaths: this.deaths,
+            flashBanged: this.flashBanged
         }
     }
 

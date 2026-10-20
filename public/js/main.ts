@@ -73,6 +73,7 @@ socket.on('gameState', (state: GameState) => {
             clientPlayer.hasDefuser = player.hasDefuser
             clientPlayer.kills = player.kills
             clientPlayer.deaths = player.deaths
+            clientPlayer.flashBanged = player.flashBanged
 
             // Go through the primary gun and secondary gun and apply the properties from the game-state
             for (const slot of ['primary', 'secondary'] as const) {
@@ -422,6 +423,13 @@ function main() {
             ctx.textBaseline = 'top'
             ctx.fillStyle = 'white'
             ctx.fillText('Hold F to defuse.', 600, canvas.height - 70)
+        }
+
+        // Flash bang white overlay
+        console.log(me.flashBanged)
+        if (me.flashBanged > 0) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${me.flashBanged})`
+            ctx.fillRect(0, 0, canvas.width, canvas.height)
         }
     }
 
