@@ -546,6 +546,7 @@ export default class Match {
     }
 
     nextRound() {
+        this.physicsObjects = []
         this.roundTransitionTimeout = null
         this.roundDone = false
         this.roundTransition = false
@@ -861,6 +862,8 @@ export default class Match {
                 p.socket.emit('gameState', this.serializeFor(p))
             })
 
+            this.team1[0]!.hasDefuser = true
+
             this.beginStateLoop()
 
         }, this.roundTransitionTime)
@@ -1012,11 +1015,7 @@ export default class Match {
             timeCreated: this.timeCreated,
 
             id: this.id,
-            physicsObjects: this.physicsObjects.map(object => ({
-                x: object.x,
-                y: object.y,
-                z: object.floor
-            })),
+            physicsObjects: this.physicsObjects.map(object => (object.serialize())),
             defuserDropped: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserDropped : false,
             defuserX: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserX : 0,
             defuserY: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserY : 0,

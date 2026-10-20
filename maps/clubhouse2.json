@@ -1939,15 +1939,6 @@
           "seeThrough": true
         },
         {
-          "x1": 97,
-          "y1": -19,
-          "x2": 97,
-          "y2": -1,
-          "destructible": true,
-          "color": "#9e9e9e",
-          "seeThrough": true
-        },
-        {
           "x1": 74,
           "y1": -13,
           "x2": 74,

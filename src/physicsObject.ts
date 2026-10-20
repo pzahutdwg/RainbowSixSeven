@@ -5,11 +5,15 @@ import Match from "./match.js"
 export default class PhysicsObject {
     x: number
     y: number
-    z: number
+    z: number = 5
 
     xVelocity: number
     yVelocity: number
-    zVelocity: number = 3
+    zVelocity: number = 1
+
+    maxZ: number = 10
+
+    hasImpacted: boolean = false
 
     onGround: boolean = false
     hasTouchedGround: boolean = false
@@ -20,10 +24,10 @@ export default class PhysicsObject {
 
     match: Match
 
-    constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match) {
+    constructor(x: number, y: number, floor: number, direction: number, startVelocity: number, match: Match) {
         this.x = x
         this.y = y
-        this.z = z
+
         this.floor = floor
         this.xVelocity = Math.cos(direction) * startVelocity
         this.yVelocity = Math.sin(direction) * startVelocity
@@ -41,7 +45,9 @@ export default class PhysicsObject {
         let hitWall = null
         let hitTime = Infinity
 
-        for (const wall of walls) {
+        for (const wall of walls.filter(w =>
+            (!(w.destructible && w.seeThrough) && this.z >= this.maxZ / 2) || this.z < this.maxZ / 2
+        )) {
             const entry = wall.entryTime(movement)
             if (entry !== null && entry < hitTime) {
                 hitWall = wall
@@ -50,6 +56,7 @@ export default class PhysicsObject {
         }
 
         if (hitWall) {
+            this.hasImpacted = true
             const hitX = this.x + (nextX - this.x) * hitTime
             const hitY = this.y + (nextY - this.y) * hitTime
             const rectangle = hitWall.toRectangle()
@@ -86,9 +93,27 @@ export default class PhysicsObject {
             this.x = nextX
             this.y = nextY
         }
+
         this.z += this.zVelocity
 
+        const linker = this.match.stories[this.floor]!.floorLinks.find((fl: FloorLink) =>
+            this.x / Config.gridCellSize >= fl.x1 && this.x / Config.gridCellSize <= fl.x2 &&
+            this.y / Config.gridCellSize >= fl.y1 && this.y / Config.gridCellSize <= fl.y2
+        )
+
+        if (linker) {
+            if (linker.linkedTo > this.floor) {
+                this.z = 0
+            } else {
+                this.z = this.maxZ
+            }
+
+            this.floor = linker.linkedTo
+        }
+
+
         if (this.z <= 0) {
+            this.hasImpacted = true
             if (this.onGround) {
                 this.xVelocity *= 0.95
                 this.yVelocity *= 0.95
@@ -97,15 +122,6 @@ export default class PhysicsObject {
             this.onGround = true
             this.z = 0
 
-            const linker = this.match.stories[this.floor]!.floorLinks.find((fl: FloorLink) =>
-                this.x / Config.gridCellSize >= fl.x1 && this.x / Config.gridCellSize <= fl.x2 &&
-                this.y / Config.gridCellSize >= fl.y1 && this.y / Config.gridCellSize <= fl.y2
-            )
-
-            if (linker && this.z <= 0) {
-                this.floor = linker.linkedTo
-                this.z = 5 //! Max z
-            }
 
             if (!this.hasTouchedGround) {
                 this.xVelocity *= this.rollSpeedMultiplier
@@ -115,8 +131,20 @@ export default class PhysicsObject {
             this.hasTouchedGround = true
         }
 
-        this.zVelocity -= 0.2 //! GRAVITY WOW!
+        if (this.z >= this.maxZ) {
+            this.z = this.maxZ
+            this.hasImpacted = true
+        }
 
+        this.zVelocity -= 0.1 //! GRAVITY WOW!
+    }
 
+    serialize() {
+        return {
+            x: this.x,
+            y: this.y,
+            z: this.z,
+            floor: this.floor
+        }
     }
 }

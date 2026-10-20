@@ -5,14 +5,16 @@ import Config from "./config.js"
 
 export default class Grenade extends PhysicsObject {
 
-    detonateTime: number = 5 * 1000
+    detonateTime: number = 3 * 1000
     maxDamage: number = 200
     maxRange: number = 400
 
-    constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match) {
-        super(x, y, z, floor, direction, startVelocity, match)
+    detonateTimeout: NodeJS.Timeout
 
-        setTimeout(() => this.detonate(), this.detonateTime)
+    constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match) {
+        super(x, y, floor, direction, startVelocity, match)
+
+        this.detonateTimeout = setTimeout(() => this.detonate(), this.detonateTime)
     }
 
     detonate() {
@@ -52,9 +54,8 @@ export default class Grenade extends PhysicsObject {
                     const cellCenterX = (cellX + 0.5) * Config.gridCellSize
                     const cellCenterY = (cellY + 0.5) * Config.gridCellSize
                     const distanceToCell = Math.hypot(cellCenterX - this.x, cellCenterY - this.y)
-                    const breakChance = Math.max(0, 1 - distanceToCell / this.maxRange)
 
-                    if (breakChance === 0 || Math.random() >= breakChance) continue
+                    if (distanceToCell > this.maxRange / 2) continue
 
                     const currentWall = walls.find(candidate =>
                         candidate.destructible &&

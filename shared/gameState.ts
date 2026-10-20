@@ -12,6 +12,7 @@ export default interface GameState {
         x: number
         y: number
         z: number
+        floor: number
     }>
     creator: string | number
     timeCreated: string

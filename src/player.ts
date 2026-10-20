@@ -13,6 +13,7 @@ import Grenade from "./grenade.js"
 import saveMap from "./saveMap.js"
 import path from "path"
 import fs from 'fs';
+import ImpactGrenade from "./impactGrenade.js"
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -38,6 +39,8 @@ export default class Player {
     z: number | null = null
     xVel: number = 0
     yVel: number = 0
+
+    defaultThrowSpeed: number = 40
 
     aimDir: number = 0
     mouseX: number = 0
@@ -290,7 +293,7 @@ export default class Player {
 
         if (this.keys.g && !this.dead) {
             if (!this.gKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
-                new Grenade(this.x, this.y, 5, this.z, this.aimDir, 30, this.match)
+                new Grenade(this.x, this.y, 5, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
             }
             this.gKeyDown = true
         } else {

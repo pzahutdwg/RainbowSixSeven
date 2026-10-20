@@ -288,7 +288,12 @@ function main() {
         for (let bullet of bullets) bullet.draw(MainCamera)
         for (let player of players) if (player.z == me.z) player.draw(MainCamera)
 
-        for (let object of gameState.physicsObjects.filter(o => o.z === me.z)) {
+        for (let object of gameState.physicsObjects.filter(o => o.floor === me.z)) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.25)'
+            ctx.beginPath()
+            ctx.arc(object.x - MainCamera.x, object.y - MainCamera.y, 5 + object.z, 0, Math.PI * 2)
+            ctx.fill()
+
             ctx.fillStyle = 'grey'
             ctx.strokeStyle = 'black'
             ctx.beginPath()
