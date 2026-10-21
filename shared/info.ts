@@ -118,8 +118,8 @@ const m500_info: GunInfo = {
     magSize: 6,
     fullAuto: false,
     bulletCount: 8,
-    reloadTime: 0,
-    emptyReloadTime: 0
+    reloadTime: 1,
+    emptyReloadTime: 1
 }
 
 /*

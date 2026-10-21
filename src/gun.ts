@@ -5,6 +5,7 @@ import { GunInfo } from "../shared/info.js"
 
 export default class Gun {
     name: string
+    type: string
 
     magSize: number
     bulletsInMag: number
@@ -40,6 +41,7 @@ export default class Gun {
 
     ) { // Constructor too big and looks ugly now :(
         this.name = info.name
+        this.type = info.type
         this.magSize = info.magSize
         this.bulletsInMag = info.magSize
         this.bulletCount = info.bulletCount // Amount of bullets the gun shoots at once
@@ -100,18 +102,26 @@ export default class Gun {
         this.bulletInChamber = false
     }
 
-    beginReload() {
+    beginReload(continueShotgunReload = false) {
         if (this.reloading || (this.bulletsInMag >= this.magSize && !this.bulletInChamber)) return
 
         this.reloading = true
-        let extraBullet = this.bulletInChamber
-        this.bulletsInMag = this.bulletInChamber ? 1 : 0
+        if (!continueShotgunReload && this.type !== 'Shotgun') {
+            this.bulletsInMag = this.bulletInChamber ? 1 : 0
+        }
 
         this.reloadingTimeout = setTimeout(() => {
             this.reloading = false
-            this.bulletsInMag = this.magSize
-            if (extraBullet) this.bulletsInMag++
-            else this.beginRack()
+            if (this.type === 'Shotgun') {
+                this.bulletsInMag++
+                if (this.bulletsInMag < this.magSize || (this.bulletInChamber && (this.bulletsInMag < this.magSize + 1))) {
+                    this.beginReload(true)
+                    return
+                }
+            } else {
+                this.bulletsInMag = this.magSize
+            }
+            if (!this.bulletInChamber) this.beginRack()
         }, this.reloadTime)
     }
 
