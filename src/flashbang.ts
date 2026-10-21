@@ -38,7 +38,7 @@ export default class FlashBang extends PhysicsObject {
             if (blocked) continue
 
             const distanceToPlayer = Math.hypot(player.x! - this.x, player.y! - this.y)
-            if (distanceToPlayer <= this.maxRange) player.flashBanged = 3 // Whiteness multiplier
+            if (distanceToPlayer <= this.maxRange) player.flashBanged = 2.5 // Whiteness multiplier
         }
 
         const index = this.match.physicsObjects.indexOf(this)
