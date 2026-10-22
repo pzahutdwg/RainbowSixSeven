@@ -293,6 +293,7 @@ function main() {
         }
 
         for (let floorArea of stories[meObj!.z]!.floorAreas) floorArea.draw(MainCamera)
+        for (let wall of stories[meObj!.z]!.walls) wall.draw(MainCamera)
 
         for (let object of gameState.physicsObjects.filter(o => o.floor === me.z)) {
             if (object.type === 'grenade' || object.type === 'flash') {
@@ -314,7 +315,6 @@ function main() {
         }
 
         for (let bomb of stories[meObj!.z]!.bombs) bomb.draw(MainCamera)
-        for (let wall of stories[meObj!.z]!.walls) wall.draw(MainCamera)
         for (let bullet of bullets) bullet.draw(MainCamera)
         for (let player of players) if (player.z == me.z) player.draw(MainCamera)
 
