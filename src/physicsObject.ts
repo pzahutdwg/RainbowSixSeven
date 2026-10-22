@@ -16,7 +16,7 @@ export default class PhysicsObject {
     rotation: number
     rotationSpeed: number = 0
 
-    maxZ: number = 10
+    maxZ: number = 20
 
     hasImpacted: boolean = false
 
