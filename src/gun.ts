@@ -94,7 +94,10 @@ export default class Gun {
             )
         }
 
-        let shell = new PhysicsObject(from.x!, from.y!, from.z!, from.aimDir + Math.PI / 2, 20, from.match!)
+        let randomDir = from.aimDir + ((Math.random() * 20 - 10) * (Math.PI / 180) + Math.PI / 2)
+        let randomVel = Math.random() * 10 + 10
+
+        let shell = new PhysicsObject(from.x!, from.y!, from.z!, randomDir, randomVel, from.match!)
         if (this.type === 'Shotgun') shell.type = 'shotgun shell'
         else shell.type = 'shell'
         shell.rotationSpeed = (Math.random() * 0.3 + 0.1) * (Math.random() < 0.5 ? -1 : 1)
