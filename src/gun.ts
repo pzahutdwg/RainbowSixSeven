@@ -129,6 +129,7 @@ export default class Gun {
                 }
             } else {
                 this.bulletsInMag = this.magSize
+                if (this.bulletInChamber) this.bulletsInMag++
             }
             if (!this.bulletInChamber) this.beginRack()
         }, this.reloadTime)
