@@ -13,6 +13,8 @@ export default interface GameState {
         y: number
         z: number
         floor: number
+        type: string
+        rotation: number
     }>
     creator: string | number
     timeCreated: string

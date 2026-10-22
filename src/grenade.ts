@@ -14,6 +14,8 @@ export default class Grenade extends PhysicsObject {
     constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match) {
         super(x, y, floor, direction, startVelocity, match)
 
+        this.type = 'grenade'
+
         this.detonateTimeout = setTimeout(() => this.detonate(), this.detonateTime)
     }
 

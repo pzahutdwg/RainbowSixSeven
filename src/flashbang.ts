@@ -11,6 +11,8 @@ export default class FlashBang extends PhysicsObject {
     constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match) {
         super(x, y, floor, direction, startVelocity, match)
 
+        this.type = 'flash'
+
         this.detonateTimeout = setTimeout(() => this.detonate(), this.detonateTime)
     }
 

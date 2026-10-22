@@ -7,9 +7,14 @@ export default class PhysicsObject {
     y: number
     z: number = 5
 
+    type: string = 'any'
+
     xVelocity: number
     yVelocity: number
     zVelocity: number = 1
+
+    rotation: number
+    rotationSpeed: number = 0
 
     maxZ: number = 10
 
@@ -31,6 +36,7 @@ export default class PhysicsObject {
         this.floor = floor
         this.xVelocity = Math.cos(direction) * startVelocity
         this.yVelocity = Math.sin(direction) * startVelocity
+        this.rotation = direction
 
         this.match = match
 
@@ -136,6 +142,15 @@ export default class PhysicsObject {
             this.hasImpacted = true
         }
 
+        if (this.onGround) {
+            const rollingSpeed = Math.hypot(this.xVelocity, this.yVelocity)
+            if (rollingSpeed > 0.001 && (this.type === 'shell' || this.type === 'shotgun shell')) {
+                this.rotation = Math.atan2(this.yVelocity, this.xVelocity)
+            }
+        } else {
+            this.rotation += this.rotationSpeed
+        }
+
         this.zVelocity -= 0.1 //! GRAVITY WOW!
     }
 
@@ -144,7 +159,9 @@ export default class PhysicsObject {
             x: this.x,
             y: this.y,
             z: this.z,
-            floor: this.floor
+            floor: this.floor,
+            type: this.type,
+            rotation: this.rotation
         }
     }
 }

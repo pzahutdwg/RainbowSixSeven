@@ -193,6 +193,15 @@ let frameCount = 0;
 let lastTime = performance.now();
 let fps = 0;
 
+function drawShell(x: number, y: number, rotation: number, width: number, height: number) {
+    ctx.save()
+    ctx.translate(x - MainCamera.x + width / 2, y - MainCamera.y + height / 2)
+    ctx.rotate(rotation)
+    ctx.fillRect(-width / 2, -height / 2, width, height)
+    ctx.strokeRect(-width / 2, -height / 2, width, height)
+    ctx.restore()
+}
+
 function main() {
     frameCount++;
     const currentTime = performance.now();
@@ -290,12 +299,22 @@ function main() {
         for (let player of players) if (player.z == me.z) player.draw(MainCamera)
 
         for (let object of gameState.physicsObjects.filter(o => o.floor === me.z)) {
-            ctx.fillStyle = 'grey'
-            ctx.strokeStyle = 'black'
-            ctx.beginPath()
-            ctx.arc(object.x - MainCamera.x, object.y - MainCamera.y, 5, 0, Math.PI * 2)
-            ctx.fill()
-            ctx.stroke()
+            if (object.type === 'grenade' || object.type === 'flash') {
+                ctx.fillStyle = 'grey'
+                ctx.strokeStyle = 'black'
+                ctx.beginPath()
+                ctx.arc(object.x - MainCamera.x, object.y - MainCamera.y, 5, 0, Math.PI * 2)
+                ctx.fill()
+                ctx.stroke()
+            } else if (object.type === 'shell') {
+                ctx.fillStyle = 'yellow'
+                ctx.strokeStyle = 'black'
+                drawShell(object.x, object.y, object.rotation, 5, 20)
+            } else if (object.type === 'shotgun shell') {
+                ctx.fillStyle = 'red'
+                ctx.strokeStyle = 'black'
+                drawShell(object.x, object.y, object.rotation, 10, 20)
+            }
         }
 
         for (let i = 0; i < stories.length; i++) {

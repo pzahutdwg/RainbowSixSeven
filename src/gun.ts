@@ -2,6 +2,7 @@ import Bullet from "./bullet.js"
 import Player from "./player.js"
 import SerializedGun from "../shared/serializedGun.js"
 import { GunInfo } from "../shared/info.js"
+import PhysicsObject from "./physicsObject.js"
 
 export default class Gun {
     name: string
@@ -92,6 +93,11 @@ export default class Gun {
                 this
             )
         }
+
+        let shell = new PhysicsObject(from.x!, from.y!, from.z!, from.aimDir + Math.PI / 2, 20, from.match!)
+        if (this.type === 'Shotgun') shell.type = 'shotgun shell'
+        else shell.type = 'shell'
+        shell.rotationSpeed = (Math.random() * 0.3 + 0.1) * (Math.random() < 0.5 ? -1 : 1)
 
         this.fireTimeout = setTimeout(() => { this.onCooldown = false }, this.shootCooldown)
     }
