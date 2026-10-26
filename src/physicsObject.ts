@@ -144,7 +144,7 @@ export default class PhysicsObject {
 
         if (this.onGround) {
             const rollingSpeed = Math.hypot(this.xVelocity, this.yVelocity)
-            if (rollingSpeed > 0.001 && (this.type === 'shell' || this.type === 'shotgun shell')) {
+            if (rollingSpeed > 0) {
                 this.rotation = Math.atan2(this.yVelocity, this.xVelocity)
             }
         } else {
