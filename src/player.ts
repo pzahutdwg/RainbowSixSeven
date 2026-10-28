@@ -329,12 +329,12 @@ export default class Player {
                     ) && !this.match.defusing // Can't defuse if already defusing
         }
 
-        if (this.match?.winCondition == 'bomb' && this.hasDefuser) { // Plant the defuser
+        if (this.match?.winCondition == 'bomb' && this.hasDefuser && !this.activeCam) { // Plant the defuser
             if (this.keys.f && !this.match.defusing) this.match.beginDefuse(this)
             if (!this.keys.f && this.match.defusing) this.match.quitDefuse()
         }
 
-        if (this.match?.winCondition == 'bomb' && this.team == 'team2') { // Disable the defuser
+        if (this.match?.winCondition == 'bomb' && this.team == 'team2' && !this.activeCam) { // Disable the defuser
             if (this.keys.f && !this.match.disablingDefuser) this.match.beginDisableDefuser(this)
             if (!this.keys.f && this.match.disablingDefuser && this.match.disabler == this) this.match.quitDisableDefuser()
         }
@@ -404,12 +404,12 @@ export default class Player {
         }
 
         // Switch weapon
-        if (this.keys['1'] && !this.secondary!.racking) {
+        if (this.keys['1'] && !this.secondary!.racking && !this.activeCam) {
             this.selectedWeapon = this.primary
             if (this.secondary?.reloading) this.secondary.quitReload()
             if (this.primary!.bulletsInMag >= 1 && !this.primary!.bulletInChamber) this.primary?.beginRack()
 
-        } else if (this.keys['2'] && !this.primary!.racking) {
+        } else if (this.keys['2'] && !this.primary!.racking && !this.activeCam) {
             this.selectedWeapon = this.secondary
             if (this.primary?.reloading) this.primary.quitReload()
             if (this.secondary!.bulletsInMag >= 1 && !this.secondary!.bulletInChamber) this.secondary?.beginRack()
@@ -419,7 +419,7 @@ export default class Player {
             if (this.selectedWeapon.fullAuto || this.leftMouseReset) this.selectedWeapon.fire(this)
         }
 
-        if (this.keys.r) this.selectedWeapon!.beginReload()
+        if (this.keys.r && !this.activeCam) this.selectedWeapon!.beginReload()
 
         // Drone
         if (this.keys['5'] && !this.fiveKeyDown) {

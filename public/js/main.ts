@@ -295,7 +295,7 @@ function main() {
         const floorPadding = 75
 
         for (let i = 0; i < stories.length; i++) {
-            if (i >= meObj!.z) continue
+            if (i >= me.viewingZ!) continue
 
             for (let floorArea of stories[i]!.floorAreas)
                 floorArea.draw(MainCamera)
@@ -304,10 +304,10 @@ function main() {
                 wall.draw(MainCamera)
         }
 
-        for (let floorArea of stories[meObj!.z]!.floorAreas) floorArea.draw(MainCamera)
-        for (let wall of stories[meObj!.z]!.walls) wall.draw(MainCamera)
+        for (let floorArea of stories[me.viewingZ!]!.floorAreas) floorArea.draw(MainCamera)
+        for (let wall of stories[me.viewingZ!]!.walls) wall.draw(MainCamera)
 
-        for (let object of gameState.physicsObjects.filter(o => o.floor === me.z)) {
+        for (let object of gameState.physicsObjects.filter(o => o.floor === me.viewingZ)) {
             if (object.type === 'grenade' || object.type === 'flash') {
                 ctx.fillStyle = 'grey'
                 ctx.strokeStyle = 'black'
@@ -326,22 +326,22 @@ function main() {
             } else if (object.type === 'drone') {
                 ctx.fillStyle = 'grey'
                 ctx.strokeStyle = 'black'
-                drawShell(object.x, object.y, object.rotation, 20, 40)
+                drawShell(object.x, object.y, object.rotation, 20 + object.z, 40 + object.z)
             }
         }
 
-        for (let bomb of stories[meObj!.z]!.bombs) bomb.draw(MainCamera)
+        for (let bomb of stories[me.viewingZ!]!.bombs) bomb.draw(MainCamera)
         for (let bullet of bullets) bullet.draw(MainCamera)
-        for (let player of players) if (player.z == me.z) player.draw(MainCamera)
+        for (let player of players) if (player.z == me.viewingZ) player.draw(MainCamera)
 
         for (let i = 0; i < stories.length; i++) {
-            if (i <= meObj!.z) continue
+            if (i <= me.viewingZ!) continue
 
             const underFloor = stories[i]?.floorAreas.some(area =>
-                meObj!.x! >= area.x1 * 50 - floorPadding &&
-                meObj!.x! <= area.x2 * 50 + floorPadding &&
-                meObj!.y! >= area.y1 * 50 - floorPadding &&
-                meObj!.y! <= area.y2 * 50 + floorPadding
+                me.viewingX! >= area.x1 * 50 - floorPadding &&
+                me.viewingX! <= area.x2 * 50 + floorPadding &&
+                me.viewingY! >= area.y1 * 50 - floorPadding &&
+                me.viewingY! <= area.y2 * 50 + floorPadding
             )
 
             if (!underFloor) {

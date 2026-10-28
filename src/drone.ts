@@ -35,7 +35,7 @@ export default class Drone extends PhysicsObject {
         if (this.owner.keys.d && this.xVelocity < this.speed) this.xVelocity += this.acceleration
 
         if (this.owner.keys[' ']) {
-            this.zVelocity = 5
+            this.zVelocity = 2
             this.onGround = false
         }
     }

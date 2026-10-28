@@ -11,12 +11,13 @@ export default class PhysicsObject {
 
     xVelocity: number
     yVelocity: number
-    zVelocity: number = 1
+    zVelocity: number = 1.5
 
     rotation: number
     rotationSpeed: number = 0
 
-    maxZ: number = 20
+    maxZ: number = 40
+    lowWallHeight: number = 5
 
     hasImpacted: boolean = false
 
@@ -52,7 +53,7 @@ export default class PhysicsObject {
         let hitTime = Infinity
 
         for (const wall of walls.filter(w =>
-            (!(w.destructible && w.seeThrough) && this.z >= this.maxZ / 2) || this.z < this.maxZ / 2
+            (!(w.destructible && w.seeThrough) && this.z >= this.lowWallHeight) || this.z < this.lowWallHeight
         )) {
             const entry = wall.entryTime(movement)
             if (entry !== null && entry < hitTime) {
@@ -139,6 +140,7 @@ export default class PhysicsObject {
 
         if (this.z >= this.maxZ) {
             this.z = this.maxZ
+            this.zVelocity = -this.zVelocity
             this.hasImpacted = true
         }
 
