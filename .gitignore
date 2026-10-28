@@ -6,3 +6,4 @@
 *.tsbuildinfo
 tsconfig.tsbuildinfo
 .env
+/.VSCodeCounter

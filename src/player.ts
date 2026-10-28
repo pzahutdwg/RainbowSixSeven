@@ -9,9 +9,13 @@ import { assignOperatorByName, Operator } from "./operator.js"
 import SerializedPlayer from "../shared/serializedPlayer.js"
 import PlayerInfo from "../shared/playerInfo.js"
 import Map from "./map.js"
+import Grenade from "./grenade.js"
 import saveMap from "./saveMap.js"
 import path from "path"
 import fs from 'fs';
+import ImpactGrenade from "./impactGrenade.js"
+import FlashBang from "./flashbang.js"
+import Drone from "./drone.js"
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -38,6 +42,16 @@ export default class Player {
     xVel: number = 0
     yVel: number = 0
 
+    viewingX: number | null = null
+    viewingY: number | null = null
+    viewingZ: number | null = null
+
+    activeCam: number | null = null
+    ownedCams: Drone[] = []
+
+    defaultThrowSpeed: number = 40
+    flashBanged: number = 0 // Represents the alpha amount to cover the screen with white
+
     aimDir: number = 0
     mouseX: number = 0
     mouseY: number = 0
@@ -51,6 +65,9 @@ export default class Player {
     primary: Gun | null = null
     secondary: Gun | null = null
     selectedWeapon: Gun | null = null
+    preferredPrimary: string | null = null
+    preferredSecondary: string | null = null
+    preferredGadget: string | null = null
 
     operator: Operator | null = null
 
@@ -60,13 +77,15 @@ export default class Player {
     username: string
 
     respawning: boolean = false
+    chosenSpawn: string = ''
 
     hasDefuser: boolean = false
     vKeyDown: boolean = false
+    gKeyDown: boolean = false
+    fiveKeyDown: boolean = false
+    canDefuse: boolean = false
 
     receivedMap: boolean = false
-
-    spawnVote: string = ''
 
     constructor(id: number, socket: any) {
         this.id = id
@@ -92,8 +111,24 @@ export default class Player {
     */
     setupListeners() {
         this.socket.on('chooseOp', (opName) => {
-            if (this.match && (!this.inGame || this.match.roundTransition))
-                this.operator = assignOperatorByName(opName)
+            if (this.match && this.team && (!this.inGame || this.match.roundTransition))
+                this.operator = assignOperatorByName(this.team, opName)
+        })
+
+        this.socket.on('chooseSpawn', (spawn: string) => {
+            this.chosenSpawn = spawn
+        })
+
+        this.socket.on('choosePrimary', (gun: string) => {
+            this.preferredPrimary = gun
+        })
+
+        this.socket.on('chooseSecondary', (gun: string) => {
+            this.preferredSecondary = gun
+        })
+
+        this.socket.on('chooseGadget', (gadget: string) => {
+            this.preferredGadget = gadget
         })
 
         this.socket.on('requestTeamSwitch', () => {
@@ -123,6 +158,7 @@ export default class Player {
                 this.keys = input.keys ?? {}
                 if (Number.isFinite(input.mouseX)) this.mouseX = input.mouseX
                 if (Number.isFinite(input.mouseY)) this.mouseY = input.mouseY
+                this.aimDir = input.aimDir
             } else {
                 this.keys = input ?? {}
             }
@@ -234,6 +270,12 @@ export default class Player {
         this.inGame = true
         this.socket.emit('you', this.serialize())
 
+        if (this.flashBanged > 0) {
+            this.flashBanged -= 0.005
+        } else {
+            this.flashBanged = 0
+        }
+
         // Check if alive
         if (this.health <= 0) {
             this.dead = true
@@ -259,19 +301,40 @@ export default class Player {
             if (this.dead) return
         }
 
-        if (this.keys.v) {
+        if (this.keys.v && !this.dead) {
             if (!this.vKeyDown) this.match?.breakWall(this)
             this.vKeyDown = true
         } else {
             this.vKeyDown = false
         }
 
-        if (this.match?.winCondition == 'bomb' && this.hasDefuser) { // Plant the defuser
+        if (this.keys.g && !this.dead) {
+            if (!this.gKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
+                new FlashBang(this.x, this.y, 5, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+            }
+            this.gKeyDown = true
+        } else {
+            this.gKeyDown = false
+        }
+
+        if (this.match) {
+            this.canDefuse = this.hasDefuser && !this.dead &&
+                this.match.stories[this.z!]!.bombs // Check to see if the player with the defuser is in a valid defuse area
+                    .filter(bomb => bomb.siteGroup === this.match!.currentSiteGroup)
+                    .some(bomb =>
+                        this.match!.stories[this.z!]!.defuseAreas.some(area =>
+                            area.for === bomb.siteGroup &&
+                            this.x! / Config.gridCellSize >= area.x1 && this.x! / Config.gridCellSize <= area.x2 + 1 && this.y! / Config.gridCellSize >= area.y1 && this.y! / Config.gridCellSize <= area.y2 + 1
+                        )
+                    ) && !this.match.defusing // Can't defuse if already defusing
+        }
+
+        if (this.match?.winCondition == 'bomb' && this.hasDefuser && !this.activeCam) { // Plant the defuser
             if (this.keys.f && !this.match.defusing) this.match.beginDefuse(this)
             if (!this.keys.f && this.match.defusing) this.match.quitDefuse()
         }
 
-        if (this.match?.winCondition == 'bomb' && this.team == 'team2') { // Disable the defuser
+        if (this.match?.winCondition == 'bomb' && this.team == 'team2' && !this.activeCam) { // Disable the defuser
             if (this.keys.f && !this.match.disablingDefuser) this.match.beginDisableDefuser(this)
             if (!this.keys.f && this.match.disablingDefuser && this.match.disabler == this) this.match.quitDisableDefuser()
         }
@@ -280,23 +343,25 @@ export default class Player {
         if (this.match?.winCondition == 'bomb' && this.match.disabler == this && this.match.disablingDefuser) return
 
         // Vertical movement
-        if (this.keys.w && !this.keys.s) this.yVel -= 5
-        else if (this.keys.s && !this.keys.w) this.yVel += 5
+        if (this.keys.w && !this.keys.s && !this.activeCam) this.yVel -= 5 - this.operator!.info!.speed! + 1
+        else if (this.keys.s && !this.keys.w && !this.activeCam) this.yVel += 5 + this.operator!.info!.speed! - 1
         else this.yVel *= 0.8
 
         // Horizontal movement
-        if (this.keys.a && !this.keys.d) this.xVel -= 5
-        else if (this.keys.d && !this.keys.a) this.xVel += 5
+        if (this.keys.a && !this.keys.d && !this.activeCam) this.xVel -= 5 - this.operator!.info!.speed! + 1
+        else if (this.keys.d && !this.keys.a && !this.activeCam) this.xVel += 5 + this.operator!.info!.speed! - 1
         else this.xVel *= 0.8
 
         // Remove all velocity if below threshold
         if (Math.abs(this.yVel) <= 0.1) this.yVel = 0
         if (Math.abs(this.xVel) <= 0.1) this.xVel = 0
 
-        this.xVel = this.xVel >= 100 ? 100 : this.xVel
-        this.xVel = this.xVel <= -100 ? -100 : this.xVel
-        this.yVel = this.yVel >= 100 ? 100 : this.yVel
-        this.yVel = this.yVel <= -100 ? -100 : this.yVel
+        let threshold = 100 + (this.operator!.info!.speed! - 1) * 25
+
+        this.xVel = this.xVel >= threshold ? threshold : this.xVel
+        this.xVel = this.xVel <= -threshold ? -threshold : this.xVel
+        this.yVel = this.yVel >= threshold ? threshold : this.yVel
+        this.yVel = this.yVel <= -threshold ? -threshold : this.yVel
 
         // --- Collision and sliding logic ---
         // Assume player is a circle with radius 50 (same as bullet hitbox)
@@ -339,12 +404,12 @@ export default class Player {
         }
 
         // Switch weapon
-        if (this.keys['1'] && !this.secondary!.racking) {
+        if (this.keys['1'] && !this.secondary!.racking && !this.activeCam) {
             this.selectedWeapon = this.primary
             if (this.secondary?.reloading) this.secondary.quitReload()
             if (this.primary!.bulletsInMag >= 1 && !this.primary!.bulletInChamber) this.primary?.beginRack()
 
-        } else if (this.keys['2'] && !this.primary!.racking) {
+        } else if (this.keys['2'] && !this.primary!.racking && !this.activeCam) {
             this.selectedWeapon = this.secondary
             if (this.primary?.reloading) this.primary.quitReload()
             if (this.secondary!.bulletsInMag >= 1 && !this.secondary!.bulletInChamber) this.secondary?.beginRack()
@@ -354,7 +419,43 @@ export default class Player {
             if (this.selectedWeapon.fullAuto || this.leftMouseReset) this.selectedWeapon.fire(this)
         }
 
-        if (this.keys.r) this.selectedWeapon!.beginReload()
+        if (this.keys.r && !this.activeCam) this.selectedWeapon!.beginReload()
+
+        // Drone
+        if (this.keys['5'] && !this.fiveKeyDown) {
+            this.fiveKeyDown = true
+            if (this.ownedCams.length === 0) {
+                let drone = new Drone(this.x!, this.y!, this.z!, this.aimDir, 20, this.match!, this, this.match!.cameras.length + 1)
+                this.activeCam = drone.camId
+            } else {
+                if (this.activeCam !== null) {
+                    this.activeCam = null
+                } else {
+                    this.activeCam = this.ownedCams[0]!.camId
+                }
+            }
+        } else if (!this.keys['5']) {
+            this.fiveKeyDown = false
+        }
+
+        // Camera stick to player or drone
+        if (this.activeCam === null) {
+            this.viewingX = this.x
+            this.viewingY = this.y
+            this.viewingZ = this.z
+        } else {
+            let drone = this.ownedCams.find(d => d.camId === this.activeCam)
+            if (drone) {
+                this.viewingX = drone.x
+                this.viewingY = drone.y
+                this.viewingZ = drone.floor
+            } else {
+                // Fallback so no breaky
+                this.viewingX = this.x
+                this.viewingY = this.y
+                this.viewingZ = this.z
+            }
+        }
 
         // Reset mouse for semi-auto guns
         if (this.leftMouseDown && this.leftMouseReset) this.leftMouseReset = false
@@ -363,9 +464,14 @@ export default class Player {
     serialize(): SerializedPlayer {
         return {
             hasDefuser: this.hasDefuser,
+            canDefuse: this.canDefuse,
             x: this.x!,
             y: this.y!,
             z: this.z!,
+            activeCam: this.activeCam,
+            viewingX: this.viewingX,
+            viewingY: this.viewingY,
+            viewingZ: this.viewingZ,
             id: this.id!,
             username: this.username,
             team: this.team!,
@@ -376,7 +482,8 @@ export default class Player {
             secondary: this.secondary?.serialize(),
             selectedWeapon: this.selectedWeapon?.serialize(),
             kills: this.kills,
-            deaths: this.deaths
+            deaths: this.deaths,
+            flashBanged: this.flashBanged
         }
     }
 

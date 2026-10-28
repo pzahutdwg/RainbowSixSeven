@@ -1,15 +1,21 @@
 import Bullet from "./bullet.js"
 import Player from "./player.js"
 import SerializedGun from "../shared/serializedGun.js"
+import { GunInfo } from "../shared/info.js"
+import PhysicsObject from "./physicsObject.js"
 
 export default class Gun {
     name: string
+    type: string
 
     magSize: number
     bulletsInMag: number
 
-    damage: number
+    closeDamage: number
+    farDamage: number
+    maximumEffectiveRange: number
     damageVariation: number
+    destruction: number
 
     bulletCount: number
     bulletVelocity: number
@@ -21,6 +27,7 @@ export default class Gun {
     onCooldown: boolean = false
 
     reloadTime: number
+    emptyReloadTime: number
     reloadingTimeout: NodeJS.Timeout | null = null
     reloading: boolean = false
 
@@ -28,41 +35,38 @@ export default class Gun {
     rackingTimeout: NodeJS.Timeout | null = null
     racking: boolean = false
 
-    zeroPoint: number
-    dropOff: number
-
     fullAuto: boolean
 
     constructor(
-        name: string,
-        magSize: number,
-        bulletCount: number,
-        bulletSpread: number,
-        damage: number,
-        damageVariation: number,
-        bulletVelocity: number,
-        shootCooldown: number,
-        fullAuto: boolean,
-        reloadTime: number,
-        rackTime: number,
-        zeroPoint: number,
-        dropOff: number,
+        info: GunInfo
 
     ) { // Constructor too big and looks ugly now :(
-        this.name = name
-        this.magSize = magSize
-        this.bulletsInMag = magSize
-        this.bulletCount = bulletCount // Amount of bullets the gun shoots at once and counts as one bullet
-        this.bulletSpread = bulletSpread // degrees
-        this.damage = damage
-        this.damageVariation = damageVariation
-        this.bulletVelocity = bulletVelocity
-        this.shootCooldown = shootCooldown // ms
-        this.fullAuto = fullAuto
-        this.reloadTime = reloadTime // ms
-        this.rackTime = rackTime
-        this.zeroPoint = zeroPoint
-        this.dropOff = dropOff
+        this.name = info.name
+        this.type = info.type
+        this.magSize = info.magSize
+        this.bulletsInMag = info.magSize
+        this.bulletCount = info.bulletCount // Amount of bullets the gun shoots at once
+        this.bulletSpread = info.spread // degrees
+        this.closeDamage = info.closeDamage
+        this.farDamage = info.farDamage
+        this.maximumEffectiveRange = info.maximumEffectiveRange
+        this.damageVariation = 5 //! Change later maybe?
+        this.bulletVelocity = 500
+        this.shootCooldown = 60000 / info.fireRate// rpm to ms delay
+        this.fullAuto = info.fullAuto
+        this.reloadTime = info.reloadTime * 1000 // ms
+        this.emptyReloadTime = info.emptyReloadTime * 1000 // ms
+        this.rackTime = 400
+        this.destruction = 1
+
+        switch (info.destruction) {
+            case 'Medium':
+                this.destruction = 7
+                break
+            case 'High':
+                this.destruction = 20
+                break
+        }
     }
 
     fire(from: Player) {
@@ -82,11 +86,21 @@ export default class Gun {
                 from.z!,
                 from.aimDir + ((Math.random() - 0.5) * this.bulletSpread * (Math.PI / 180)),
                 this.bulletVelocity,
-                this.damage,
+                this.closeDamage,
+                this.farDamage,
+                this.maximumEffectiveRange,
                 from,
                 this
             )
         }
+
+        let randomDir = from.aimDir + ((Math.random() * 20 - 10) * (Math.PI / 180) + Math.PI / 2)
+        let randomVel = Math.random() * 10 + 10
+
+        let shell = new PhysicsObject(from.x!, from.y!, from.z!, randomDir, randomVel, from.match!)
+        if (this.type === 'Shotgun') shell.type = 'shotgun shell'
+        else shell.type = 'shell'
+        shell.rotationSpeed = (Math.random() * 0.3 + 0.1) * (Math.random() < 0.5 ? -1 : 1)
 
         this.fireTimeout = setTimeout(() => { this.onCooldown = false }, this.shootCooldown)
     }
@@ -97,23 +111,27 @@ export default class Gun {
         this.bulletInChamber = false
     }
 
-    calculateDamage(lifetime: number): number {
-        if (lifetime < this.dropOff) return this.damage
-        else return this.damage * (1 - ((lifetime - this.dropOff) ** 2) / ((this.zeroPoint - this.dropOff) ** 2)) || 0
-    }
-
-    beginReload() {
+    beginReload(continueShotgunReload = false) {
         if (this.reloading || (this.bulletsInMag >= this.magSize && !this.bulletInChamber)) return
 
         this.reloading = true
-        let extraBullet = this.bulletInChamber
-        this.bulletsInMag = this.bulletInChamber ? 1 : 0
+        if (!continueShotgunReload && this.type !== 'Shotgun') {
+            this.bulletsInMag = this.bulletInChamber ? 1 : 0
+        }
 
         this.reloadingTimeout = setTimeout(() => {
             this.reloading = false
-            this.bulletsInMag = this.magSize
-            if (extraBullet) this.bulletsInMag++
-            else this.beginRack()
+            if (this.type === 'Shotgun') {
+                this.bulletsInMag++
+                if (this.bulletsInMag < this.magSize || (this.bulletInChamber && (this.bulletsInMag < this.magSize + 1))) {
+                    this.beginReload(true)
+                    return
+                }
+            } else {
+                this.bulletsInMag = this.magSize
+                if (this.bulletInChamber) this.bulletsInMag++
+            }
+            if (!this.bulletInChamber) this.beginRack()
         }, this.reloadTime)
     }
 
@@ -146,135 +164,5 @@ export default class Gun {
             racking: this.racking,
             rackTime: this.rackTime
         }
-    }
-}
-
-/*
- ::::::::  :::    ::: ::::    :::  ::::::::
-:+:    :+: :+:    :+: :+:+:   :+: :+:    :+:
-+:+        +:+    +:+ :+:+:+  +:+ +:+
-:#:        +#+    +:+ +#+ +:+ +#+ +#++:++#++
-+#+   +#+# +#+    +#+ +#+  +#+#+#        +#+
-#+#    #+# #+#    #+# #+#   #+#+# #+#    #+#
- ########   ########  ###    ####  ########
-*/
-
-export class Rifle extends Gun {
-    constructor() {
-        super(
-            'Rifle', // Name
-            30,      // Mag Size
-            1,       // Bullet Count
-            10,      // Bullet Spread
-            30,      // Damage
-            0,       // Damage Variation
-            200,     // Bullet Velocity
-            100,      // Shoot Cooldown
-            true,    // Full Auto
-            1000,    // Reload Time
-            500,     // Rack Time
-            500,     // Zero point
-            50       // Lifetime to begin damage drop-off
-        )
-    }
-}
-
-export class Pistol extends Gun {
-    constructor() {
-        super(
-            'Pistol', // Name
-            10,       // Mag Size
-            1,        // Bullet Count
-            5,        // Bullet Spread
-            25,       // Damage
-            0,        // Damage Variation
-            150,      // Bullet Velocity
-            100,      // Shoot Cooldown
-            false,    // Full Auto
-            1000,     // Reload Time
-            250,      // RackTime
-            200,      // Zero point
-            10        // Lifetime to begin damage drop-off
-        )
-    }
-}
-
-export class Shotgun extends Gun {
-    constructor() {
-        super(
-            'Shotgun', // Name
-            8,         // Mag Size
-            12,        // Bullet Count
-            50,        // Bullet Spread
-            10,        // Damage
-            0,         // Damage Variation
-            200,       // Bullet Velocity
-            300,       // Shoot Cooldown
-            false,     // Full Auto
-            3000,      // Reload Time
-            750,       // RackTime
-            75,        // Zero point
-            0          // Lifetime to begin damage drop-off
-        )
-    }
-}
-
-export class Raygun extends Gun {
-    constructor() {
-        super(
-            'Raygun', // Name
-            1000,     // Mag Size
-            1,        // Bullet Count
-            0,        // Bullet Spread
-            1,        // Damage
-            0,        // Damage Variation
-            100,      // Bullet Velocity
-            0,        // Shoot Cooldown
-            true,     // Full Auto
-            5000,     // Reload Time
-            750,      // RackTime
-            Infinity, // Zero point
-            0         // Lifetime to begin damage drop-off
-        )
-    }
-}
-
-export class Sniper extends Gun {
-    constructor() {
-        super(
-            'Sniper', // Name
-            15,       // Mag Size
-            1,        // Bullet Count
-            0,        // Bullet Spread
-            150,      // Damage
-            0,        // Damage Variation
-            300,      // Bullet Velocity
-            1000,     // Shoot Cooldown
-            false,    // Full Auto
-            1500,     // Reload Time
-            500,      // RackTime
-            Infinity,       // Zero point
-            0         // Lifetime to begin damage drop-off
-        )
-    }
-}
-
-export class SMG extends Gun {
-    constructor() {
-        super(
-            'SMG',    // Name
-            24,       // Mag Size
-            1,        // Bullet Count
-            10,       // Bullet Spread
-            4.5,      // Damage
-            3,        // Damage Variation
-            200,      // Bullet Velocity
-            40,       // Shoot Cooldown
-            true,     // Full Auto
-            700,      // Reload Time
-            100,      // RackTime
-            65,       // Zero point
-            0         // Lifetime to begin damage drop-off
-        )
     }
 }

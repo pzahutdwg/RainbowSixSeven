@@ -4,6 +4,7 @@ import { canvas, ctx, gameState, players } from './main.js'
 
 export default class Player {
     hasDefuser: boolean = false
+    canDefuse: boolean = false
     x: number = 0
     y: number = 0
     z: number = 0
@@ -18,6 +19,11 @@ export default class Player {
     username: string = ''
     kills: number = 0
     deaths: number = 0
+    flashBanged: number = 0
+    activeCam: number | null = null
+    viewingX: number | null = null
+    viewingY: number | null = null
+    viewingZ: number | null = null
 
     constructor(id: number) {
         this.id = id

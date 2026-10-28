@@ -73,6 +73,11 @@ socket.on('gameState', (state: GameState) => {
             clientPlayer.hasDefuser = player.hasDefuser
             clientPlayer.kills = player.kills
             clientPlayer.deaths = player.deaths
+            clientPlayer.flashBanged = player.flashBanged
+            clientPlayer.activeCam = player.activeCam
+            clientPlayer.viewingX = player.viewingX
+            clientPlayer.viewingY = player.viewingY
+            clientPlayer.viewingZ = player.viewingZ
 
             // Go through the primary gun and secondary gun and apply the properties from the game-state
             for (const slot of ['primary', 'secondary'] as const) {
@@ -105,8 +110,8 @@ socket.on('gameState', (state: GameState) => {
                     clientGun.reloadTime = serializedGun.reloadTime
                     clientGun.racking = serializedGun.racking
                     clientGun.rackTime = serializedGun.rackTime
-                    if (!clientGun.image.src.includes(`${serializedGun.name.toLowerCase()}.png`)) {
-                        clientGun.image.src = `./img/guns/${serializedGun.name.toLowerCase()}.png`
+                    if (!clientGun.image.src.includes(`${serializedGun.name.toLowerCase().replace(/\s/g, "_")}.png`)) {
+                        clientGun.image.src = `./img/guns/${serializedGun.name.toLowerCase().replace(/\s/g, "_")}.png`
                     }
                 }
             }
@@ -192,6 +197,15 @@ let frameCount = 0;
 let lastTime = performance.now();
 let fps = 0;
 
+function drawShell(x: number, y: number, rotation: number, width: number, height: number) {
+    ctx.save()
+    ctx.translate(x - MainCamera.x + width / 2, y - MainCamera.y + height / 2)
+    ctx.rotate(rotation)
+    ctx.fillRect(-width / 2, -height / 2, width, height)
+    ctx.strokeRect(-width / 2, -height / 2, width, height)
+    ctx.restore()
+}
+
 function main() {
     frameCount++;
     const currentTime = performance.now();
@@ -268,12 +282,20 @@ function main() {
         lastFocus = meObj!.dead ? players.filter(p => !p.dead && p.team == meObj!.team)[0] || lastFocus : meObj
 
         MainCamera.focus = lastFocus
+
+        if (!me.dead && me.activeCam !== null) {
+            MainCamera.focus = {
+                x: me.viewingX,
+                y: me.viewingY
+            }
+        }
+
         MainCamera.update(canvas)
 
         const floorPadding = 75
 
         for (let i = 0; i < stories.length; i++) {
-            if (i >= meObj!.z) continue
+            if (i >= me.viewingZ!) continue
 
             for (let floorArea of stories[i]!.floorAreas)
                 floorArea.draw(MainCamera)
@@ -282,20 +304,44 @@ function main() {
                 wall.draw(MainCamera)
         }
 
-        for (let floorArea of stories[meObj!.z]!.floorAreas) floorArea.draw(MainCamera)
-        for (let bomb of stories[meObj!.z]!.bombs) bomb.draw(MainCamera)
-        for (let wall of stories[meObj!.z]!.walls) wall.draw(MainCamera)
+        for (let floorArea of stories[me.viewingZ!]!.floorAreas) floorArea.draw(MainCamera)
+        for (let wall of stories[me.viewingZ!]!.walls) wall.draw(MainCamera)
+
+        for (let object of gameState.physicsObjects.filter(o => o.floor === me.viewingZ)) {
+            if (object.type === 'grenade' || object.type === 'flash') {
+                ctx.fillStyle = 'grey'
+                ctx.strokeStyle = 'black'
+                ctx.beginPath()
+                ctx.arc(object.x - MainCamera.x, object.y - MainCamera.y, 5, 0, Math.PI * 2)
+                ctx.fill()
+                ctx.stroke()
+            } else if (object.type === 'shell') {
+                ctx.fillStyle = 'yellow'
+                ctx.strokeStyle = 'black'
+                drawShell(object.x, object.y, object.rotation, 5, 20)
+            } else if (object.type === 'shotgun shell') {
+                ctx.fillStyle = 'red'
+                ctx.strokeStyle = 'black'
+                drawShell(object.x, object.y, object.rotation, 10, 20)
+            } else if (object.type === 'drone') {
+                ctx.fillStyle = 'grey'
+                ctx.strokeStyle = 'black'
+                drawShell(object.x, object.y, object.rotation, 20 + object.z, 40 + object.z)
+            }
+        }
+
+        for (let bomb of stories[me.viewingZ!]!.bombs) bomb.draw(MainCamera)
         for (let bullet of bullets) bullet.draw(MainCamera)
-        for (let player of players) if (player.z == me.z) player.draw(MainCamera)
+        for (let player of players) if (player.z == me.viewingZ) player.draw(MainCamera)
 
         for (let i = 0; i < stories.length; i++) {
-            if (i <= meObj!.z) continue
+            if (i <= me.viewingZ!) continue
 
             const underFloor = stories[i]?.floorAreas.some(area =>
-                meObj!.x! >= area.x1 * 50 - floorPadding &&
-                meObj!.x! <= area.x2 * 50 + floorPadding &&
-                meObj!.y! >= area.y1 * 50 - floorPadding &&
-                meObj!.y! <= area.y2 * 50 + floorPadding
+                me.viewingX! >= area.x1 * 50 - floorPadding &&
+                me.viewingX! <= area.x2 * 50 + floorPadding &&
+                me.viewingY! >= area.y1 * 50 - floorPadding &&
+                me.viewingY! <= area.y2 * 50 + floorPadding
             )
 
             if (!underFloor) {
@@ -368,8 +414,10 @@ function main() {
         ctx.fillRect(canvas.width - 150, canvas.height - 150, 100, 100)
 
         ctx.imageSmoothingEnabled = false
-        ctx.drawImage(meObj!.primary!.image, canvas.width - 253, canvas.height - 148, 96, 96)
-        ctx.drawImage(meObj!.secondary!.image, canvas.width - 148, canvas.height - 148, 96, 96)
+        let primary = meObj!.primary!.image
+        let secondary = meObj!.secondary!.image
+        ctx.drawImage(primary, canvas.width - 253, canvas.height - 148, 96, primary.height * (96 / primary.width))
+        ctx.drawImage(secondary, canvas.width - 148, canvas.height - 148, 96, secondary.height * (96 / secondary.width))
         ctx.imageSmoothingEnabled = true
 
         ctx.fillStyle = '#00000075'
@@ -380,8 +428,8 @@ function main() {
         ctx.font = '16px sans-serif'
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
-        ctx.fillText(`${meObj?.primary?.bulletInChamber ? (meObj.primary.bulletsInMag - 1).toString() + ' +1' : meObj?.primary?.bulletsInMag}/${meObj!.primary!.magSize}`, canvas.width - 205, canvas.height - 37.5)
-        ctx.fillText(`${meObj?.secondary?.bulletInChamber ? (meObj.secondary.bulletsInMag - 1).toString() + ' +1' : meObj?.secondary?.bulletsInMag}/${meObj!.secondary!.magSize}`, canvas.width - 105, canvas.height - 37.5)
+        ctx.fillText(`${meObj?.primary?.bulletsInMag}/${meObj!.primary!.magSize}`, canvas.width - 205, canvas.height - 37.5)
+        ctx.fillText(`${meObj?.secondary?.bulletsInMag}/${meObj!.secondary!.magSize}`, canvas.width - 105, canvas.height - 37.5)
 
         // Show health bar
         ctx.fillStyle = '#00000094'
@@ -399,6 +447,20 @@ function main() {
             ctx.textBaseline = 'top'
             ctx.fillStyle = 'white'
             ctx.fillText('Press X to drop the defuser.', 300, canvas.height - 70)
+        }
+        if (gameState.winCondition == 'bomb' && me.canDefuse) {
+            ctx.font = '20px sans-serif'
+            ctx.textAlign = 'left'
+            ctx.textBaseline = 'top'
+            ctx.fillStyle = 'white'
+            ctx.fillText('Hold F to defuse.', 600, canvas.height - 70)
+        }
+
+        // Flash bang white overlay
+        console.log(me.flashBanged)
+        if (me.flashBanged > 0) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${me.flashBanged})`
+            ctx.fillRect(0, 0, canvas.width, canvas.height)
         }
     }
 

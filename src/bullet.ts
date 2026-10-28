@@ -1,5 +1,3 @@
-import { LargeNumberLike } from "crypto";
-import { players } from "../index.js"
 import Player from "./player.js";
 import Gun from "./gun.js";
 import Wall from "./wall.js";
@@ -121,11 +119,15 @@ export default class Bullet {
     direction: number
     velocity: number
 
-    damage: number
+    closeDamage: number
+    farDamage: number
+    maximumEffectiveRange: number
 
     x: number
     y: number
     z: number
+
+    queueRemove = false
 
     lastX: number
     lastY: number
@@ -137,14 +139,16 @@ export default class Bullet {
 
     fromGun: Gun
 
-    constructor(x: number, y: number, z: number, direction: number, velocity: number, damage: number, owner: Player, fromGun: Gun) {
+    constructor(x: number, y: number, z: number, direction: number, velocity: number, closeDamage: number, farDamage: number, maximumEffectiveRange: number, owner: Player, fromGun: Gun) {
         this.x = x
         this.y = y
         this.z = z
         this.lastX = x
         this.lastY = y
 
-        this.damage = damage
+        this.closeDamage = closeDamage
+        this.farDamage = farDamage
+        this.maximumEffectiveRange = maximumEffectiveRange
 
         this.direction = direction
         this.velocity = velocity
@@ -157,26 +161,19 @@ export default class Bullet {
     }
 
     update() {
+        if (this.queueRemove) return this.remove()
+
         this.lifetime++
         this.lastX = this.x
         this.lastY = this.y
 
-        this.damage = this.fromGun.calculateDamage(this.lifetime)
+        let damage = this.closeDamage
+        let range = this.lifetime * this.velocity * (.45 / 100)
+        let closeRange = range <= this.maximumEffectiveRange
+        if (!closeRange) damage = this.farDamage
 
         this.x += Math.cos(this.direction) * this.velocity
         this.y += Math.sin(this.direction) * this.velocity
-
-        for (let player of this.owner.match!.players.filter(p => !p.dead)) {
-            if (player === this.owner || player.z !== this.z) continue // You can't shoot yourself or players on a different floor
-
-            if (intersectsPlayer(player, this.toSegment())) {
-
-                player.health -= this.damage
-                if (player.health <= 0) player.deaths++; this.owner.kills++
-                return this.remove()
-
-            }
-        }
 
         const walls = this.owner.match!.stories[this.z]!.walls
         const segment = this.toSegment()
@@ -193,20 +190,44 @@ export default class Bullet {
             }
         }
 
+        for (let player of this.owner.match!.players.filter(p => !p.dead)) {
+            if (player === this.owner || player.z !== this.z) continue // You can't shoot yourself or players on a different floor
+
+            if (intersectsPlayer(player, segment)) {
+                // Do not damage a player if a wall is between the bullet and player.
+                const dx = segment.x2 - segment.x1
+                const dy = segment.y2 - segment.y1
+                const playerEntry = ((player.x! - segment.x1) * dx + (player.y! - segment.y1) * dy) / (dx * dx + dy * dy)
+                if (hitWall && closestEntry <= playerEntry) continue
+
+                player.health -= damage
+                if (player.health <= 0) player.deaths++; this.owner.kills++
+                return this.remove()
+
+            }
+        }
+
         if (!hitWall) return
 
         if (!hitWall.destructible) {
-            return this.remove()
+            this.x = segment.x1 + closestEntry * (segment.x2 - segment.x1)
+            this.y = segment.y1 + closestEntry * (segment.y2 - segment.y1)
+            return this.queueRemove = true
         }
 
-        const replacementWalls = hitWall.shotAt(segment)
-        const index = walls.indexOf(hitWall)
+        let rand = Math.ceil(Math.random() * this.fromGun.destruction)
+        if (!closeRange) rand = Math.round(rand / 4) // Do less damage when shooting at walls from out of range
 
-        const wallBroke = replacementWalls.length !== 1 || replacementWalls[0] !== hitWall
+        for (let i = 0; i < rand; i++) {
+            const replacementWalls = hitWall.shotAt(segment)
+            const index = walls.indexOf(hitWall)
 
-        if (index !== -1 && wallBroke) {
-            walls.splice(index, 1, ...replacementWalls)
-            this.owner.match?.players.forEach(p => p.receivedMap = false)
+            const wallBroke = replacementWalls.length !== 1 || replacementWalls[0] !== hitWall
+
+            if (index !== -1 && wallBroke) {
+                walls.splice(index, 1, ...replacementWalls)
+                this.owner.match?.players.forEach(p => p.receivedMap = false)
+            }
         }
 
         return

@@ -6,6 +6,7 @@ import Mouse from "./mouse.js"
 import { socket } from "./requirements.js"
 import Wall from "./wall.js"
 import HydratedStory from "../../shared/hydratedStory.js"
+import { MapInfo } from "../../shared/info.js"
 
 const canvas = document.getElementById('canvas') as HTMLCanvasElement
 const ctx = canvas.getContext("2d") as CanvasRenderingContext2D
@@ -47,6 +48,32 @@ const mouse = new Mouse(document)
 const placeType = document.getElementById('placeType') as HTMLSelectElement
 const destructibleWalls = document.getElementById('destructibleWalls') as HTMLInputElement
 const ssMode = document.getElementById('ss') as HTMLInputElement
+
+const infoType = document.getElementById('infoType') as HTMLSelectElement
+const infoName = document.getElementById('mapInfo') as HTMLInputElement
+const addInfoButton = document.getElementById('addInfo') as HTMLButtonElement
+
+let mapInfo: MapInfo = {
+    sites: [],
+    spawns: [],
+    name: ''
+}
+
+addInfoButton.addEventListener('click', () => {
+    switch (infoType.value) {
+        case 'spawn':
+            mapInfo.spawns.push(infoName.value)
+            break
+        case 'siteGroup':
+            mapInfo.sites.push(infoName.value)
+            break
+        case 'name':
+            mapInfo.name = infoName.value
+            break
+    }
+
+    updateGroups()
+})
 
 let dragging = false
 let dragStartX: number | null = null
@@ -103,7 +130,8 @@ const placeColor = document.getElementById('placeColor') as HTMLInputElement
 saveBtn.addEventListener('click', (e) => {
     socket.emit('saveMap', {
         name: saveName.value,
-        stories: stories
+        stories: stories,
+        mapInfo: mapInfo
     },
         (response: { ok: boolean; error?: string }) => {
             if (!response?.ok) {
@@ -134,6 +162,8 @@ socket.on('loadMap', (map: any | null) => {
         return
     }
 
+    mapInfo = map.mapInfo
+
     stories = map.stories.map((story: HydratedStory) => ({
         walls: story.walls.map(wall => hydrateEntity(Wall, wall)),
         floorAreas: story.floorAreas.map(area => hydrateEntity(FloorArea, area)),
@@ -150,6 +180,8 @@ socket.on('loadMap', (map: any | null) => {
 
     showingFloor = 0
     floor.value = '0'
+
+    updateGroups()
 })
 
 const gridColor = document.getElementById('gridColor') as HTMLInputElement
@@ -158,12 +190,28 @@ gridColor.value = 'grey'
 export let outlineMode = document.getElementById('outlineMode') as HTMLInputElement
 
 const siteName = document.getElementById('siteName') as HTMLInputElement
-const siteGroupName = document.getElementById('sites') as HTMLInputElement
+const siteGroupName = document.getElementById('siteGroupName') as HTMLSelectElement
 const showOnly = document.getElementById('showOnly') as HTMLInputElement
 const seeThroughWalls = document.getElementById('seeThroughWalls') as HTMLInputElement
 const floor = document.getElementById('floor') as HTMLInputElement
 const linkTo = document.getElementById('linkTo') as HTMLInputElement
 let showingFloor = (Number(floor.value))
+
+function updateGroups() {
+    siteGroupName.innerHTML = '<option value="none">None</option>'
+    if (mapInfo.spawns.length) for (let spawn of mapInfo.spawns) {
+        let option = document.createElement('option')
+        option.value = spawn
+        option.innerText = spawn
+        siteGroupName.appendChild(option)
+    }
+    if (mapInfo.sites.length) for (let site of mapInfo.sites) {
+        let option = document.createElement('option')
+        option.value = site
+        option.innerText = site
+        siteGroupName.appendChild(option)
+    }
+}
 
 floor.addEventListener('change', () => {
     const value = Number(floor.value)
@@ -204,6 +252,9 @@ document.addEventListener('keydown', (e) => {
             break
         case 'f':
             placeType.value = 'floor area'
+            break
+        case 'a':
+            placeType.value = 'spawnArea'
             break
     }
 })
@@ -267,7 +318,7 @@ function main() {
     // Middle mouse dragging
     if (
         mouse.middle && !dragging &&
-        (placeType.value == 'spawnArea' || placeType.value == 'defuseArea') &&
+        (placeType.value == 'spawnArea') &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
     ) {
@@ -279,7 +330,7 @@ function main() {
 
     if (
         dragging && mouse.middle &&
-        (placeType.value == 'spawnArea' || placeType.value == 'defuseArea') &&
+        (placeType.value == 'spawnArea') &&
         Number.isFinite(dragStartX) && Number.isFinite(dragStartY) &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
@@ -292,7 +343,7 @@ function main() {
 
     if (
         dragging && !mouse.middle &&
-        (placeType.value == 'spawnArea' || placeType.value == 'defuseArea') &&
+        (placeType.value == 'spawnArea') &&
         Number.isFinite(dragStartX) && Number.isFinite(dragStartY) &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
@@ -307,7 +358,7 @@ function main() {
     // Left mouse dragging
     if (
         mouse.left && !dragging &&
-        placeType.value != 'bomb' && placeType.value != 'spawnArea' && placeType.value != 'defuseArea' &&
+        placeType.value != 'bomb' && placeType.value != 'spawnArea' &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
     ) {
@@ -322,7 +373,7 @@ function main() {
 
     if (
         dragging && !mouse.left &&
-        placeType.value != 'bomb' && placeType.value != 'spawnArea' && placeType.value != 'defuseArea' &&
+        placeType.value != 'bomb' && placeType.value != 'spawnArea' &&
         Number.isFinite(dragStartX) && Number.isFinite(dragStartY) &&
         getCanvasMousePosition().x >= 0 && getCanvasMousePosition().x <= canvas.width &&
         getCanvasMousePosition().y >= 0 && getCanvasMousePosition().y <= canvas.height
@@ -377,9 +428,14 @@ function main() {
             })
 
             if (show('defuseArea') && stories[showingFloor]!.defuseAreas) stories[showingFloor]!.defuseAreas = stories[showingFloor]!.defuseAreas!.filter((area: DefuseArea) => {
-                const distance = Math.sqrt((area.centerX - worldMouseX) ** 2 + (area.centerY - worldMouseY) ** 2)
-                const overlaps = distance <= area.radius
-                return !overlaps
+                const areaMinX = area.x1
+                const areaMaxX = area.x2 + 1
+                const areaMinY = area.y1
+                const areaMaxY = area.y2 + 1
+
+                // Check if floor area overlaps with erased rectangle
+                const overlaps = !(areaMaxX <= minX || areaMinX >= maxX + 1 || areaMaxY <= minY || areaMinY >= maxY + 1)
+                return !overlaps // Keep areas that don't overlap
             })
 
             // Remove floor links that overlap with erased area
@@ -425,6 +481,15 @@ function main() {
                 y2: Math.max(dragEndY!, dragStartY!),
                 linkedTo: Number(linkTo.value)
             })
+            // Defuse Areas
+        } else if (placeType.value == 'defuseArea' && stories[showingFloor]?.defuseAreas) {
+            stories[showingFloor]!.defuseAreas!.push({
+                x1: Math.min(dragStartX!, dragEndX),
+                x2: Math.max(dragEndX!, dragStartX!),
+                y1: Math.min(dragStartY!, dragEndY),
+                y2: Math.max(dragEndY!, dragStartY!),
+                for: siteGroupName.value.trim()
+            })
         }
     }
 
@@ -441,15 +506,6 @@ function main() {
                 siteGroup: siteGroupName.value
             })
         }
-        if (placeType.value == 'defuseArea' && stories[showingFloor]?.defuseAreas) {
-            stories[showingFloor]!.defuseAreas!.push({
-                centerX: worldMouseX,
-                centerY: worldMouseY,
-                radius: spawnAreaRadius,
-                for: siteName.value.trim()
-            })
-        }
-
     }
 
     mouse.click = false
@@ -518,27 +574,26 @@ function main() {
             ctx.textAlign = 'center'
             ctx.textBaseline = 'middle'
             ctx.fillText(spawnArea.team, (spawnArea.centerX - MainCamera.x) * MainCamera.scale, (spawnArea.centerY - MainCamera.y) * MainCamera.scale)
+            ctx.fillText(spawnArea.siteGroup, (spawnArea.centerX - MainCamera.x) * MainCamera.scale, (spawnArea.centerY - MainCamera.y) * MainCamera.scale + 40 * MainCamera.scale)
         }
 
         if (show('defuseArea') && onFloor) for (let defuseArea of story.defuseAreas) {
-            const defuseAreaX = (defuseArea.centerX - MainCamera.x) * MainCamera.scale
-            const defuseAreaY = (defuseArea.centerY - MainCamera.y) * MainCamera.scale
-            const defuseAreaRadius = defuseArea.radius * MainCamera.scale
-
-            ctx.fillStyle = 'rgba(255, 189, 9, 0.2)'
-            ctx.beginPath()
-            ctx.arc(defuseAreaX, defuseAreaY, defuseAreaRadius, 0, Math.PI * 2)
-            ctx.fill()
             ctx.strokeStyle = 'rgb(255, 169, 9)'
-            ctx.beginPath()
-            ctx.arc(defuseAreaX, defuseAreaY, defuseAreaRadius, 0, Math.PI * 2)
-            ctx.stroke()
+            ctx.fillStyle = 'rgba(255, 189, 9, 0.2)'
 
+            ctx.fillRect(
+                (defuseArea.x1 * 50 - MainCamera.x) * MainCamera.scale,
+                (defuseArea.y1 * 50 - MainCamera.y) * MainCamera.scale,
+                ((((defuseArea.x2 - defuseArea.x1) + 1) * 50) + 1) * MainCamera.scale,
+                ((((defuseArea.y2 - defuseArea.y1) + 1) * 50) + 1) * MainCamera.scale
+            )
             ctx.fillStyle = 'black'
             ctx.font = `bold ${20 * MainCamera.scale}px sans-serif`
             ctx.textAlign = 'center'
             ctx.textBaseline = 'middle'
-            ctx.fillText(defuseArea.for, (defuseArea.centerX - MainCamera.x) * MainCamera.scale, (defuseArea.centerY - MainCamera.y) * MainCamera.scale)
+            ctx.fillText(`${defuseArea.for}`,
+                ((defuseArea.x1 * 50) + (defuseArea.x2 - defuseArea.x1) * 25 - MainCamera.x) * MainCamera.scale,
+                (defuseArea.y1 * 50 + (defuseArea.y2 - defuseArea.y1) * 25 - MainCamera.y) * MainCamera.scale)
         }
 
         if (show('wall')) for (let wall of story.walls) {
@@ -573,7 +628,7 @@ function main() {
     }
 
     // Draw a highlighted box to show drag area
-    if (dragging && Number.isFinite(dragStartX) && Number.isFinite(dragStartY) && placeType.value.trim() != 'spawnArea' && placeType.value.trim() != 'defuseArea') {
+    if (dragging && Number.isFinite(dragStartX) && Number.isFinite(dragStartY) && placeType.value.trim() != 'spawnArea') {
         const previewMinX = Math.min(dragStartX!, hoveredCellX) * gridSize
         const previewMinY = Math.min(dragStartY!, hoveredCellY) * gridSize
         const previewWidth = (Math.abs(hoveredCellX - dragStartX!) + 1) * gridSize
@@ -597,15 +652,6 @@ function main() {
         ctx.fill()
         ctx.strokeStyle = spawnAreaTeam.value == 'team1' ? 'rgba(14, 34, 146, 0.75)' : 'rgba(179, 35, 35, 0.75)'
         ctx.strokeStyle = spawnAreaTeam.value != 'team2' ? 'rgba(16, 143, 22, 0.75)' : 'rgba(179, 35, 35, 0.75)'
-        ctx.beginPath()
-        ctx.arc(canvasMouseX, canvasMouseY, spawnAreaRadius * MainCamera.scale, 0, Math.PI * 2)
-        ctx.stroke()
-    } else if (placeType.value == 'defuseArea') {
-        ctx.fillStyle = 'rgba(255, 189, 9, 0.2)'
-        ctx.beginPath()
-        ctx.arc(canvasMouseX, canvasMouseY, spawnAreaRadius * MainCamera.scale, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.strokeStyle = 'rgb(255, 169, 9)'
         ctx.beginPath()
         ctx.arc(canvasMouseX, canvasMouseY, spawnAreaRadius * MainCamera.scale, 0, Math.PI * 2)
         ctx.stroke()

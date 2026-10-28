@@ -1,5 +1,6 @@
 import Camera from "./camera.js"
-import { canvas, ctx } from "./main.js"
+const canvas = document.getElementById('canvas') as HTMLCanvasElement
+const ctx = canvas.getContext("2d") as CanvasRenderingContext2D
 
 const outlineMode = document.getElementById('outlineMode') as HTMLInputElement | null
 const blackWalls = document.getElementById('blackWalls') as HTMLInputElement | null

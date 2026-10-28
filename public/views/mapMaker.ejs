@@ -103,8 +103,10 @@
             <label for="sn">Site Name:</label>
             <input name='sn' id="siteName" type="text" placeholder="For assigning areas to bombs.">
 
-            <label for="sites">Site Group:</label>
-            <input name='sites' id="sites" type="text" placeholder="For grouping bomb sites..">
+            <label for="sites">Site Group / Spawn:</label>
+            <select name="sites" id="siteGroupName">
+                <option>None</option>
+            </select>
         </div>
 
         <div id="file">
@@ -113,6 +115,16 @@
 
             <button id="load">Load Map</button>
             <input type="text" id="loadName" placeholder="Map Name...">
+
+            <label for="infoType">Info Type:</label>
+            <select id="infoType" name="infoType">
+                <option value="spawn">Spawn Location</option>
+                <option value="siteGroup">Site Group Name</option>
+                <option value="name">Map Name</option>
+            </select>
+
+            <input type="text" id="mapInfo" placeholder="Name...">
+            <button id="addInfo">Add</button>
 
         </div>
 

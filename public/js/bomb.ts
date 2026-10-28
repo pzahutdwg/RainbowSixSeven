@@ -1,5 +1,6 @@
 import Camera from "./camera.js"
-import { ctx } from "./main.js"
+const canvas = document.getElementById('canvas') as HTMLCanvasElement
+const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
 
 export default class Bomb {
     x: number

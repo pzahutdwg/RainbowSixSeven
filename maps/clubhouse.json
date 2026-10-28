@@ -9401,8 +9401,8 @@
     }
   ],
   "mapInfo": {
-      "attackerSpawns": ["Main Gate", "Shipping Dock", "Warehouse", "Construction Site"],
-      "siteGroups": ["Bar/Stage", "Cast/CCTV", "Master/Gym"],
+      "spawns": ["Main Gate", "Shipping Dock", "Warehouse", "Construction Site"],
+      "sites": ["Bar/Stage", "Cast/CCTV", "Master/Gym"],
       "name": "Clubhouse"
   }
 }

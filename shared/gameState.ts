@@ -5,8 +5,17 @@ import Bomb from "../src/bomb.js"
 import FloorArea from "../src/floorArea.js"
 import PlayerInfo from './playerInfo.js'
 import Story from './story.js'
+import { MapInfo, OperatorInfo } from './info.js'
 
 export default interface GameState {
+    physicsObjects: Array<{
+        x: number
+        y: number
+        z: number
+        floor: number
+        type: string
+        rotation: number
+    }>
     creator: string | number
     timeCreated: string
     id: number
@@ -32,5 +41,6 @@ export default interface GameState {
     teamSwitchRequests: Array<{ id: number, username: string }>
     teamsSwitched: boolean
     winCondition: string
-    mapInfo: any
+    mapInfo: MapInfo
+    availableOperators: OperatorInfo[]
 }

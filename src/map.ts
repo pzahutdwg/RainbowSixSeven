@@ -1,14 +1,15 @@
+import { MapInfo } from "../shared/info.js"
 import Story from "./story.js"
 
 export default class Map {
     name: string
     stories: Story[]
-    siteGroups: any[] = []
+    mapInfo: MapInfo
 
-    constructor(name: string, stories: Story[], siteGroups: any[]) {
+    constructor(name: string, stories: Story[], mapInfo: MapInfo) {
         this.name = name
         this.stories = stories
-        this.siteGroups = siteGroups
+        this.mapInfo = mapInfo
     }
 }
 
@@ -21,14 +22,9 @@ export interface SpawnArea {
 }
 
 export interface DefuseArea {
-    centerX: number
-    centerY: number
-    radius: number
+    x1: number
+    x2: number
+    y1: number
+    y2: number
     for: string
-}
-
-export interface MapInfo {
-    attackerSpawns: string[]
-    siteGroups: string[]
-    name: string
 }

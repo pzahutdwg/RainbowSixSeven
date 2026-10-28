@@ -9,7 +9,8 @@ function sendInput() {
     socket.emit('updateInput', {
         keys,
         mouseX: mouseX - canvas.width / 2,
-        mouseY: mouseY - canvas.height / 2
+        mouseY: mouseY - canvas.height / 2,
+        aimDir: aimDir
     })
 }
 
@@ -26,15 +27,16 @@ document.addEventListener('keyup', (e) => {
 })
 
 let leftMouseDown = false
+let aimDir = 0
 
 document.addEventListener('mousedown', (e) => {
-    const aimDir = Math.atan2(e.clientY - canvas.height / 2, e.clientX - canvas.width / 2)
+    aimDir = Math.atan2(e.clientY - canvas.height / 2, e.clientX - canvas.width / 2)
     socket.emit('mousedown', { button: e.button, direction: aimDir })
     leftMouseDown = true
 })
 
 document.addEventListener('mouseup', (e) => {
-    const aimDir = Math.atan2(e.clientY - canvas.height / 2, e.clientX - canvas.width / 2)
+    aimDir = Math.atan2(e.clientY - canvas.height / 2, e.clientX - canvas.width / 2)
     socket.emit('mouseup', { button: e.button, direction: aimDir })
     leftMouseDown = false
 })
@@ -42,7 +44,7 @@ document.addEventListener('mouseup', (e) => {
 document.addEventListener('mousemove', (e) => {
     mouseX = e.clientX
     mouseY = e.clientY
-    const aimDir = Math.atan2(e.clientY - canvas.height / 2, e.clientX - canvas.width / 2)
+    aimDir = Math.atan2(e.clientY - canvas.height / 2, e.clientX - canvas.width / 2)
     if (leftMouseDown) socket.emit('mousemove', { direction: aimDir })
 })
 

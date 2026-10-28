@@ -4,8 +4,6 @@ import path from 'path'
 import { matches, sendMatches } from "../index.js"
 import Bullet, { SerializedBullet } from "./bullet.js"
 import Config from "./config.js"
-import { Rifle } from "./gun.js"
-import { assignOperatorByName, Guy, Operator, operatorOptions } from "./operator.js"
 import Player, { circleIntersectsRect } from "./player.js"
 import Wall from "./wall.js"
 import Bomb from "./bomb.js"
@@ -13,9 +11,13 @@ import FloorArea from "./floorArea.js"
 import { DefuseArea, SpawnArea } from "./map.js"
 import GameState from "../shared/gameState.js"
 import Story from "./story.js"
+import { assignOperatorByName, Operator } from "./operator.js"
+import { availableOperators, MapInfo } from "../shared/info.js"
+import PhysicsObject from "./physicsObject.js"
+import Drone from "./drone.js"
 
 export default class Match {
-    mode: number
+    mode: number // Amount of players per team or max players in FFA
     winCondition: string
 
     id: number = 0
@@ -46,22 +48,29 @@ export default class Match {
     roundNumber: number = 1
     roundWinner: 'team1' | 'team2' | null = null
     roundTransition: boolean = false
-    roundTransitionTime: number = 10 * 1000
+    roundTransitionTime: number = 20 * 1000 //! Change later
     roundTransitionTimeout: NodeJS.Timeout | null = null
 
     roundDone: boolean = false
 
     bullets: Bullet[] = []
     bulletIterator: number = 0
+    physicsObjects: PhysicsObject[] = []
     stories: Story[] = []
     currentSiteGroup: string = ''
+
+    cameras: Drone[] = []
 
     defuserDropped: boolean = false
     defuserX: number = 0
     defuserY: number = 0
     defuserZ: number = 0
 
-    mapInfo: any = ''
+    mapInfo: MapInfo = {
+        sites: [],
+        spawns: [],
+        name: ''
+    }
 
     plantDefuserTime: number = 7.5 * 1000 // Time it takes to plant the defuser
     defusing: boolean = false
@@ -109,16 +118,8 @@ export default class Match {
     #########  ########## ###         ########   ########  ########## ###    ###
     */
     beginDefuse(player: Player) {
-        const canDefuse = player.hasDefuser &&
-            this.stories[player.z!]!.bombs // Check to see if the player with the defuser is in a valid defuse area
-                .filter(bomb => bomb.siteGroup === this.currentSiteGroup)
-                .some(bomb =>
-                    this.stories[player.z!]!.defuseAreas.some(area =>
-                        area.for === bomb.name &&
-                        (player.x! - area.centerX) ** 2 +
-                        (player.y! - area.centerY) ** 2 <= area.radius ** 2
-                    )
-                ) && !this.defusing // Can't defuse if already defusing
+        const story = this.stories[player.z!]!
+        const canDefuse = player.hasDefuser && player.canDefuse && !this.defusing // Can't defuse if already defusing
 
         if (!canDefuse) return
         this.defusing = true
@@ -154,9 +155,8 @@ export default class Match {
                 .filter(bomb => bomb.siteGroup === this.currentSiteGroup)
                 .some(bomb =>
                     this.stories[player.z!]!.defuseAreas.some(area =>
-                        area.for === bomb.name &&
-                        (player.x! - area.centerX) ** 2 +
-                        (player.y! - area.centerY) ** 2 <= area.radius ** 2
+                        area.for === bomb.siteGroup &&
+                        player.x! / Config.gridCellSize >= area.x1 && player.x! / Config.gridCellSize <= area.x2 + 1 && player.y! / Config.gridCellSize >= area.y1 && player.y! / Config.gridCellSize <= area.y2 + 1
                     )
                 ) &&
             (player.x! - this.defuserX) ** 2 +
@@ -275,7 +275,7 @@ export default class Match {
 
         player.hasDefuser = false
 
-        player.operator = player.operator || new Guy()
+        player.operator = player.operator || new Operator(availableOperators.find(op => (player.team == 'team1' && op.side == 'Attack') || (player.team == 'team2' && op.side == 'Defense'))!)
         player.operator.setProperties(player)
         player.selectedWeapon = player.primary
         player.primary?.beginRack()
@@ -287,7 +287,7 @@ export default class Match {
     respawnPlayer(player: Player) {
         player.dead = false
         player.hasDefuser = false
-        player.operator = player.operator || new Guy()
+        player.operator = player.operator || new Operator(availableOperators.find(op => (player.team == 'team1' && op.side == 'Attack') || (player.team == 'team2' && op.side == 'Defense'))!)
         player.operator.setProperties(player)
         player.primary?.fillAmmo()
         player.secondary?.fillAmmo()
@@ -452,6 +452,10 @@ export default class Match {
             bullet.update()
         }
 
+        for (const object of this.physicsObjects) {
+            object.update()
+        }
+
         // Check if player can pick up the defuser
 
         if (this.defuserDropped) {
@@ -541,6 +545,7 @@ export default class Match {
     }
 
     nextRound() {
+        this.physicsObjects = []
         this.roundTransitionTimeout = null
         this.roundDone = false
         this.roundTransition = false
@@ -555,6 +560,7 @@ export default class Match {
         this.disablingDefuser = false
         this.disabler = null
         this.bullets = []
+        this.cameras = []
 
         if (this.plantDefuserTimeout) clearTimeout(this.plantDefuserTimeout)
         if (this.bombDefuseTimeout) clearTimeout(this.bombDefuseTimeout)
@@ -564,6 +570,9 @@ export default class Match {
         this.disableDefuserTimeout = null
 
         this.players.forEach(p => {
+            p.flashBanged = 0
+            p.ownedCams = []
+            p.activeCam = null
             p.dead = false
             p.inGame = true
             p.keys = {}
@@ -572,18 +581,22 @@ export default class Match {
             p.xVel = 0
             p.yVel = 0
             p.hasDefuser = false
-            p.operator = assignOperatorByName(p.operator?.name ?? 'Guy')
+            p.operator = assignOperatorByName(p.team!, p.operator?.name || null)
+            p.operator.choosePrimary(p.preferredPrimary)
+            p.operator.chooseSecondary(p.preferredSecondary)
+            p.operator.chooseGadget(p.preferredGadget)
             p.operator.setProperties(p)
             p.selectedWeapon = p.primary
             p.primary?.beginRack()
         })
 
-        this.loadMap('clubhouse')
-        const allBombs = this.stories.flatMap(story => story.bombs)
-        const siteGroups = [...new Set(allBombs.map(bomb => bomb.siteGroup))]
-        this.currentSiteGroup = siteGroups[Math.floor(Math.random() * siteGroups.length)]!
+        this.loadMap('clubhouse2')
+        this.chooseSite()
         this.team1[0]!.hasDefuser = true
-        this.players.forEach(p => this.spawnPlayer(p))
+        this.players.forEach(p => {
+            this.spawnPlayer(p)
+            p.chosenSpawn = ''
+        })
         this.startRoundTimer()
     }
 
@@ -633,8 +646,10 @@ export default class Match {
 
             if (this.roundsCompleted % 2 == 0) this.switchTeams()
 
+            this.players.forEach(p => p.socket.emit('you', p.serialize()))
+
             this.roundTransitionTimeout = setTimeout(() => this.nextRound(), this.roundTransitionTime)
-        }, 5000)
+        }, 5 * 1000)
     }
 
     end() {
@@ -722,7 +737,7 @@ export default class Match {
         let x: number
         let y: number
         let z: number
-        const maxAttempts = 100
+        const maxAttempts = 5000
         for (let i = 0; i < maxAttempts; i++) {
             x = (Math.random() * 40 - 20) * Config.gridCellSize
             y = (Math.random() * 40 - 20) * Config.gridCellSize
@@ -737,16 +752,23 @@ export default class Match {
 
     spawnPlayer(player: Player) {
         // Collect spawn areas from all stories
-        const allSpawnAreas: Array<{ spawn: SpawnArea, storyIndex: number }> = []
+        const allSpawnAreas: { spawn: SpawnArea, storyIndex: number }[] = []
 
         for (let i = 0; i < this.stories.length; i++) {
             const story = this.stories[i]
-            if (Array.isArray(story!.spawnAreas)) {
-                for (const spawn of story!.spawnAreas) {
+            // Choose a spawn area in of the player's preferred name. Can only choose spawn in non arcade modes.
+            const spawnAreas = this.winCondition != 'FFA' && player.team == 'team1' &&
+                story!.spawnAreas.some(sa => sa.siteGroup == player.chosenSpawn)
+                ? story!.spawnAreas.filter(sa => sa.siteGroup === player.chosenSpawn)
+                : story!.spawnAreas
+            if (Array.isArray(spawnAreas)) {
+                for (const spawn of spawnAreas) {
                     allSpawnAreas.push({ spawn, storyIndex: i })
                 }
             }
         }
+
+        player.chosenSpawn = ''
 
         if (allSpawnAreas.length === 0) {
             console.warn(
@@ -788,10 +810,7 @@ export default class Match {
 
             player.z = spawnData.storyIndex
         } else {
-            console.warn(
-                `No spawn found for player ${player.id} (team: ${player.team}, currentSiteGroup: ${this.currentSiteGroup}). Available spawns:`,
-                allSpawnAreas
-            )
+            console.error(`No spawn found for player ${player.id} (team: ${player.team}, currentSiteGroup: ${this.currentSiteGroup}.`)
         }
     }
 
@@ -808,15 +827,9 @@ export default class Match {
         this.players.forEach(p => { this.initPlayer(p) })
 
         if (this.winCondition == 'bomb') this.team1[0]!.hasDefuser = true
-        this.loadMap('clubhouse') //! Change this later
+        this.loadMap('clubhouse2') //! Change this later
 
-        let allBombs = []
-        for (let story of this.stories) for (let bomb of story.bombs) allBombs.push(bomb)
-
-        const siteGroups = [...new Set(allBombs.map(bomb => bomb.siteGroup))]
-        this.currentSiteGroup = siteGroups[Math.floor(Math.random() * siteGroups.length)]!
-
-        this.players.forEach(p => this.spawnPlayer(p))
+        this.roundTransition = true
 
         // Send initial game state to all players
         this.players.forEach(p => {
@@ -825,7 +838,56 @@ export default class Match {
             p.socket.emit('gameState', this.serializeFor(p))
         })
 
-        this.beginStateLoop()
+        this.roundTransitionTimeout = setTimeout(() => {
+            this.roundTransition = false
+            clearTimeout(this.roundTransitionTimeout!)
+            this.roundTransitionTimeout = null
+            this.chooseSite()
+
+            this.players.forEach(p => {
+                p.receivedMap = false
+                p.dead = false
+                p.inGame = true
+                p.keys = {}
+                p.leftMouseDown = false
+                p.leftMouseReset = true
+                p.xVel = 0
+                p.yVel = 0
+                p.hasDefuser = false
+                p.operator = assignOperatorByName(p.team!, p.operator?.name || null)
+                p.operator.choosePrimary(p.preferredPrimary)
+                p.operator.chooseSecondary(p.preferredSecondary)
+                p.operator.chooseGadget(p.preferredGadget)
+                p.operator.setProperties(p)
+                p.selectedWeapon = p.primary
+                p.primary?.beginRack()
+                this.spawnPlayer(p)
+                p.socket.emit('gameState', this.serializeFor(p))
+            })
+
+            this.team1[0]!.hasDefuser = true
+
+            this.beginStateLoop()
+
+        }, this.roundTransitionTime)
+    }
+
+    chooseSite() {
+        let siteVotes: number[] = []
+        for (let site of this.mapInfo.sites) {
+            siteVotes.push(0)
+        }
+
+        for (let player of this.team2) {
+            if (player.chosenSpawn && this.mapInfo.sites.includes(player.chosenSpawn)) {
+                siteVotes[this.mapInfo.sites.indexOf(player.chosenSpawn)]! ++
+            }
+        }
+
+        let largest = Math.max(...siteVotes)
+        let sites = this.mapInfo.sites
+        if (siteVotes.every(g => g === 0)) sites = shuffleArray(sites)
+        this.currentSiteGroup = this.mapInfo.sites[siteVotes.indexOf(largest)]!
     }
 
     /*
@@ -924,11 +986,11 @@ export default class Match {
             target === player ||
             (
                 target.inGame &&
-                target.z === player.z &&
+                target.z === player.viewingZ &&
                 hasLineOfSight(
                     player,
                     target,
-                    this.stories[player.z!]!.walls.filter(w => !w.seeThrough)
+                    this.stories[player.viewingZ!]!.walls.filter(w => !w.seeThrough)
                 )
             ) ||
             (
@@ -937,11 +999,18 @@ export default class Match {
             )
         ).map(p => p.serialize())
 
-        const players = this.players.map(p => p.serializeGameInfo())
+        const players = this.players.map(p => {
+            let foo = p.serializeGameInfo()
+            if (player.team === foo.team) {
+                foo.operator = p.operator?.name || ''
+                foo.spawn = p.chosenSpawn
+            }
+            return foo
+        })
 
         // Only show bullets with line of sight
         const visibleBullets = this.bullets.filter(bullet => bullet.z === player.z &&
-            hasLineOfSightToBullet(player, bullet, this.stories[player.z!]!.walls.filter(w => !w.seeThrough))
+            hasLineOfSightToBullet(player, bullet, this.stories[player.viewingZ!]!.walls.filter(w => !w.seeThrough))
         ).map(b => b.serialize())
 
         return {
@@ -949,10 +1018,11 @@ export default class Match {
             timeCreated: this.timeCreated,
 
             id: this.id,
-            defuserDropped: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserDropped : false,
-            defuserX: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserX : 0,
-            defuserY: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserY : 0,
-            defuserZ: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserZ : -1,
+            physicsObjects: this.physicsObjects.map(object => (object.serialize())),
+            defuserDropped: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserDropped : false,
+            defuserX: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserX : 0,
+            defuserY: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserY : 0,
+            defuserZ: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserZ : -1,
             defusing: this.defusing,
             disablingDefuser: this.disablingDefuser,
             defuserPlanted: this.defuserPlanted,
@@ -974,7 +1044,8 @@ export default class Match {
                 .map(p => ({ id: p.id, username: p.username })),
             teamsSwitched: this.teamsSwitched,
             winCondition: this.winCondition,
-            mapInfo: this.mapInfo
+            mapInfo: this.mapInfo,
+            availableOperators: availableOperators
         }
     }
 
@@ -1048,9 +1119,9 @@ function hasLineOfSightToBullet(player: Player, bullet: Bullet, walls: Wall[]): 
 // Returns true if there is line of sight from playerA to playerB (ray hits any part of playerB's circle, not just center)
 function hasLineOfSight(playerA: Player, playerB: any, walls: Wall[]): boolean {
     if (playerA === playerB) return true;
-    if (playerA.x == null || playerA.y == null || playerB.x == null || playerB.y == null) return false;
-    const ax = playerA.x, ay = playerA.y;
-    const bx = playerB.x, by = playerB.y;
+    if (playerA.viewingX == null || playerA.viewingY == null || playerB.viewingX == null || playerB.viewingY == null) return false;
+    const ax = playerA.viewingX, ay = playerA.viewingY;
+    const bx = playerB.viewingX, by = playerB.viewingY;
     const radius = 50; // Player radius
     // Cast a ray from A to B, check if it hits the circle of B (not just center)
     // If any wall blocks the ray before it hits the circle, return false
