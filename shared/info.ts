@@ -76,8 +76,8 @@ const g36c_info: GunInfo = {
     magSize: 30,
     fullAuto: true,
     bulletCount: 1,
-    reloadTime: 0,
-    emptyReloadTime: 0
+    reloadTime: 2.4,
+    emptyReloadTime: 3.3
 }
 
 const r4c_info: GunInfo = {
@@ -92,8 +92,8 @@ const r4c_info: GunInfo = {
     magSize: 25,
     fullAuto: true,
     bulletCount: 1,
-    reloadTime: 0,
-    emptyReloadTime: 0
+    reloadTime: 2.7,
+    emptyReloadTime: 3.4
 }
 
 /*
@@ -160,8 +160,8 @@ const smg11_info: GunInfo = {
     magSize: 16,
     fullAuto: true,
     bulletCount: 1,
-    reloadTime: 0,
-    emptyReloadTime: 0
+    reloadTime: 2.2,
+    emptyReloadTime: 3
 }
 
 /*
@@ -186,8 +186,8 @@ const fiveSeven_info: GunInfo = {
     magSize: 20,
     fullAuto: false,
     bulletCount: 1,
-    reloadTime: 0,
-    emptyReloadTime: 0
+    reloadTime: 1.9,
+    emptyReloadTime: 2.4
 }
 
 const m45Meusoc_info: GunInfo = {
@@ -202,8 +202,8 @@ const m45Meusoc_info: GunInfo = {
     magSize: 7,
     fullAuto: false,
     bulletCount: 1,
-    reloadTime: 0,
-    emptyReloadTime: 0
+    reloadTime: 1.6,
+    emptyReloadTime: 1.9
 }
 
 const p226_info: GunInfo = {
@@ -218,8 +218,8 @@ const p226_info: GunInfo = {
     magSize: 15,
     fullAuto: false,
     bulletCount: 1,
-    reloadTime: 0,
-    emptyReloadTime: 0
+    reloadTime: 1.8,
+    emptyReloadTime: 2.1
 }
 
 /*
