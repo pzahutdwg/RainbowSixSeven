@@ -2,7 +2,6 @@ import Grenade from "./grenade.js";
 import Match from "./match.js";
 
 export default class ImpactGrenade extends Grenade {
-    detonateTime: number = 5 * 1000
     maxDamage: number = 50
     maxRange: number = 300
 

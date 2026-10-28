@@ -304,7 +304,7 @@ function main() {
                 wall.draw(MainCamera)
         }
 
-        for (let floorArea of stories[me.viewingZ!]!.floorAreas) floorArea.draw(MainCamera)
+        if (me.viewingZ !== null) for (let floorArea of stories[me.viewingZ!]!.floorAreas) floorArea.draw(MainCamera)
         for (let wall of stories[me.viewingZ!]!.walls) wall.draw(MainCamera)
 
         for (let object of gameState.physicsObjects.filter(o => o.floor === me.viewingZ)) {
@@ -312,21 +312,25 @@ function main() {
                 ctx.fillStyle = 'grey'
                 ctx.strokeStyle = 'black'
                 ctx.beginPath()
-                ctx.arc(object.x - MainCamera.x, object.y - MainCamera.y, 5, 0, Math.PI * 2)
+                ctx.arc(object.x - MainCamera.x, object.y - MainCamera.y, 5, 0, Math.PI * 2 + object.z / 4)
                 ctx.fill()
                 ctx.stroke()
             } else if (object.type === 'shell') {
                 ctx.fillStyle = 'yellow'
                 ctx.strokeStyle = 'black'
-                drawShell(object.x, object.y, object.rotation, 5, 20)
+                drawShell(object.x, object.y, object.rotation, 5 + object.z / 4, 20 + object.z / 4)
             } else if (object.type === 'shotgun shell') {
                 ctx.fillStyle = 'red'
                 ctx.strokeStyle = 'black'
-                drawShell(object.x, object.y, object.rotation, 10, 20)
+                drawShell(object.x, object.y, object.rotation, 10 + object.z / 4, 20 + object.z / 4)
             } else if (object.type === 'drone') {
                 ctx.fillStyle = 'grey'
                 ctx.strokeStyle = 'black'
-                drawShell(object.x, object.y, object.rotation, 20 + object.z, 40 + object.z)
+                drawShell(object.x, object.y, object.rotation, 20 + object.z / 4, 40 + object.z / 4)
+            } else if (object.type === 'nitro') {
+                ctx.fillStyle = 'blue'
+                ctx.strokeStyle = 'black'
+                drawShell(object.x, object.y, object.rotation, 20 + object.z / 4, 30 + object.z / 4)
             }
         }
 
