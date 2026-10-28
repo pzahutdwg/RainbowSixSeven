@@ -6,6 +6,10 @@ export default interface SerializedPlayer {
     x: number
     y: number
     z: number
+    activeCam: number | null
+    viewingX: number | null
+    viewingY: number | null
+    viewingZ: number | null
     id: number
     username: string
     team: string

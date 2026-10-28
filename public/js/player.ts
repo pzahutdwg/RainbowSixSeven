@@ -20,6 +20,10 @@ export default class Player {
     kills: number = 0
     deaths: number = 0
     flashBanged: number = 0
+    activeCam: number | null = null
+    viewingX: number | null = null
+    viewingY: number | null = null
+    viewingZ: number | null = null
 
     constructor(id: number) {
         this.id = id

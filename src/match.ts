@@ -12,10 +12,9 @@ import { DefuseArea, SpawnArea } from "./map.js"
 import GameState from "../shared/gameState.js"
 import Story from "./story.js"
 import { assignOperatorByName, Operator } from "./operator.js"
-import { availableMemory } from "process"
 import { availableOperators, MapInfo } from "../shared/info.js"
-import strict from "assert/strict"
 import PhysicsObject from "./physicsObject.js"
+import Drone from "./drone.js"
 
 export default class Match {
     mode: number // Amount of players per team or max players in FFA
@@ -60,7 +59,7 @@ export default class Match {
     stories: Story[] = []
     currentSiteGroup: string = ''
 
-
+    cameras: Drone[] = []
 
     defuserDropped: boolean = false
     defuserX: number = 0
@@ -561,6 +560,7 @@ export default class Match {
         this.disablingDefuser = false
         this.disabler = null
         this.bullets = []
+        this.cameras = []
 
         if (this.plantDefuserTimeout) clearTimeout(this.plantDefuserTimeout)
         if (this.bombDefuseTimeout) clearTimeout(this.bombDefuseTimeout)
@@ -571,6 +571,8 @@ export default class Match {
 
         this.players.forEach(p => {
             p.flashBanged = 0
+            p.ownedCams = []
+            p.activeCam = null
             p.dead = false
             p.inGame = true
             p.keys = {}
@@ -984,11 +986,11 @@ export default class Match {
             target === player ||
             (
                 target.inGame &&
-                target.z === player.z &&
+                target.z === player.viewingZ &&
                 hasLineOfSight(
                     player,
                     target,
-                    this.stories[player.z!]!.walls.filter(w => !w.seeThrough)
+                    this.stories[player.viewingZ!]!.walls.filter(w => !w.seeThrough)
                 )
             ) ||
             (
@@ -1008,7 +1010,7 @@ export default class Match {
 
         // Only show bullets with line of sight
         const visibleBullets = this.bullets.filter(bullet => bullet.z === player.z &&
-            hasLineOfSightToBullet(player, bullet, this.stories[player.z!]!.walls.filter(w => !w.seeThrough))
+            hasLineOfSightToBullet(player, bullet, this.stories[player.viewingZ!]!.walls.filter(w => !w.seeThrough))
         ).map(b => b.serialize())
 
         return {
@@ -1017,10 +1019,10 @@ export default class Match {
 
             id: this.id,
             physicsObjects: this.physicsObjects.map(object => (object.serialize())),
-            defuserDropped: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserDropped : false,
-            defuserX: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserX : 0,
-            defuserY: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserY : 0,
-            defuserZ: this.defuserZ === player.z && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.z]!.walls) || player.team == 'team1') ? this.defuserZ : -1,
+            defuserDropped: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserDropped : false,
+            defuserX: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserX : 0,
+            defuserY: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserY : 0,
+            defuserZ: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserZ : -1,
             defusing: this.defusing,
             disablingDefuser: this.disablingDefuser,
             defuserPlanted: this.defuserPlanted,
@@ -1117,9 +1119,9 @@ function hasLineOfSightToBullet(player: Player, bullet: Bullet, walls: Wall[]): 
 // Returns true if there is line of sight from playerA to playerB (ray hits any part of playerB's circle, not just center)
 function hasLineOfSight(playerA: Player, playerB: any, walls: Wall[]): boolean {
     if (playerA === playerB) return true;
-    if (playerA.x == null || playerA.y == null || playerB.x == null || playerB.y == null) return false;
-    const ax = playerA.x, ay = playerA.y;
-    const bx = playerB.x, by = playerB.y;
+    if (playerA.viewingX == null || playerA.viewingY == null || playerB.viewingX == null || playerB.viewingY == null) return false;
+    const ax = playerA.viewingX, ay = playerA.viewingY;
+    const bx = playerB.viewingX, by = playerB.viewingY;
     const radius = 50; // Player radius
     // Cast a ray from A to B, check if it hits the circle of B (not just center)
     // If any wall blocks the ray before it hits the circle, return false

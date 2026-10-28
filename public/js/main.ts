@@ -74,6 +74,10 @@ socket.on('gameState', (state: GameState) => {
             clientPlayer.kills = player.kills
             clientPlayer.deaths = player.deaths
             clientPlayer.flashBanged = player.flashBanged
+            clientPlayer.activeCam = player.activeCam
+            clientPlayer.viewingX = player.viewingX
+            clientPlayer.viewingY = player.viewingY
+            clientPlayer.viewingZ = player.viewingZ
 
             // Go through the primary gun and secondary gun and apply the properties from the game-state
             for (const slot of ['primary', 'secondary'] as const) {
@@ -278,6 +282,14 @@ function main() {
         lastFocus = meObj!.dead ? players.filter(p => !p.dead && p.team == meObj!.team)[0] || lastFocus : meObj
 
         MainCamera.focus = lastFocus
+
+        if (!me.dead && me.activeCam !== null) {
+            MainCamera.focus = {
+                x: me.viewingX,
+                y: me.viewingY
+            }
+        }
+
         MainCamera.update(canvas)
 
         const floorPadding = 75
@@ -311,6 +323,10 @@ function main() {
                 ctx.fillStyle = 'red'
                 ctx.strokeStyle = 'black'
                 drawShell(object.x, object.y, object.rotation, 10, 20)
+            } else if (object.type === 'drone') {
+                ctx.fillStyle = 'grey'
+                ctx.strokeStyle = 'black'
+                drawShell(object.x, object.y, object.rotation, 20, 40)
             }
         }
 

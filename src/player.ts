@@ -15,6 +15,7 @@ import path from "path"
 import fs from 'fs';
 import ImpactGrenade from "./impactGrenade.js"
 import FlashBang from "./flashbang.js"
+import Drone from "./drone.js"
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -40,6 +41,13 @@ export default class Player {
     z: number | null = null
     xVel: number = 0
     yVel: number = 0
+
+    viewingX: number | null = null
+    viewingY: number | null = null
+    viewingZ: number | null = null
+
+    activeCam: number | null = null
+    ownedCams: Drone[] = []
 
     defaultThrowSpeed: number = 40
     flashBanged: number = 0 // Represents the alpha amount to cover the screen with white
@@ -74,6 +82,7 @@ export default class Player {
     hasDefuser: boolean = false
     vKeyDown: boolean = false
     gKeyDown: boolean = false
+    fiveKeyDown: boolean = false
     canDefuse: boolean = false
 
     receivedMap: boolean = false
@@ -334,13 +343,13 @@ export default class Player {
         if (this.match?.winCondition == 'bomb' && this.match.disabler == this && this.match.disablingDefuser) return
 
         // Vertical movement
-        if (this.keys.w && !this.keys.s) this.yVel -= 5 - this.operator!.info!.speed! + 1
-        else if (this.keys.s && !this.keys.w) this.yVel += 5 + this.operator!.info!.speed! - 1
+        if (this.keys.w && !this.keys.s && !this.activeCam) this.yVel -= 5 - this.operator!.info!.speed! + 1
+        else if (this.keys.s && !this.keys.w && !this.activeCam) this.yVel += 5 + this.operator!.info!.speed! - 1
         else this.yVel *= 0.8
 
         // Horizontal movement
-        if (this.keys.a && !this.keys.d) this.xVel -= 5 - this.operator!.info!.speed! + 1
-        else if (this.keys.d && !this.keys.a) this.xVel += 5 + this.operator!.info!.speed! - 1
+        if (this.keys.a && !this.keys.d && !this.activeCam) this.xVel -= 5 - this.operator!.info!.speed! + 1
+        else if (this.keys.d && !this.keys.a && !this.activeCam) this.xVel += 5 + this.operator!.info!.speed! - 1
         else this.xVel *= 0.8
 
         // Remove all velocity if below threshold
@@ -412,6 +421,42 @@ export default class Player {
 
         if (this.keys.r) this.selectedWeapon!.beginReload()
 
+        // Drone
+        if (this.keys['5'] && !this.fiveKeyDown) {
+            this.fiveKeyDown = true
+            if (this.ownedCams.length === 0) {
+                let drone = new Drone(this.x!, this.y!, this.z!, this.aimDir, 20, this.match!, this, this.match!.cameras.length + 1)
+                this.activeCam = drone.camId
+            } else {
+                if (this.activeCam !== null) {
+                    this.activeCam = null
+                } else {
+                    this.activeCam = this.ownedCams[0]!.camId
+                }
+            }
+        } else if (!this.keys['5']) {
+            this.fiveKeyDown = false
+        }
+
+        // Camera stick to player or drone
+        if (this.activeCam === null) {
+            this.viewingX = this.x
+            this.viewingY = this.y
+            this.viewingZ = this.z
+        } else {
+            let drone = this.ownedCams.find(d => d.camId === this.activeCam)
+            if (drone) {
+                this.viewingX = drone.x
+                this.viewingY = drone.y
+                this.viewingZ = drone.floor
+            } else {
+                // Fallback so no breaky
+                this.viewingX = this.x
+                this.viewingY = this.y
+                this.viewingZ = this.z
+            }
+        }
+
         // Reset mouse for semi-auto guns
         if (this.leftMouseDown && this.leftMouseReset) this.leftMouseReset = false
     }
@@ -423,6 +468,10 @@ export default class Player {
             x: this.x!,
             y: this.y!,
             z: this.z!,
+            activeCam: this.activeCam,
+            viewingX: this.viewingX,
+            viewingY: this.viewingY,
+            viewingZ: this.viewingZ,
             id: this.id!,
             username: this.username,
             team: this.team!,
