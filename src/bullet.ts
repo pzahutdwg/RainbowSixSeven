@@ -61,7 +61,7 @@ function intersectsObject(object: PhysicsObject, segment: Segment) {
     const distanceSquared = distDX * distDX + distDY * distDY;
 
     // 6. Intersection occurs if distance is within the radius
-    return distanceSquared <= (5 ** 2);
+    return distanceSquared <= (20 ** 2);
 } // Thank you random from stack <3
 
 // Returns true if a segment (x1,y1)-(x2,y2) intersects an axis-aligned rectangle {xMin, yMin, xMax, yMax}

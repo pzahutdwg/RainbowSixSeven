@@ -15,6 +15,7 @@ import { assignOperatorByName, Operator } from "./operator.js"
 import { availableOperators, MapInfo } from "../shared/info.js"
 import PhysicsObject from "./physicsObject.js"
 import Drone from "./drone.js"
+import EffectRadius from "./effectRadius.js"
 
 export default class Match {
     mode: number // Amount of players per team or max players in FFA
@@ -56,6 +57,7 @@ export default class Match {
     bullets: Bullet[] = []
     bulletIterator: number = 0
     physicsObjects: PhysicsObject[] = []
+    effects: EffectRadius[] = []
     stories: Story[] = []
     currentSiteGroup: string = ''
 
@@ -456,6 +458,10 @@ export default class Match {
             object.update()
         }
 
+        for (const effect of this.effects) {
+            effect.update()
+        }
+
         // Check if player can pick up the defuser
 
         if (this.defuserDropped) {
@@ -592,7 +598,7 @@ export default class Match {
 
         this.loadMap('clubhouse2')
         this.chooseSite()
-        this.team1[0]!.hasDefuser = true
+        if (this.winCondition == 'bomb') this.team1[0]!.hasDefuser = true
         this.players.forEach(p => {
             this.spawnPlayer(p)
             p.chosenSpawn = ''
@@ -865,7 +871,7 @@ export default class Match {
                 p.socket.emit('gameState', this.serializeFor(p))
             })
 
-            this.team1[0]!.hasDefuser = true
+            if (this.winCondition == 'bomb') this.team1[0]!.hasDefuser = true
 
             this.beginStateLoop()
 
@@ -1019,6 +1025,7 @@ export default class Match {
 
             id: this.id,
             physicsObjects: this.physicsObjects.map(object => (object.serialize())),
+            effects: this.effects.map(e => (e.serialize())),
             defuserDropped: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserDropped : false,
             defuserX: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserX : 0,
             defuserY: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserY : 0,
@@ -1119,9 +1126,9 @@ function hasLineOfSightToBullet(player: Player, bullet: Bullet, walls: Wall[]): 
 // Returns true if there is line of sight from playerA to playerB (ray hits any part of playerB's circle, not just center)
 function hasLineOfSight(playerA: Player, playerB: any, walls: Wall[]): boolean {
     if (playerA === playerB) return true;
-    if (playerA.viewingX == null || playerA.viewingY == null || playerB.viewingX == null || playerB.viewingY == null) return false;
+    if (playerA.viewingX == null || playerA.viewingY == null || playerB.x == null || playerB.y == null) return false;
     const ax = playerA.viewingX, ay = playerA.viewingY;
-    const bx = playerB.viewingX, by = playerB.viewingY;
+    const bx = playerB.x, by = playerB.y;
     const radius = 50; // Player radius
     // Cast a ray from A to B, check if it hits the circle of B (not just center)
     // If any wall blocks the ray before it hits the circle, return false

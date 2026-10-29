@@ -1,5 +1,6 @@
 import FloorLink from "../shared/floorLink.js"
 import Config from "./config.js"
+import FloorArea from "./floorArea.js"
 import Match from "./match.js"
 
 export default class PhysicsObject {
@@ -122,22 +123,30 @@ export default class PhysicsObject {
 
 
         if (this.z <= 0) {
-            this.hasImpacted = true
-            if (this.onGround) {
-                this.xVelocity *= 0.95
-                this.yVelocity *= 0.95
+
+            const onFloorArea = intersectsFloorAreas(this.x, this.y, this.match.stories[this.floor]!.floorAreas)
+
+            if (onFloorArea) {
+
+                this.hasImpacted = true
+                if (this.onGround) {
+                    this.xVelocity *= 0.95
+                    this.yVelocity *= 0.95
+                }
+
+                this.onGround = true
+                this.z = 0
+
+                if (!this.hasTouchedGround) {
+                    this.xVelocity *= this.rollSpeedMultiplier
+                    this.yVelocity *= this.rollSpeedMultiplier
+                }
+
+                this.hasTouchedGround = true
+            } else {
+                this.z = this.maxZ - 1
+                this.floor = Math.max(0, this.floor - 1)
             }
-
-            this.onGround = true
-            this.z = 0
-
-
-            if (!this.hasTouchedGround) {
-                this.xVelocity *= this.rollSpeedMultiplier
-                this.yVelocity *= this.rollSpeedMultiplier
-            }
-
-            this.hasTouchedGround = true
         }
 
         if (this.z >= this.maxZ) {
@@ -173,4 +182,20 @@ export default class PhysicsObject {
             rotation: this.rotation
         }
     }
+}
+
+function intersectsFloorAreas(
+    x: number,
+    y: number,
+    floorAreas: FloorArea[]
+): boolean {
+    return floorAreas.some(floorArea => {
+        const xMin = floorArea.x1 * Config.gridCellSize
+        const xMax = (floorArea.x2 + 1) * Config.gridCellSize
+        const yMin = floorArea.y1 * Config.gridCellSize
+        const yMax = (floorArea.y2 + 1) * Config.gridCellSize
+
+        return x <= xMax && x >= xMin &&
+            y <= yMax && y >= yMin
+    })
 }

@@ -14,6 +14,7 @@ import Story from "../../shared/story.js";
 import Timer from "./timer.js";
 import drawHUD from "./overlay.js";
 import Mouse from "./mouse.js";
+import type { SerializedEffect } from "../../src/effectRadius.js";
 
 export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -337,6 +338,19 @@ function main() {
         for (let bomb of stories[me.viewingZ!]!.bombs) bomb.draw(MainCamera)
         for (let bullet of bullets) bullet.draw(MainCamera)
         for (let player of players) if (player.z == me.viewingZ) player.draw(MainCamera)
+
+        for (let effect of gameState.effects.filter(e => e.z === me.viewingZ)) {
+            switch (effect.type) {
+                case 'z8':
+                    ctx.fillStyle = '#958624cf'
+                    ctx.strokeStyle = '#5c4113'
+                    ctx.beginPath()
+                    ctx.arc(effect.x - MainCamera.x, effect.y - MainCamera.y, effect.radius, 0, Math.PI * 2)
+                    ctx.fill()
+                    ctx.stroke()
+                    break
+            }
+        }
 
         for (let i = 0; i < stories.length; i++) {
             if (i <= me.viewingZ!) continue

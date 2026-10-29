@@ -17,6 +17,7 @@ import ImpactGrenade from "./impactGrenade.js"
 import FlashBang from "./flashbang.js"
 import Drone from "./drone.js"
 import NitroCell from "./nitroCell.js"
+import Z8Projectile from "./z8Projectile.js"
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -311,7 +312,7 @@ export default class Player {
 
         if (this.keys.g && !this.dead) {
             if (!this.gKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
-                new NitroCell(this.x, this.y, 5, this.z, this.aimDir, this.defaultThrowSpeed / 2, this.match, this, 'p')
+                new FlashBang(this.x, this.y, 5, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
             }
             this.gKeyDown = true
         } else {
