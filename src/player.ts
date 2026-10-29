@@ -43,9 +43,9 @@ export default class Player {
     xVel: number = 0
     yVel: number = 0
 
-    viewingX: number | null = null
-    viewingY: number | null = null
-    viewingZ: number | null = null
+    viewingX: number = 0
+    viewingY: number = 0
+    viewingZ: number = 0
 
     activeCam: number | null = null
     ownedCams: Drone[] = []
@@ -441,9 +441,9 @@ export default class Player {
 
         // Camera stick to player or drone
         if (this.activeCam === null) {
-            this.viewingX = this.x
-            this.viewingY = this.y
-            this.viewingZ = this.z
+            this.viewingX = this.x!
+            this.viewingY = this.y!
+            this.viewingZ = this.z!
         } else {
             let drone = this.ownedCams.find(d => d.camId === this.activeCam)
             if (drone) {
@@ -452,9 +452,9 @@ export default class Player {
                 this.viewingZ = drone.floor
             } else {
                 // Fallback so no breaky
-                this.viewingX = this.x
-                this.viewingY = this.y
-                this.viewingZ = this.z
+                this.viewingX = this.x!
+                this.viewingY = this.y!
+                this.viewingZ = this.z!
             }
         }
 

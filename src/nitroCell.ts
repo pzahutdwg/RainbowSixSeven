@@ -10,12 +10,14 @@ export default class NitroCell extends Grenade {
     maxDamage: number = 400
     maxRange: number = 400
 
+    destructible: boolean = true
+    type: string = 'nitro'
+
     constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match, owner: Player, activateKey: string) {
         super(x, y, z, floor, direction, startVelocity, match)
 
         this.owner = owner
         this.activateKey = activateKey
-        this.type = 'nitro'
 
         clearTimeout(this.detonateTimeout)
     }

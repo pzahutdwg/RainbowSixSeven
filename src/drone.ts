@@ -10,13 +10,14 @@ export default class Drone extends PhysicsObject {
     speed: number = 10
     acceleration: number = 0.5
 
+    type: string = 'drone'
+    destructible: boolean = true
+
     constructor(x: number, y: number, floor: number, direction: number, startVelocity: number, match: Match, owner: Player, camId: number) {
         super(x, y, floor, direction, startVelocity, match)
 
         this.camId = camId
         this.owner = owner
-
-        this.type = 'drone'
 
         this.match.cameras.push(this)
         this.owner.ownedCams.push(this)
@@ -38,5 +39,15 @@ export default class Drone extends PhysicsObject {
             this.zVelocity = 2
             this.onGround = false
         }
+    }
+
+    remove() {
+        if (this.owner.activeCam === this.camId) {
+            this.owner.activeCam = null
+            this.owner.ownedCams.splice(this.owner.ownedCams.indexOf(this), 1)
+            this.owner.match!.cameras.splice(this.owner.match!.cameras.indexOf(this), 1)
+        }
+
+        super.remove()
     }
 }

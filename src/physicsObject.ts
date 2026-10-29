@@ -9,6 +9,8 @@ export default class PhysicsObject {
 
     type: string = 'any'
 
+    destructible: boolean = false
+
     xVelocity: number
     yVelocity: number
     zVelocity: number = 1.5
@@ -154,6 +156,11 @@ export default class PhysicsObject {
         }
 
         this.zVelocity -= 0.1 //! GRAVITY WOW!
+    }
+
+    remove() {
+        const index = this.match.physicsObjects.indexOf(this)
+        if (index !== -1) this.match.physicsObjects.splice(index, 1)
     }
 
     serialize() {
