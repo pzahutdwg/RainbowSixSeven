@@ -349,6 +349,11 @@ function main() {
                     ctx.fill()
                     ctx.stroke()
                     break
+                case 'barbed wire':
+                    ctx.fillStyle = '#64696c79'
+                    ctx.beginPath()
+                    ctx.arc(effect.x - MainCamera.x, effect.y - MainCamera.y, effect.radius, 0, Math.PI * 2)
+                    ctx.fill()
             }
         }
 
