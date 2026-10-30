@@ -1145,7 +1145,7 @@ function hasLineOfSight(playerA: Player, playerB: any, walls: Wall[]): boolean {
 }
 
 // Returns true if a segment intersects a rectangle
-function segmentIntersectsRect(seg: { x1: number, y1: number, x2: number, y2: number }, rect: { xMin: number, yMin: number, xMax: number, yMax: number }) {
+export function segmentIntersectsRect(seg: { x1: number, y1: number, x2: number, y2: number }, rect: { xMin: number, yMin: number, xMax: number, yMax: number }) {
     // Check if either endpoint is inside the rectangle
     if (
         (seg.x1 >= rect.xMin && seg.x1 <= rect.xMax && seg.y1 >= rect.yMin && seg.y1 <= rect.yMax) ||

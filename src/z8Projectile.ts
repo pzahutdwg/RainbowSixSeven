@@ -8,7 +8,7 @@ export default class Z8Projectile extends NitroCell {
     activateKey: string
 
     destructible: boolean = true
-    type: string = 'nitro'
+    type: string = 'z8'
 
     constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match, owner: Player, activateKey: string) {
         super(x, y, z, floor, direction, startVelocity, match, owner, activateKey)

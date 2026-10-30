@@ -1,3 +1,17 @@
+export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
+export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
+ctx.imageSmoothingEnabled = false
+
+
+function resizeCanvas() {
+    ctx.imageSmoothingEnabled = false
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
 import { me, socket } from "./requirements.js"
 import type GameState from "../../shared/gameState.js";
 import Player from "./player.js"
@@ -15,17 +29,7 @@ import Timer from "./timer.js";
 import drawHUD from "./overlay.js";
 import Mouse from "./mouse.js";
 import type { SerializedEffect } from "../../src/effectRadius.js";
-
-export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
-export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
-
-function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-}
-
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
+import physicsImages from "./physicsObjects.js";
 
 export let players: Player[] = []
 export let bullets: Bullet[] = []
@@ -309,14 +313,7 @@ function main() {
         for (let wall of stories[me.viewingZ!]!.walls) wall.draw(MainCamera)
 
         for (let object of gameState.physicsObjects.filter(o => o.floor === me.viewingZ)) {
-            if (object.type === 'grenade' || object.type === 'flash') {
-                ctx.fillStyle = 'grey'
-                ctx.strokeStyle = 'black'
-                ctx.beginPath()
-                ctx.arc(object.x - MainCamera.x, object.y - MainCamera.y, 5, 0, Math.PI * 2 + object.z / 4)
-                ctx.fill()
-                ctx.stroke()
-            } else if (object.type === 'shell') {
+            if (object.type === 'shell') {
                 ctx.fillStyle = 'yellow'
                 ctx.strokeStyle = 'black'
                 drawShell(object.x, object.y, object.rotation, 5 + object.z / 4, 20 + object.z / 4)
@@ -324,14 +321,21 @@ function main() {
                 ctx.fillStyle = 'red'
                 ctx.strokeStyle = 'black'
                 drawShell(object.x, object.y, object.rotation, 10 + object.z / 4, 20 + object.z / 4)
-            } else if (object.type === 'drone') {
-                ctx.fillStyle = 'grey'
-                ctx.strokeStyle = 'black'
-                drawShell(object.x, object.y, object.rotation, 20 + object.z / 4, 40 + object.z / 4)
-            } else if (object.type === 'nitro') {
-                ctx.fillStyle = 'blue'
-                ctx.strokeStyle = 'black'
-                drawShell(object.x, object.y, object.rotation, 20 + object.z / 4, 30 + object.z / 4)
+            } else {
+                let image = physicsImages[object.type]!
+                const width = image.width * MainCamera.scale
+                const height = image.height * MainCamera.scale
+                ctx.save()
+                ctx.translate(
+                    (object.x - MainCamera.x) * MainCamera.scale,
+                    (object.y - MainCamera.y) * MainCamera.scale
+                )
+                let rotation = object.type == 'drone' ? object.rotation + (90 * (Math.PI / 180)) : object.rotation
+                ctx.rotate(rotation)
+                let scaleFactor = 40
+                ctx.scale((object.z / scaleFactor) + 1, (object.z / scaleFactor) + 1)
+                ctx.drawImage(image, -width / 2, -height / 2, width, height)
+                ctx.restore()
             }
         }
 

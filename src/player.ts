@@ -54,6 +54,7 @@ export default class Player {
 
     defaultThrowSpeed: number = 40
     flashBanged: number = 0 // Represents the alpha amount to cover the screen with white
+    inSmoke: boolean = false
 
     aimDir: number = 0
     mouseX: number = 0
@@ -313,7 +314,7 @@ export default class Player {
 
         if (this.keys.g && !this.dead) {
             if (!this.gKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
-                new BarbedWire(this.x!, this.y!, this.z!, this.match)
+                new Grenade(this.x, this.y, 10, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
             }
             this.gKeyDown = true
         } else {

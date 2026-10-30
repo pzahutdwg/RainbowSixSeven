@@ -10,6 +10,8 @@ export default class Drone extends PhysicsObject {
     speed: number = 10
     acceleration: number = 0.5
 
+    rotationSpeed: number = 0
+
     type: string = 'drone'
     destructible: boolean = true
 

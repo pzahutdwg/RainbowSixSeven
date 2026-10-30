@@ -6,12 +6,12 @@ export default class FlashBang extends PhysicsObject {
     detonateTime: number = 3 * 1000
     maxRange: number = 1000
 
+    type: string = 'flash'
+
     detonateTimeout: NodeJS.Timeout
 
     constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match) {
         super(x, y, floor, direction, startVelocity, match)
-
-        this.type = 'flash'
 
         this.detonateTimeout = setTimeout(() => this.detonate(), this.detonateTime)
     }

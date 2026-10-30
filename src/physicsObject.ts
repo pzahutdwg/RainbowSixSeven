@@ -17,7 +17,7 @@ export default class PhysicsObject {
     zVelocity: number = 1.5
 
     rotation: number
-    rotationSpeed: number = 0
+    rotationSpeed: number = Math.random() * 5
 
     maxZ: number = 40
     lowWallHeight: number = 5
@@ -67,6 +67,7 @@ export default class PhysicsObject {
 
         if (hitWall) {
             this.hasImpacted = true
+            this.rotationSpeed /= 2
             const hitX = this.x + (nextX - this.x) * hitTime
             const hitY = this.y + (nextY - this.y) * hitTime
             const rectangle = hitWall.toRectangle()
@@ -129,6 +130,7 @@ export default class PhysicsObject {
             if (onFloorArea) {
 
                 this.hasImpacted = true
+                this.rotationSpeed = 0
                 if (this.onGround) {
                     this.xVelocity *= 0.95
                     this.yVelocity *= 0.95

@@ -1,4 +1,5 @@
-import Match from "./match.js"
+import Config from "./config.js"
+import Match, { segmentIntersectsRect } from "./match.js"
 
 export default class EffectRadius {
     type: string = 'any'
@@ -30,6 +31,26 @@ export default class EffectRadius {
             if (!player.match) continue
             if (player.dead) continue
             if (player.z !== this.z) continue
+
+            let lineOfSight = true
+
+            if (this.match.stories[this.z]!.walls.filter(w => !(w.destructible && w.seeThrough)).some(wall =>
+                segmentIntersectsRect({
+                    x1: this.x,
+                    x2: player.x!,
+                    y1: this.y,
+                    y2: player.y!
+                },
+                    {
+                        xMin: wall.x1 * Config.gridCellSize,
+                        xMax: wall.x2 * Config.gridCellSize + Config.gridCellSize,
+                        yMin: wall.y1 * Config.gridCellSize,
+                        yMax: wall.y2 * Config.gridCellSize + Config.gridCellSize
+                    }
+                ))) lineOfSight = false
+
+            if (!lineOfSight) continue
+
             if (Math.hypot(player.x! - this.x, player.y! - this.y) < this.radius) players.push(player)
         }
 
