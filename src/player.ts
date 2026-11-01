@@ -314,7 +314,7 @@ export default class Player {
 
         if (this.keys.g && !this.dead) {
             if (!this.gKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
-                new Grenade(this.x, this.y, 10, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                new FlashBang(this.x, this.y, 10, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
             }
             this.gKeyDown = true
         } else {

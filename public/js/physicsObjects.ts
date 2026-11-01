@@ -30,6 +30,7 @@ function scaleImage(image: HTMLImageElement, scale: number) {
 }
 
 scaleImage(droneImage, 3)
+scaleImage(flashImage, 1.5)
 
 const physicsImages: Record<string, HTMLImageElement> = {
     'drone': droneImage,
