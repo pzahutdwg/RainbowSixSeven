@@ -17,7 +17,7 @@ export default class PhysicsObject {
     zVelocity: number = 1.5
 
     rotation: number
-    rotationSpeed: number = Math.random() * 5
+    rotationSpeed: number = Math.random()
 
     maxZ: number = 40
     lowWallHeight: number = 5

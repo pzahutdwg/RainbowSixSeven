@@ -9,10 +9,11 @@ export default class GrizmotArea extends EffectRadius {
 
         this.object = object
     }
-    
+
     update() {
         const playersInRange = this.getPlayers().filter(p => p.team === 'team1')
-        if (playersInRange) {
+
+        if (playersInRange.length >= 1) {
             playersInRange.forEach(p => p.flashBanged = 1.5)
             this.object.remove()
             this.remove()

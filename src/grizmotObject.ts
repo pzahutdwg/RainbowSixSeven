@@ -8,14 +8,16 @@ export default class GrizmotObject extends PhysicsObject {
 
     constructor(x: number, y: number, floor: number, direction: number, startVelocity: number, match: Match) {
         super(x, y, floor, direction, startVelocity, match)
+
+        this.destructible = true
     }
 
     update() {
         if (!this.hasImpacted) super.update()
-        else {
-            if (this.deployed) return
 
-            new GrizmotArea(this.z, this.y, this.floor, this.match, this)
+        else if (!this.deployed) {
+            new GrizmotArea(this.x, this.y, this.floor, this.match, this)
+            this.deployed = true
         }
     }
 }
