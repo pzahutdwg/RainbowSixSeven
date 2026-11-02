@@ -11,12 +11,14 @@ export default class GrzmotArea extends EffectRadius {
     }
 
     update() {
-        const playersInRange = this.getPlayers().filter(p => p.team === 'team1')
+        const playersInRange = this.getPlayers()
 
         if (playersInRange.length >= 1) {
-            playersInRange.forEach(p => p.flashBanged = 1.5)
-            this.object.remove()
-            this.remove()
+            if (playersInRange.some(p => p.team === 'team1')) {
+                playersInRange.forEach(p => p.flashBanged = 1.5)
+                this.object.remove()
+                this.remove()
+            }
         }
     }
 }
