@@ -11,6 +11,8 @@ export default class GrzmotArea extends EffectRadius {
     }
 
     update() {
+        if (this.object.disabled) return
+
         const playersInRange = this.getPlayers()
 
         if (playersInRange.length >= 1) {

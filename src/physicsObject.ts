@@ -11,6 +11,7 @@ export default class PhysicsObject {
     type: string = 'any'
 
     destructible: boolean = false
+    disabled: boolean = false
 
     xVelocity: number
     yVelocity: number

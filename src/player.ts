@@ -284,6 +284,7 @@ export default class Player {
         // Check if alive
         if (this.health <= 0) {
             this.dead = true
+            this.activeCam = null
             this.health = 0
 
             if (this.match?.winCondition == 'FFA' && !this.respawning) {

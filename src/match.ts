@@ -567,6 +567,7 @@ export default class Match {
         this.disabler = null
         this.bullets = []
         this.cameras = []
+        this.effects = []
 
         if (this.plantDefuserTimeout) clearTimeout(this.plantDefuserTimeout)
         if (this.bombDefuseTimeout) clearTimeout(this.bombDefuseTimeout)

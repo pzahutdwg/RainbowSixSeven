@@ -245,6 +245,7 @@ export default class Bullet {
                 const objectEntry = ((object.x! - segment.x1) * dx + (object.y! - segment.y1) * dy) / (dx * dx + dy * dy)
                 if (hitWall && closestEntry <= objectEntry) continue
 
+                object.disabled = true
                 object.remove()
                 return this.remove()
 
