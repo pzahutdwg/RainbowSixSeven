@@ -25,6 +25,7 @@ const FORMBAR_API = process.env.FORMBAR_API || 'https://formbar.yorktechapps.com
 const THIS_URL = process.env.THIS_URL || 'http://localhost:3000'
 const FORMBAR_API_KEY = process.env.FORMBAR_API_KEY || ''
 const OAUTH_ENABLED = process.env.OAUTH_ENABLED || false
+const POOL_ID = process.env.POOL_ID || null
 
 const MAPMAKER_PIN = process.env.MAPMAKER_PIN?.trim() ?? ''
 const httpServer = createServer(app);
@@ -54,10 +55,11 @@ async function pay(amount: number, pin: number, user: Player) {
 
     FBSocket.emit('transferDigipogs', {
         from: user.id,
-        to: 2,
+        to: POOL_ID,
         amount: amount * PLAY_PURCHASE_COUNT * 1.1,
         reason: `Purchased ${amount * PLAY_PURCHASE_COUNT} plays for Rainbow Six Seven.`,
-        pin: pin
+        pin: pin,
+        pool: true
     })
 }
 
