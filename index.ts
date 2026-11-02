@@ -47,6 +47,43 @@ app.use(express.static(publicDir))
 
 app.locals.oauthEnabled = OAUTH_ENABLED
 
+async function isLoggedIn(req: any, res: any, next: any) {
+    const jwtFromSession = req.session?.JWT
+    const jwtFromCookie = getCookieValue(req.headers?.cookie, 'formbar_jwt')
+    const jwt = jwtFromSession ?? jwtFromCookie
+
+    if (jwt) {
+        try {
+            const me = await fetch(`${FORMBAR_API}/me`, {
+                headers: {
+                    Authorization: `Bearer ${jwt}`
+                }
+            }).then(response => response.json())
+
+            if (req.session) {
+                req.session.formbarId = me?.data?.id || 0
+                req.session.JWT = jwt
+                if (ADMIN_IDS.includes(req.session.formbarId)) req.session.isAdmin = true
+            }
+
+            return next()
+        } catch {
+            res.setHeader('Set-Cookie', 'formbar_jwt=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0')
+        }
+    }
+
+    else if (req.query.token) {
+        const queryToken = String(req.query.token)
+
+        if (req.session) {
+            req.session.JWT = queryToken
+        }
+
+        res.setHeader('Set-Cookie', `formbar_jwt=${encodeURIComponent(queryToken)}; Path=/; HttpOnly; SameSite=Lax`)
+        return next()
+    }
+}
+
 // How many matches a player can play with one purchase
 const PLAY_PURCHASE_COUNT = 3
 
