@@ -15,14 +15,14 @@ function sendInput() {
 }
 
 document.addEventListener('keydown', (e) => {
-    if (keys[e.key]) return
-    keys[e.key] = true
+    if (keys[e.key.toLowerCase()]) return
+    keys[e.key.toLowerCase()] = true
     sendInput()
 })
 
 document.addEventListener('keyup', (e) => {
-    if (!keys[e.key]) return
-    keys[e.key] = false
+    if (!keys[e.key.toLowerCase()]) return
+    keys[e.key.toLowerCase()] = false
     sendInput()
 })
 

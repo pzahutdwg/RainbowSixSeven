@@ -113,6 +113,7 @@ export default class Gun {
 
     beginReload(continueShotgunReload = false) {
         if (this.reloading || (this.bulletsInMag >= this.magSize && !this.bulletInChamber)) return
+        if (this.racking) return
 
         this.reloading = true
         if (!continueShotgunReload && this.type !== 'Shotgun') {
@@ -123,6 +124,7 @@ export default class Gun {
             this.reloading = false
             if (this.type === 'Shotgun') {
                 this.bulletsInMag++
+                if (!this.bulletInChamber) this.beginRack(true)
                 if (this.bulletsInMag < this.magSize || (this.bulletInChamber && (this.bulletsInMag < this.magSize + 1))) {
                     this.beginReload(true)
                     return
@@ -140,7 +142,7 @@ export default class Gun {
         this.reloading = false
     }
 
-    beginRack() {
+    beginRack(continueAfter: boolean = false) {
         if (this.racking) return
 
         this.racking = true
@@ -149,6 +151,8 @@ export default class Gun {
             this.racking = false
             if (this.bulletInChamber) this.bulletsInMag
             this.bulletInChamber = true
+
+            if (continueAfter) this.beginReload(true)
         }, this.rackTime)
     }
 
