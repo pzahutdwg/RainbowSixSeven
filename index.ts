@@ -52,6 +52,7 @@ const PLAY_PURCHASE_COUNT = 3
 
 async function pay(amount: number, pin: number, user: Player) {
     if (!OAUTH_ENABLED) return
+    if (!POOL_ID) return
 
     FBSocket.emit('transferDigipogs', {
         from: user.id,
