@@ -19,7 +19,7 @@ import Drone from "./drone.js"
 import NitroCell from "./nitroCell.js"
 import Z8Projectile from "./z8Projectile.js"
 import BarbedWire from "./barbedWire.js"
-import GrizmotObject from "./grizmotObject.js"
+import GrzmotObject from "./grzmotObject.js"
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -315,7 +315,7 @@ export default class Player {
 
         if (this.keys.g && !this.dead) {
             if (!this.gKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
-                new GrizmotObject(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                new GrzmotObject(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
             }
             this.gKeyDown = true
         } else {

@@ -2,7 +2,7 @@ import EffectRadius from "./effectRadius.js"
 import Match from "./match.js";
 import PhysicsObject from "./physicsObject.js";
 
-export default class GrizmotArea extends EffectRadius {
+export default class GrzmotArea extends EffectRadius {
     object: PhysicsObject
     constructor(x: number, y: number, z: number, match: Match, object: PhysicsObject) {
         super(x, y, z, 300, match)

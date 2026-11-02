@@ -1,10 +1,10 @@
-import GrizmotArea from "./grizmotArea.js";
+import GrzmotArea from "./grzmotArea.js";
 import Match from "./match.js";
 import PhysicsObject from "./physicsObject.js";
 
-export default class GrizmotObject extends PhysicsObject {
+export default class GrzmotObject extends PhysicsObject {
     deployed: boolean = false
-    type: string = 'grizmot'
+    type: string = 'grzmot'
 
     constructor(x: number, y: number, floor: number, direction: number, startVelocity: number, match: Match) {
         super(x, y, floor, direction, startVelocity, match)
@@ -16,7 +16,7 @@ export default class GrizmotObject extends PhysicsObject {
         if (!this.hasImpacted) super.update()
 
         else if (!this.deployed) {
-            new GrizmotArea(this.x, this.y, this.floor, this.match, this)
+            new GrzmotArea(this.x, this.y, this.floor, this.match, this)
             this.deployed = true
         }
     }
