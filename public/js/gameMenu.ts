@@ -228,7 +228,7 @@ function showOperatorsScreen() {
 
         const name = document.createElement('p')
         name.classList.add('tool-name')
-        name.innerText = gadget.name.toUpperCase()
+        name.innerText = gadget.gadget.name.toUpperCase()
 
         el.appendChild(type)
         el.appendChild(name)
@@ -332,7 +332,7 @@ function showLoadoutScreen() {
     const gadget = op.gadgets[selectedGadget]
     if (!gadget) return
 
-    gadgetName.innerText = gadget.name
+    gadgetName.innerText = gadget.gadget.name
 
     primaryDamage.innerText = String(op.primaries[selectedPrimary]!.closeDamage)
     primaryFireRate.innerText = String(op.primaries[selectedPrimary]!.fullAuto ? op.primaries[selectedPrimary]!.fireRate + ' RPM' : 'SINGLE SHOT')
@@ -352,7 +352,7 @@ confirmLoadoutBtn.addEventListener('click', () => {
     let op = getOpInfo(selectedOp)!
     socket.emit('choosePrimary', op.primaries[selectedPrimary]?.name)
     socket.emit('chooseSecondary', op.secondaries[selectedSecondary]?.name)
-    socket.emit('chooseGadget', op.gadgets[selectedGadget]?.name)
+    socket.emit('chooseGadget', op.gadgets[selectedGadget]?.gadget.name)
     showReadyScreen()
 })
 

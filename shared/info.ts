@@ -25,7 +25,7 @@ export interface OperatorInfo {
     utility: UtilityInfo
     primaries: GunInfo[]
     secondaries: GunInfo[]
-    gadgets: GadgetInfo[]
+    gadgets: { gadget: GadgetInfo, amount: number }[]
 }
 
 export interface GunInfo {
@@ -47,6 +47,7 @@ export interface GunInfo {
 export interface UtilityInfo {
     name: string
     description: string
+    amount: number
 }
 
 export interface GadgetInfo {
@@ -164,6 +165,22 @@ const smg11_info: GunInfo = {
     emptyReloadTime: 3
 }
 
+const scorpionEvo_info: GunInfo = {
+    name: 'Scorpion EVO 3 A1',
+    closeDamage: 23,
+    farDamage: 13,
+    maximumEffectiveRange: 28,
+    destruction: 'Low',
+    spread: 15,
+    fireRate: 1080,
+    type: 'Submachine Gun',
+    magSize: 40,
+    fullAuto: true,
+    bulletCount: 1,
+    reloadTime: 2.1,
+    emptyReloadTime: 3
+}
+
 /*
 ::::::::: ::::::::::: :::::::: ::::::::::: ::::::::  :::        ::::::::
 :+:    :+:    :+:    :+:    :+:    :+:    :+:    :+: :+:       :+:    :+:
@@ -276,11 +293,21 @@ const blowUpGirl_info: OperatorInfo = {
     health: 1,
     utility: {
         name: 'M120 CREM',
-        description: 'Fires an explosive Breach Round that burrows into a surface and automatically detonates.'
+        description: 'Fires an explosive Breach Round that burrows into a surface and automatically detonates.',
+        amount: 1
     },
     primaries: [g36c_info, r4c_info],
     secondaries: [fiveSeven_info, m45Meusoc_info],
-    gadgets: [claymore_info, breachCharge_info]
+    gadgets: [
+        {
+            gadget: claymore_info,
+            amount: 2
+        },
+        {
+            gadget: breachCharge_info,
+            amount: 2
+        }
+    ]
 }
 
 const smoker_info: OperatorInfo = {
@@ -293,11 +320,48 @@ const smoker_info: OperatorInfo = {
     health: 2,
     utility: {
         name: 'Compound Z8',
-        description: 'Sets remote detonated toxic gas charges.'
+        description: 'Sets remote detonated toxic gas charges.',
+        amount: 3
     },
     primaries: [m500_info, fmg9_info],
     secondaries: [p226_info, smg11_info],
-    gadgets: [barbedWire_info, proximityAlarm_info, deployableShield_info]
+    gadgets: [
+        {
+            gadget: barbedWire_info,
+            amount: 2
+        },
+        {
+            gadget: proximityAlarm_info,
+            amount: 3
+        }
+    ]
+}
+
+const keller_info: OperatorInfo = {
+    name: 'Kellers Mom',
+    side: 'Defense',
+    origin: 'Nighthaven',
+    specialties: ['Area Denial'],
+    difficulty: 2,
+    speed: 3,
+    health: 1,
+    utility: {
+        name: 'Grzmot Mine',
+        description: 'Concussion proximity mines that can be anchored on surfaces, impairing hearing and causing a dizzying effect.',
+        amount: 3
+    },
+    primaries: [m500_info, fmg9_info],
+    secondaries: [p226_info, smg11_info],
+    gadgets: [
+        {
+            gadget: barbedWire_info,
+            amount: 2
+        },
+        {
+            gadget: proximityAlarm_info,
+            amount: 3
+        }
+    ]
 }
 
 //! Available Operators
