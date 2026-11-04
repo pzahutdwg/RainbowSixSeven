@@ -341,7 +341,7 @@ const keller_info: OperatorInfo = {
     name: 'Kellers Mom',
     side: 'Defense',
     origin: 'Nighthaven',
-    specialties: ['Area Denial'],
+    specialties: ['Crowd Control', 'Entry Denial'],
     difficulty: 2,
     speed: 3,
     health: 1,
