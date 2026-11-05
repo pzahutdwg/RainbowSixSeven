@@ -46,9 +46,10 @@ export default class Drone extends PhysicsObject {
     remove() {
         if (this.owner.activeCam === this.camId) {
             this.owner.activeCam = null
-            this.owner.ownedCams.splice(this.owner.ownedCams.indexOf(this), 1)
-            this.owner.match!.cameras.splice(this.owner.match!.cameras.indexOf(this), 1)
         }
+
+        this.owner.ownedCams.splice(this.owner.ownedCams.indexOf(this), 1)
+        this.owner.match!.cameras.splice(this.owner.match!.cameras.indexOf(this), 1)
 
         super.remove()
     }

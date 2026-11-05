@@ -123,6 +123,22 @@ const m500_info: GunInfo = {
     emptyReloadTime: 1
 }
 
+const fo12_info: GunInfo = {
+    name: 'FO-12',
+    closeDamage: 22,
+    farDamage: 9,
+    maximumEffectiveRange: 12,
+    destruction: 'High',
+    spread: 45,
+    fireRate: 400,
+    type: 'Mag-fed Shotgun',
+    magSize: 10,
+    fullAuto: false,
+    bulletCount: 8,
+    reloadTime: 2.34,
+    emptyReloadTime: 3.293
+}
+
 /*
  ::::::::  ::::    ::::   ::::::::   ::::::::
 :+:    :+: +:+:+: :+:+:+ :+:    :+: :+:    :+:
@@ -239,6 +255,22 @@ const p226_info: GunInfo = {
     emptyReloadTime: 2.1
 }
 
+const rg15_info: GunInfo = {
+    name: 'RG15',
+    closeDamage: 38,
+    farDamage: 22,
+    maximumEffectiveRange: 22,
+    destruction: 'Low',
+    spread: 10,
+    fireRate: 550,
+    type: 'Handgun',
+    magSize: 15,
+    fullAuto: false,
+    bulletCount: 1,
+    reloadTime: 1.9,
+    emptyReloadTime: 2.4
+}
+
 /*
  ::::::::      :::     :::::::::   ::::::::  :::::::::: ::::::::::: ::::::::
 :+:    :+:   :+: :+:   :+:    :+: :+:    :+: :+:            :+:    :+:    :+:
@@ -272,6 +304,11 @@ const proximityAlarm_info: GadgetInfo = {
 const deployableShield_info: GadgetInfo = {
     name: 'Deployable Shield',
     description: 'Deployable crouch-height cover that blocks all weapon damage.'
+}
+
+const impactGrenade_info: GadgetInfo = {
+    name: 'Impact Grenade',
+    description: 'Grenade that explodes on impact.'
 }
 /*
  ::::::::  :::::::::   ::::::::
@@ -342,7 +379,7 @@ const keller_info: OperatorInfo = {
     side: 'Defense',
     origin: 'Nighthaven',
     specialties: ['Crowd Control', 'Entry Denial'],
-    difficulty: 2,
+    difficulty: 1,
     speed: 3,
     health: 1,
     utility: {
@@ -350,16 +387,20 @@ const keller_info: OperatorInfo = {
         description: 'Concussion proximity mines that can be anchored on surfaces, impairing hearing and causing a dizzying effect.',
         amount: 3
     },
-    primaries: [m500_info, fmg9_info],
-    secondaries: [p226_info, smg11_info],
+    primaries: [scorpionEvo_info, fo12_info],
+    secondaries: [rg15_info],
     gadgets: [
         {
             gadget: barbedWire_info,
             amount: 2
         },
         {
-            gadget: proximityAlarm_info,
-            amount: 3
+            gadget: deployableShield_info,
+            amount: 1
+        },
+        {
+            gadget: impactGrenade_info,
+            amount: 2
         }
     ]
 }
@@ -367,5 +408,6 @@ const keller_info: OperatorInfo = {
 //! Available Operators
 export const availableOperators: OperatorInfo[] = [
     blowUpGirl_info,
-    smoker_info
+    smoker_info,
+    keller_info
 ]
