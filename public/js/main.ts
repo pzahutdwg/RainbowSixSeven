@@ -316,11 +316,11 @@ function main() {
             if (object.type === 'shell') {
                 ctx.fillStyle = 'yellow'
                 ctx.strokeStyle = 'black'
-                drawShell(object.x, object.y, object.rotation, 5 + object.z / 4, 20 + object.z / 4)
+                drawShell(object.x, object.y, object.rotation, 2 + object.z / 4, 10 + object.z / 4)
             } else if (object.type === 'shotgun shell') {
                 ctx.fillStyle = 'red'
                 ctx.strokeStyle = 'black'
-                drawShell(object.x, object.y, object.rotation, 10 + object.z / 4, 20 + object.z / 4)
+                drawShell(object.x, object.y, object.rotation, 5 + object.z / 4, 10 + object.z / 4)
             } else {
                 let image = physicsImages[object.type]!
                 const width = image.width * MainCamera.scale
