@@ -6,7 +6,7 @@ export class Operator {
     info: OperatorInfo
     name: string
     primary: Gun
-    gadget: any = null
+    gadget: any
     secondary: Gun
     health: number
     maxHealth: number
@@ -16,6 +16,7 @@ export class Operator {
         this.name = info.name
         this.primary = new Gun(info.primaries[0]!)
         this.secondary = new Gun(info.secondaries[0]!)
+        this.gadget = info.gadgets[0]?.gadget ?? { name: '', description: '' }
 
         let health = 100
         if (info.health == 2) { health = 110 }
@@ -46,7 +47,9 @@ export class Operator {
     }
 
     chooseGadget(gadget: string | null) {
-        return
+        if (this.info.gadgets.some(g => g.gadget.name === gadget)) {
+            this.gadget = this.info.gadgets.find(g => g.gadget.name === gadget)!.gadget
+        }
     }
 }
 

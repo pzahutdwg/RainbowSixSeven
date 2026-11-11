@@ -7,6 +7,7 @@ export default class FlashBang extends PhysicsObject {
     maxRange: number = 1000
 
     type: string = 'flash'
+    name = 'Flashbang'
 
     detonateTimeout: NodeJS.Timeout
 

@@ -13,6 +13,7 @@ export default class Drone extends PhysicsObject {
     rotationSpeed: number = 0
 
     type: string = 'drone'
+    name = 'Drone'
     destructible: boolean = true
 
     constructor(x: number, y: number, floor: number, direction: number, startVelocity: number, match: Match, owner: Player, camId: number) {

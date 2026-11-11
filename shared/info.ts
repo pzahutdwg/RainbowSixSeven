@@ -301,10 +301,10 @@ const proximityAlarm_info: GadgetInfo = {
     description: 'Emits an alarm once an enemy enters its 3 meter radius, alerting Defenders to their general location.'
 }
 
-const deployableShield_info: GadgetInfo = {
-    name: 'Deployable Shield',
-    description: 'Deployable crouch-height cover that blocks all weapon damage.'
-}
+// const deployableShield_info: GadgetInfo = {
+//     name: 'Deployable Shield',
+//     description: 'Deployable crouch-height cover that blocks all weapon damage.'
+// }
 
 const impactGrenade_info: GadgetInfo = {
     name: 'Impact Grenade',
@@ -394,10 +394,10 @@ const keller_info: OperatorInfo = {
             gadget: barbedWire_info,
             amount: 2
         },
-        {
-            gadget: deployableShield_info,
-            amount: 1
-        },
+        // {
+        //     gadget: deployableShield_info,
+        //     amount: 1
+        // },
         {
             gadget: impactGrenade_info,
             amount: 2

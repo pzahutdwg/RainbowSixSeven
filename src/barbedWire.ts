@@ -7,6 +7,8 @@ export default class BarbedWire extends EffectRadius {
     maxSpeed: number = 20
     radius: number = 100
 
+    name = 'Barbed Wire'
+
     constructor(x: number, y: number, z: number, match: Match) {
         super(x, y, z, 150, match)
     }

@@ -12,6 +12,7 @@ export default class NitroCell extends Grenade {
 
     destructible: boolean = true
     type: string = 'nitro'
+    name = 'Nitro Cell'
 
     constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match, owner: Player, activateKey: string) {
         super(x, y, z, floor, direction, startVelocity, match)

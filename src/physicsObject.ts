@@ -9,6 +9,7 @@ export default class PhysicsObject {
     z: number = 5
 
     type: string = 'any'
+    name: string = 'basic'
 
     destructible: boolean = false
     disabled: boolean = false

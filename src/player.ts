@@ -4,22 +4,21 @@ import { findMatch } from "./match.js"
 import Match from "./match.js"
 import Config from "./config.js"
 import Gun from "./gun.js"
-import SerializedGun from "../shared/serializedGun.js"
 import { assignOperatorByName, Operator } from "./operator.js"
 import SerializedPlayer from "../shared/serializedPlayer.js"
 import PlayerInfo from "../shared/playerInfo.js"
 import Map from "./map.js"
-import Grenade from "./grenade.js"
 import saveMap from "./saveMap.js"
 import path from "path"
 import fs from 'fs';
-import ImpactGrenade from "./impactGrenade.js"
-import FlashBang from "./flashbang.js"
 import Drone from "./drone.js"
-import NitroCell from "./nitroCell.js"
-import Z8Projectile from "./z8Projectile.js"
-import BarbedWire from "./barbedWire.js"
 import GrzmotObject from "./grzmotObject.js"
+import Grenade from "./grenade.js"
+import BarbedWire from "./barbedWire.js"
+import FlashBang from "./flashbang.js"
+import NitroCell from "./nitroCell.js"
+import ImpactGrenade from "./impactGrenade.js"
+import Z8Projectile from "./z8Projectile.js"
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -66,6 +65,7 @@ export default class Player {
 
     leftMouseDown: boolean = false
     leftMouseReset: boolean = true
+    middleMouseDown: boolean = false
 
     primary: Gun | null = null
     secondary: Gun | null = null
@@ -87,6 +87,7 @@ export default class Player {
     hasDefuser: boolean = false
     vKeyDown: boolean = false
     gKeyDown: boolean = false
+    specialUtilityKeyDown: boolean = false
     fiveKeyDown: boolean = false
     canDefuse: boolean = false
 
@@ -170,16 +171,28 @@ export default class Player {
         })
 
         this.socket.on('mousedown', (data) => {
-            if (!(data.button == 0)) return
-            this.leftMouseDown = true
-            this.aimDir = data.direction
+            if (data.button == 0) {
+                this.leftMouseDown = true
+                this.aimDir = data.direction
+            }
+
+            if (data.button == 1) {
+                this.middleMouseDown = true
+                this.aimDir = data.direction
+            }
         })
 
         this.socket.on('mouseup', (data) => {
-            if (!(data.button == 0)) return
-            this.leftMouseDown = false
-            this.aimDir = data.direction
-            this.leftMouseReset = true
+            if (data.button == 0) {
+                this.leftMouseDown = false
+                this.aimDir = data.direction
+                this.leftMouseReset = true
+            }
+
+            if (data.button == 1) {
+                this.middleMouseDown = false
+                this.aimDir = data.direction
+            }
         })
 
         this.socket.on('noReceive', () => this.receivedMap = false)
@@ -316,11 +329,54 @@ export default class Player {
 
         if (this.keys.g && !this.dead) {
             if (!this.gKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
-                new GrzmotObject(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                switch (this.operator!.gadget.name) {
+                    case 'Flashbang':
+                        new FlashBang(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                        break
+                    case 'Barbed Wire':
+                        new BarbedWire(this.x, this.y, this.z, this.match)
+                        break
+                    case 'Impact Grenade':
+                        new ImpactGrenade(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                        break
+                    case 'Grzmot Mine':
+                        new GrzmotObject(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                        break
+                    case 'Compound Z8':
+                        new Z8Projectile(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')
+                        break
+                    case 'Nitro Cell':
+                        new NitroCell(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')
+                        break
+                    case 'Claymore':
+                    case 'Breach Charge':
+                    case 'Proximity Alarm':
+                        break
+                    default:
+                        break
+                }
             }
             this.gKeyDown = true
         } else {
             this.gKeyDown = false
+        }
+
+        if (this.middleMouseDown && !this.dead) {
+            if (!this.specialUtilityKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
+                switch (this.operator?.info.utility.name) {
+                    case 'Compound Z8':
+                        new Z8Projectile(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')
+                        break
+                    case 'Grzmot Mine':
+                        new GrzmotObject(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                        break
+                    default:
+                        break
+                }
+            }
+            this.specialUtilityKeyDown = true
+        } else {
+            this.specialUtilityKeyDown = false
         }
 
         if (this.match) {

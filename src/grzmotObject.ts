@@ -6,6 +6,8 @@ export default class GrzmotObject extends PhysicsObject {
     deployed: boolean = false
     type: string = 'grzmot'
 
+    name = 'Grzmot Mine'
+
     constructor(x: number, y: number, floor: number, direction: number, startVelocity: number, match: Match) {
         super(x, y, floor, direction, startVelocity, match)
 

@@ -11,6 +11,8 @@ export default class Grenade extends PhysicsObject {
 
     detonateTimeout: NodeJS.Timeout
 
+    name = 'Grenade'
+
     constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match) {
         super(x, y, floor, direction, startVelocity, match)
 
