@@ -1,6 +1,6 @@
 
 import 'dotenv/config';
-import express, { NextFunction, Request, Response } from 'express';
+import express, { Request, Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
@@ -19,21 +19,12 @@ const publicDir = path.join(__dirname, 'public')
 const app = express();
 
 const PORT = process.env.PORT || 3000;
+const ADMIN_IDS = process.env.ADMIN_IDS?.split(',') || []
 const FORMBAR_OAUTH = process.env.FORMBAR_OAUTH || 'https://formbar.yorktechapps.com/oauth'
-const formbarApiUrl = new URL(process.env.FORMBAR_API || 'https://formbar.yorktechapps.com/api')
-if (formbarApiUrl.protocol === 'http:' && !['localhost', '127.0.0.1', '::1'].includes(formbarApiUrl.hostname)) {
-    formbarApiUrl.protocol = 'https:'
-}
-const formbarApiPath = formbarApiUrl.pathname.replace(/\/+$/, '')
-const FORMBAR_API = `${formbarApiUrl.origin}${formbarApiPath}`
-const FORMBAR_USER_API = `${FORMBAR_API}${formbarApiPath.endsWith('/api') ? '' : '/api'}/v1/user/me`
-const thisUrl = new URL(process.env.THIS_URL || `http://localhost:${PORT}`)
-if (['localhost', '127.0.0.1', '::1'].includes(thisUrl.hostname) && !thisUrl.port) {
-    thisUrl.port = String(PORT)
-}
-const THIS_URL = thisUrl.toString().replace(/\/+$/, '')
+const FORMBAR_API = process.env.FORMBAR_API || 'https://formbar.yorktechapps.com/api'
+const THIS_URL = process.env.THIS_URL || 'http://localhost:3000'
 const FORMBAR_API_KEY = process.env.FORMBAR_API_KEY || ''
-const OAUTH_ENABLED = process.env.OAUTH_ENABLED?.toLowerCase() !== 'false'
+const OAUTH_ENABLED = process.env.OAUTH_ENABLED || false
 const POOL_ID = process.env.POOL_ID || null
 
 const MAPMAKER_PIN = process.env.MAPMAKER_PIN?.trim() ?? ''
@@ -52,111 +43,46 @@ const FBSocket = createSocket(FORMBAR_API, {
 app.set('views', path.join(publicDir, 'views'))
 app.set('view engine', 'ejs')
 app.use(express.urlencoded({ extended: false }))
-app.use((req, res, next) => {
-    const startedAt = Date.now()
-    console.log(`[http] ${req.method} ${req.path}`)
-    res.on('finish', () => {
-        console.log(`[http] ${req.method} ${req.path} -> ${res.statusCode} (${Date.now() - startedAt}ms)`)
-    })
-    next()
-})
+app.use(express.static(publicDir))
 
 app.locals.oauthEnabled = OAUTH_ENABLED
 
-type FormbarUser = {
-    id: string | number
-}
+async function isLoggedIn(req: any, res: any, next: any) {
+    const jwtFromSession = req.session?.JWT
+    const jwtFromCookie = getCookieValue(req.headers?.cookie, 'formbar_jwt')
+    const jwt = jwtFromSession ?? jwtFromCookie
 
-async function getFormbarUser(token: string): Promise<FormbarUser | null> {
-    console.log(`[formbar] Validating token at ${FORMBAR_USER_API}`)
-    const response = await fetch(FORMBAR_USER_API, {
-        headers: {
-            Authorization: `Bearer ${token}`
+    if (jwt) {
+        try {
+            const me = await fetch(`${FORMBAR_API}/me`, {
+                headers: {
+                    Authorization: `Bearer ${jwt}`
+                }
+            }).then(response => response.json())
+
+            if (req.session) {
+                req.session.formbarId = me?.data?.id || 0
+                req.session.JWT = jwt
+                if (ADMIN_IDS.includes(req.session.formbarId)) req.session.isAdmin = true
+            }
+
+            return next()
+        } catch {
+            res.setHeader('Set-Cookie', 'formbar_jwt=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0')
         }
-    })
-
-    console.log(`[formbar] Token validation returned HTTP ${response.status}`)
-    if (response.status === 401 || response.status === 403) return null
-    if (!response.ok) {
-        throw new Error(`Formbar token validation failed with status ${response.status}`)
     }
 
-    const result = await response.json() as { data?: { id?: unknown } }
-    if (typeof result.data?.id !== 'string' && typeof result.data?.id !== 'number') {
-        throw new Error('Formbar token validation returned an invalid user response')
-    }
+    else if (req.query.token) {
+        const queryToken = String(req.query.token)
 
-    return { id: result.data.id }
-}
-
-function formbarLoginUrl() {
-    const loginUrl = new URL(FORMBAR_OAUTH)
-    loginUrl.searchParams.set('redirectURL', `${THIS_URL}/login/callback`)
-    return loginUrl.toString()
-}
-
-function setFormbarCookie(res: Response, token: string) {
-    const secure = new URL(THIS_URL).protocol === 'https:' ? '; Secure' : ''
-    res.setHeader('Set-Cookie', `formbar_jwt=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax${secure}`)
-}
-
-function clearFormbarCookie(res: Response) {
-    const secure = new URL(THIS_URL).protocol === 'https:' ? '; Secure' : ''
-    res.setHeader('Set-Cookie', `formbar_jwt=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`)
-}
-
-app.get('/login/callback', async (req, res, next) => {
-    const token = typeof req.query.token === 'string' ? req.query.token : null
-    console.log(`[oauth] Callback received; token present: ${Boolean(token)}`)
-    if (!token) return res.status(400).send('Missing Formbar token')
-
-    try {
-        const user = await getFormbarUser(token)
-        if (!user) return res.status(401).send('Invalid Formbar token')
-
-        console.log(`Formbar login successful for user ${user.id}`)
-        setFormbarCookie(res, token)
-        return res.redirect('/')
-    } catch (error) {
-        console.error('[oauth] Callback token validation failed:', error)
-        return next(error)
-    }
-})
-
-async function requireFormbarLogin(req: Request, res: Response, next: NextFunction) {
-    const token = getCookieValue(req.headers.cookie, 'formbar_jwt')
-    if (!token) {
-        const loginUrl = formbarLoginUrl()
-        console.log(`[oauth] No Formbar cookie for ${req.method} ${req.path}; redirecting to ${loginUrl}`)
-        return res.redirect(loginUrl)
-    }
-
-    try {
-        const user = await getFormbarUser(token)
-        if (!user) {
-            const loginUrl = formbarLoginUrl()
-            console.log(`[oauth] Formbar rejected cookie for ${req.method} ${req.path}; redirecting to ${loginUrl}`)
-            clearFormbarCookie(res)
-            return res.redirect(loginUrl)
+        if (req.session) {
+            req.session.JWT = queryToken
         }
 
-        console.log(`[oauth] Authenticated Formbar user ${user.id} for ${req.method} ${req.path}`)
-        res.locals.formbarUser = user
+        res.setHeader('Set-Cookie', `formbar_jwt=${encodeURIComponent(queryToken)}; Path=/; HttpOnly; SameSite=Lax`)
         return next()
-    } catch (error) {
-        console.error(`[oauth] Authentication failed for ${req.method} ${req.path}:`, error)
-        return next(error)
     }
 }
-
-if (OAUTH_ENABLED) {
-    console.log(`[oauth] Enabled; OAuth URL: ${FORMBAR_OAUTH}; callback URL: ${THIS_URL}/login/callback`)
-    console.log(`[formbar] API URL: ${FORMBAR_USER_API}`)
-    app.use(requireFormbarLogin)
-} else {
-    console.log('[oauth] Disabled by OAUTH_ENABLED')
-}
-app.use(express.static(publicDir))
 
 // How many matches a player can play with one purchase
 const PLAY_PURCHASE_COUNT = 3
@@ -313,21 +239,6 @@ app.post('/mapMaker/login', (req, res) => {
 app.post('/mapMaker/logout', (req, res) => {
     res.setHeader('Set-Cookie', 'mapmaker_pin=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0')
     return res.redirect('/')
-})
-
-io.use(async (socket, next) => {
-    const token = getCookieValue(socket.handshake.headers.cookie, 'formbar_jwt')
-    if (!token) return next(new Error('Formbar login required'))
-
-    try {
-        const user = await getFormbarUser(token)
-        if (!user) return next(new Error('Invalid Formbar token'))
-
-        socket.data.formbarUser = user
-        return next()
-    } catch (error) {
-        return next(error instanceof Error ? error : new Error(String(error)))
-    }
 })
 
 export let players: Player[] = []
