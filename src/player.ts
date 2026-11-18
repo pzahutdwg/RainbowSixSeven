@@ -60,6 +60,9 @@ export default class Player {
     mouseX: number = 0
     mouseY: number = 0
 
+    utilCount: number = 0
+    gadgetCount: number = 0
+
     kills: number = 0
     deaths: number = 0
 
@@ -329,31 +332,35 @@ export default class Player {
 
         if (this.keys.g && !this.dead) {
             if (!this.gKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
-                switch (this.operator!.gadget.name) {
-                    case 'Flashbang':
-                        new FlashBang(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
-                        break
-                    case 'Barbed Wire':
-                        new BarbedWire(this.x, this.y, this.z, this.match)
-                        break
-                    case 'Impact Grenade':
-                        new ImpactGrenade(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
-                        break
-                    case 'Grzmot Mine':
-                        new GrzmotObject(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
-                        break
-                    case 'Compound Z8':
-                        new Z8Projectile(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')
-                        break
-                    case 'Nitro Cell':
-                        new NitroCell(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')
-                        break
-                    case 'Claymore':
-                    case 'Breach Charge':
-                    case 'Proximity Alarm':
-                        break
-                    default:
-                        break
+                if (this.gadgetCount > 0) {
+                    switch (this.operator!.gadget.name) {
+                        case 'Flashbang':
+                            new FlashBang(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                            break
+                        case 'Barbed Wire':
+                            new BarbedWire(this.x, this.y, this.z, this.match)
+                            break
+                        case 'Impact Grenade':
+                            new ImpactGrenade(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                            break
+                        case 'Grzmot Mine':
+                            new GrzmotObject(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                            break
+                        case 'Compound Z8':
+                            new Z8Projectile(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')
+                            break
+                        case 'Nitro Cell':
+                            new NitroCell(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')
+                            break
+                        case 'Claymore':
+                        case 'Breach Charge':
+                        case 'Proximity Alarm':
+                            break
+                        default:
+                            break
+                    }
+
+                    this.gadgetCount--
                 }
             }
             this.gKeyDown = true
@@ -363,15 +370,18 @@ export default class Player {
 
         if (this.middleMouseDown && !this.dead) {
             if (!this.specialUtilityKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
-                switch (this.operator?.info.utility.name) {
-                    case 'Compound Z8':
-                        new Z8Projectile(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')
-                        break
-                    case 'Grzmot Mine':
-                        new GrzmotObject(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
-                        break
-                    default:
-                        break
+                if (this.utilCount > 0) {
+                    switch (this.operator?.info.utility.name) {
+                        case 'Compound Z8':
+                            new Z8Projectile(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')
+                            break
+                        case 'Grzmot Mine':
+                            new GrzmotObject(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                            break
+                        default:
+                            break
+                    }
+                    this.utilCount--
                 }
             }
             this.specialUtilityKeyDown = true

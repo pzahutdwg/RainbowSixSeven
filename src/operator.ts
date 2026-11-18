@@ -10,6 +10,8 @@ export class Operator {
     secondary: Gun
     health: number
     maxHealth: number
+    gadgetCount: number
+    utilCount: number
 
     constructor(info: OperatorInfo) { //! Add gadgets and stuff later
         this.info = info
@@ -17,6 +19,8 @@ export class Operator {
         this.primary = new Gun(info.primaries[0]!)
         this.secondary = new Gun(info.secondaries[0]!)
         this.gadget = info.gadgets[0]?.gadget ?? { name: '', description: '' }
+        this.gadgetCount = info.gadgets[0]?.amount || 0
+        this.utilCount = info.utility.amount
 
         let health = 100
         if (info.health == 2) { health = 110 }
@@ -49,6 +53,7 @@ export class Operator {
     chooseGadget(gadget: string | null) {
         if (this.info.gadgets.some(g => g.gadget.name === gadget)) {
             this.gadget = this.info.gadgets.find(g => g.gadget.name === gadget)!.gadget
+            this
         }
     }
 }

@@ -592,6 +592,8 @@ export default class Match {
             p.operator.choosePrimary(p.preferredPrimary)
             p.operator.chooseSecondary(p.preferredSecondary)
             p.operator.chooseGadget(p.preferredGadget)
+            p.gadgetCount = p.operator.gadgetCount
+            p.utilCount = p.operator.utilCount
             p.operator.setProperties(p)
             p.selectedWeapon = p.primary
             p.primary?.beginRack()

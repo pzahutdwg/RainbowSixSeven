@@ -52,14 +52,6 @@ const FBSocket = createSocket(FORMBAR_API, {
 app.set('views', path.join(publicDir, 'views'))
 app.set('view engine', 'ejs')
 app.use(express.urlencoded({ extended: false }))
-app.use((req, res, next) => {
-    const startedAt = Date.now()
-    console.log(`[http] ${req.method} ${req.path}`)
-    res.on('finish', () => {
-        console.log(`[http] ${req.method} ${req.path} -> ${res.statusCode} (${Date.now() - startedAt}ms)`)
-    })
-    next()
-})
 
 app.locals.oauthEnabled = OAUTH_ENABLED
 
@@ -315,20 +307,22 @@ app.post('/mapMaker/logout', (req, res) => {
     return res.redirect('/')
 })
 
-io.use(async (socket, next) => {
-    const token = getCookieValue(socket.handshake.headers.cookie, 'formbar_jwt')
-    if (!token) return next(new Error('Formbar login required'))
+if (OAUTH_ENABLED) {
+    io.use(async (socket, next) => {
+        const token = getCookieValue(socket.handshake.headers.cookie, 'formbar_jwt')
+        if (!token) return next(new Error('Formbar login required'))
 
-    try {
-        const user = await getFormbarUser(token)
-        if (!user) return next(new Error('Invalid Formbar token'))
+        try {
+            const user = await getFormbarUser(token)
+            if (!user) return next(new Error('Invalid Formbar token'))
 
-        socket.data.formbarUser = user
-        return next()
-    } catch (error) {
-        return next(error instanceof Error ? error : new Error(String(error)))
-    }
-})
+            socket.data.formbarUser = user
+            return next()
+        } catch (error) {
+            return next(error instanceof Error ? error : new Error(String(error)))
+        }
+    })
+}
 
 export let players: Player[] = []
 export let matches: Match[] = []
