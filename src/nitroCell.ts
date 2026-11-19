@@ -18,6 +18,7 @@ export default class NitroCell extends Grenade {
         super(x, y, z, floor, direction, startVelocity, match)
 
         this.owner = owner
+        this.owner.canDetonateGadget = true
         this.activateKey = activateKey
 
         clearTimeout(this.detonateTimeout)
@@ -26,6 +27,9 @@ export default class NitroCell extends Grenade {
     update() {
         if (!this.hasImpacted) super.update()
 
-        if (this.owner.keys[this.activateKey]) this.detonate()
+        if (this.owner.keys[this.activateKey]) {
+            this.detonate()
+            this.owner.canDetonateGadget = false
+        }
     }
 }

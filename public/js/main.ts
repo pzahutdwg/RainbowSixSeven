@@ -41,6 +41,10 @@ export const mouse = new Mouse(document)
 
 socket.emit('noReceive')
 
+document.addEventListener('wheel', (event) => {
+    if (event.ctrlKey) event.preventDefault()
+}, { passive: false })
+
 socket.on('gameState', (state: GameState) => {
 
     if (state.winner && !alerted) {

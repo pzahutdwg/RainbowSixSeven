@@ -70,6 +70,9 @@ export default class Player {
     leftMouseReset: boolean = true
     middleMouseDown: boolean = false
 
+    canDetonateUtil: boolean = false
+    canDetonateGadget: boolean = false
+
     primary: Gun | null = null
     secondary: Gun | null = null
     selectedWeapon: Gun | null = null
@@ -332,7 +335,7 @@ export default class Player {
 
         if (this.keys.g && !this.dead) {
             if (!this.gKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
-                if (this.gadgetCount > 0) {
+                if (this.gadgetCount > 0 && !this.canDetonateGadget) {
                     switch (this.operator!.gadget.name) {
                         case 'Flashbang':
                             new FlashBang(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
@@ -342,12 +345,6 @@ export default class Player {
                             break
                         case 'Impact Grenade':
                             new ImpactGrenade(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
-                            break
-                        case 'Grzmot Mine':
-                            new GrzmotObject(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
-                            break
-                        case 'Compound Z8':
-                            new Z8Projectile(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')
                             break
                         case 'Nitro Cell':
                             new NitroCell(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')
@@ -370,7 +367,7 @@ export default class Player {
 
         if (this.middleMouseDown && !this.dead) {
             if (!this.specialUtilityKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
-                if (this.utilCount > 0) {
+                if (this.utilCount > 0 && !this.canDetonateUtil) {
                     switch (this.operator?.info.utility.name) {
                         case 'Compound Z8':
                             new Z8Projectile(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')

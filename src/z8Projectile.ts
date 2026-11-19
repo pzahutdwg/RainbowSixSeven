@@ -17,6 +17,8 @@ export default class Z8Projectile extends NitroCell {
         this.owner = owner
         this.activateKey = activateKey
 
+        this.owner.canDetonateUtil = true
+
         clearTimeout(this.detonateTimeout)
     }
 
@@ -27,6 +29,7 @@ export default class Z8Projectile extends NitroCell {
     }
 
     detonate() {
+        this.owner.canDetonateUtil = false
         new GasCloud(this.x, this.y, this.floor, this.match)
         this.remove()
     }
