@@ -20,7 +20,9 @@ export default class Gun {
     bulletCount: number
     bulletVelocity: number
     bulletSpread: number
-    bulletInChamber: boolean = false
+    bulletInChamber: boolean = true
+
+    maxAmmo: number
 
     shootCooldown: number
     fireTimeout: NodeJS.Timeout | null = null
@@ -58,6 +60,7 @@ export default class Gun {
         this.emptyReloadTime = info.emptyReloadTime * 1000 // ms
         this.rackTime = 400
         this.destruction = 1
+        this.maxAmmo = info.maxAmmo
 
         switch (info.destruction) {
             case 'Medium':
@@ -113,9 +116,13 @@ export default class Gun {
 
     beginReload(continueShotgunReload = false) {
         if (this.reloading || (this.bulletsInMag >= this.magSize && !this.bulletInChamber)) return
+        if (this.maxAmmo <= 0) return
         if (this.racking) return
 
         this.reloading = true
+
+        if (this.bulletInChamber) this.maxAmmo++
+        if (this.bulletInChamber) this.maxAmmo--
         if (!continueShotgunReload && this.type !== 'Shotgun') {
             this.bulletsInMag = this.bulletInChamber ? 1 : 0
         }
@@ -123,6 +130,7 @@ export default class Gun {
         this.reloadingTimeout = setTimeout(() => {
             this.reloading = false
             if (this.type === 'Shotgun') {
+                if (this.maxAmmo <= 0) return
                 this.bulletsInMag++
                 if (!this.bulletInChamber) this.beginRack(true)
                 if (this.bulletsInMag < this.magSize || (this.bulletInChamber && (this.bulletsInMag < this.magSize + 1))) {
@@ -130,9 +138,9 @@ export default class Gun {
                     return
                 }
             } else {
-                this.bulletsInMag = this.magSize
-                if (this.bulletInChamber) this.bulletsInMag++
+                this.bulletsInMag = Math.min(this.magSize, this.maxAmmo)
             }
+            this.maxAmmo -= this.magSize - this.bulletsInMag
             if (!this.bulletInChamber) this.beginRack()
         }, this.reloadTime)
     }
@@ -166,7 +174,8 @@ export default class Gun {
             reloading: this.reloading,
             reloadTime: this.reloadTime,
             racking: this.racking,
-            rackTime: this.rackTime
+            rackTime: this.rackTime,
+            maxAmmo: this.maxAmmo
         }
     }
 }

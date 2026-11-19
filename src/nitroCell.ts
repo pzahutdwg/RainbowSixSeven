@@ -5,8 +5,6 @@ import Player from "./player.js";
 
 export default class NitroCell extends Grenade {
     owner: Player
-    activateKey: string
-
     maxDamage: number = 400
     maxRange: number = 400
 
@@ -14,22 +12,16 @@ export default class NitroCell extends Grenade {
     type: string = 'nitro'
     name = 'Nitro Cell'
 
-    constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match, owner: Player, activateKey: string) {
+    constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match, owner: Player) {
         super(x, y, z, floor, direction, startVelocity, match)
 
         this.owner = owner
         this.owner.canDetonateGadget = true
-        this.activateKey = activateKey
 
         clearTimeout(this.detonateTimeout)
     }
 
     update() {
         if (!this.hasImpacted) super.update()
-
-        if (this.owner.keys[this.activateKey]) {
-            this.detonate()
-            this.owner.canDetonateGadget = false
-        }
     }
 }

@@ -42,6 +42,7 @@ export interface GunInfo {
     bulletCount: number
     reloadTime: number
     emptyReloadTime: number
+    maxAmmo: number
 }
 
 export interface UtilityInfo {
@@ -78,7 +79,8 @@ const g36c_info: GunInfo = {
     fullAuto: true,
     bulletCount: 1,
     reloadTime: 2.4,
-    emptyReloadTime: 3.3
+    emptyReloadTime: 3.3,
+    maxAmmo: 210
 }
 
 const r4c_info: GunInfo = {
@@ -94,7 +96,8 @@ const r4c_info: GunInfo = {
     fullAuto: true,
     bulletCount: 1,
     reloadTime: 2.7,
-    emptyReloadTime: 3.4
+    emptyReloadTime: 3.4,
+    maxAmmo: 210
 }
 
 /*
@@ -120,7 +123,8 @@ const m500_info: GunInfo = {
     fullAuto: false,
     bulletCount: 8,
     reloadTime: 1,
-    emptyReloadTime: 1
+    emptyReloadTime: 1,
+    maxAmmo: 29
 }
 
 const fo12_info: GunInfo = {
@@ -136,7 +140,8 @@ const fo12_info: GunInfo = {
     fullAuto: false,
     bulletCount: 8,
     reloadTime: 2.34,
-    emptyReloadTime: 3.293
+    emptyReloadTime: 3.293,
+    maxAmmo: 40
 }
 
 /*
@@ -162,7 +167,8 @@ const fmg9_info: GunInfo = {
     fullAuto: true,
     bulletCount: 1,
     reloadTime: 2.2,
-    emptyReloadTime: 3
+    emptyReloadTime: 3,
+    maxAmmo: 150
 }
 
 const smg11_info: GunInfo = {
@@ -178,7 +184,8 @@ const smg11_info: GunInfo = {
     fullAuto: true,
     bulletCount: 1,
     reloadTime: 2.2,
-    emptyReloadTime: 3
+    emptyReloadTime: 3,
+    maxAmmo: 80
 }
 
 const scorpionEvo_info: GunInfo = {
@@ -194,7 +201,8 @@ const scorpionEvo_info: GunInfo = {
     fullAuto: true,
     bulletCount: 1,
     reloadTime: 2.1,
-    emptyReloadTime: 3
+    emptyReloadTime: 3,
+    maxAmmo: 210
 }
 
 /*
@@ -220,7 +228,8 @@ const fiveSeven_info: GunInfo = {
     fullAuto: false,
     bulletCount: 1,
     reloadTime: 1.9,
-    emptyReloadTime: 2.4
+    emptyReloadTime: 2.4,
+    maxAmmo: 60
 }
 
 const m45Meusoc_info: GunInfo = {
@@ -236,7 +245,8 @@ const m45Meusoc_info: GunInfo = {
     fullAuto: false,
     bulletCount: 1,
     reloadTime: 1.6,
-    emptyReloadTime: 1.9
+    emptyReloadTime: 1.9,
+    maxAmmo: 49
 }
 
 const p226_info: GunInfo = {
@@ -252,7 +262,8 @@ const p226_info: GunInfo = {
     fullAuto: false,
     bulletCount: 1,
     reloadTime: 1.8,
-    emptyReloadTime: 2.1
+    emptyReloadTime: 2.1,
+    maxAmmo: 45
 }
 
 const rg15_info: GunInfo = {
@@ -268,7 +279,8 @@ const rg15_info: GunInfo = {
     fullAuto: false,
     bulletCount: 1,
     reloadTime: 1.9,
-    emptyReloadTime: 2.4
+    emptyReloadTime: 2.4,
+    maxAmmo: 45
 }
 
 /*

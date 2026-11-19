@@ -104,7 +104,8 @@ socket.on('gameState', (state: GameState) => {
                         serializedGun.reloading,
                         serializedGun.reloadTime,
                         serializedGun.racking,
-                        serializedGun.rackTime
+                        serializedGun.rackTime,
+                        serializedGun.maxAmmo
                     )
                 } else {
                     clientGun.magSize = serializedGun.magSize
@@ -473,9 +474,9 @@ function main() {
         ctx.textBaseline = 'middle'
         ctx.font = '35px sans-serif'
 
-        let utilText = me.utilGun ? `${me.utilGun.bulletsInMag} / 2` : me.utilCount
+        let utilText = me.utility?.name === 'M120 CREM' ? `${me.utilGun?.bulletsInMag} / ${me.utilGun?.maxAmmo}` : me.utilCount
 
-        ctx.fillText(`${utilText}`, weaponPanelX - + weaponImageWidth / 2, topY - weaponPanelHeight - 20 + weaponPanelHeight / 2) // Util count
+        ctx.fillText(`${utilText}`, weaponPanelX + weaponPanelWidth / 2, topY - weaponPanelHeight - 20 + weaponPanelHeight / 2) // Util count
         ctx.fillText(`${me.gadgetCount}`, weaponPanelX - gadgetPanelWidth - gadgetPanelGap + gadgetPanelWidth / 2, topY + (weaponPanelHeight / 2)) // Gadget count
 
         let primary = meObj!.primary!.image
@@ -499,9 +500,9 @@ function main() {
 
         ctx.font = '28px sans-serif'
         ctx.fillStyle = meObj?.selectedWeapon!.name == meObj?.primary!.name ? '#000000' : '#ffffff'
-        ctx.fillText(`${meObj?.primary?.magSize}`, weaponPanelX + weaponPanelWidth / 2 + 50, topY + weaponPanelHeight - 5)
+        ctx.fillText(`${me?.primary?.maxAmmo}`, weaponPanelX + weaponPanelWidth / 2 + 50, topY + weaponPanelHeight - 5)
         ctx.fillStyle = meObj?.selectedWeapon!.name == meObj?.secondary!.name ? '#000000' : '#ffffff'
-        ctx.fillText(`${meObj?.secondary?.magSize}`, weaponPanelX + weaponPanelWidth / 2 + 50, secondaryTop + weaponPanelHeight - 5)
+        ctx.fillText(`${me?.secondary?.maxAmmo}`, weaponPanelX + weaponPanelWidth / 2 + 50, secondaryTop + weaponPanelHeight - 5)
 
         // Show health bar
         ctx.fillStyle = '#00000094'

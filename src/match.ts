@@ -597,6 +597,8 @@ export default class Match {
             p.operator.setProperties(p)
             p.selectedWeapon = p.primary
             p.primary?.beginRack()
+            p.canDetonateGadget = false
+            p.canDetonateUtil = false
         })
 
         this.loadMap('clubhouse2')

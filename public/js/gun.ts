@@ -9,6 +9,7 @@ export default class Gun {
     racking: boolean
     rackTime: number
     image: HTMLImageElement
+    maxAmmo: number
 
     constructor(
         name: string,
@@ -19,7 +20,8 @@ export default class Gun {
         reloading: boolean,
         reloadTime: number,
         racking: boolean,
-        rackTime: number
+        rackTime: number,
+        maxAmmo: number
     ) {
         this.name = name
         this.image = new Image()
@@ -33,5 +35,6 @@ export default class Gun {
         this.reloadTime = reloadTime
         this.racking = racking
         this.rackTime = rackTime
+        this.maxAmmo = maxAmmo
     }
 }

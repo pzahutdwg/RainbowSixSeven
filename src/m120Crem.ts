@@ -6,7 +6,6 @@ import Player from "./player.js";
 
 export default class M120_CREM extends Gun {
     detonateTime: number = 2 * 1000
-    totalAmmo = 2
 
     constructor() {
         super({
@@ -22,7 +21,8 @@ export default class M120_CREM extends Gun {
             fullAuto: false,
             bulletCount: 1,
             reloadTime: 2,
-            emptyReloadTime: 2
+            emptyReloadTime: 2,
+            maxAmmo: 2
         })
 
         this.beginRack()
@@ -34,9 +34,9 @@ export default class M120_CREM extends Gun {
         if (this.reloading && !this.bulletInChamber) return
         if (!this.bulletInChamber) return this.beginRack()
         if (this.reloading && this.bulletInChamber) this.quitReload()
-        if (this.totalAmmo <= 0) return
+        if (this.maxAmmo <= 0) return
 
-        this.totalAmmo--
+        this.maxAmmo--
 
         this.onCooldown = true
         this.bulletsInMag--

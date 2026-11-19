@@ -19,6 +19,8 @@ import FlashBang from "./flashbang.js"
 import NitroCell from "./nitroCell.js"
 import ImpactGrenade from "./impactGrenade.js"
 import Z8Projectile from "./z8Projectile.js"
+import PhysicsObject from "./physicsObject.js"
+import GrzmotArea from "./grzmotArea.js"
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -53,6 +55,9 @@ export default class Player {
 
     activeCam: number | null = null
     ownedCams: Drone[] = []
+
+    detonableUtil: Z8Projectile | null = null
+    detonableGadget: NitroCell | null = null
 
     defaultThrowSpeed: number = 40
     flashBanged: number = 0 // Represents the alpha amount to cover the screen with white
@@ -348,7 +353,8 @@ export default class Player {
                             new ImpactGrenade(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
                             break
                         case 'Nitro Cell':
-                            new NitroCell(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')
+                            let foo = new NitroCell(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this)
+                            this.detonableGadget = foo
                             break
                         case 'Claymore':
                         case 'Breach Charge':
@@ -359,6 +365,9 @@ export default class Player {
                     }
 
                     this.gadgetCount--
+                } else {
+                    this.detonableGadget?.detonate()
+                    this.detonableGadget = null
                 }
             }
             this.gKeyDown = true
@@ -371,7 +380,8 @@ export default class Player {
                 if (this.utilCount > 0 && !this.canDetonateUtil) {
                     switch (this.operator?.info.utility.name) {
                         case 'Compound Z8':
-                            new Z8Projectile(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')
+                            let foo = new Z8Projectile(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this)
+                            this.detonableUtil = foo
                             this.utilCount--
                             break
                         case 'Grzmot Mine':
@@ -385,6 +395,9 @@ export default class Player {
                         default:
                             break
                     }
+                } else {
+                    this.detonableUtil?.detonate()
+                    this.detonableUtil = null
                 }
             }
             this.specialUtilityKeyDown = true
