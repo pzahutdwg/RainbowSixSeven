@@ -1,4 +1,5 @@
-import SerializedGun from "./serializedGun.js"
+import type { GadgetInfo, UtilityInfo } from "./info.js"
+import type SerializedGun from "./serializedGun.js"
 
 export default interface SerializedPlayer {
     hasDefuser: boolean
@@ -18,6 +19,11 @@ export default interface SerializedPlayer {
     maxHealth: number
     primary: SerializedGun | undefined
     secondary: SerializedGun | undefined
+    utilGun: SerializedGun | undefined
+    gadget: GadgetInfo | undefined
+    utility: UtilityInfo | undefined
+    utilCount: number
+    gadgetCount: number
     selectedWeapon: SerializedGun | undefined
     kills: number
     deaths: number

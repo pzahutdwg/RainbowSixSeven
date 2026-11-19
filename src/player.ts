@@ -49,6 +49,8 @@ export default class Player {
     viewingY: number = 0
     viewingZ: number = 0
 
+    utilGun: Gun | null = null
+
     activeCam: number | null = null
     ownedCams: Drone[] = []
 
@@ -314,7 +316,6 @@ export default class Player {
 
                 this.respawning = true
             }
-
         }
 
         if (this.dead || this.keys.x) {
@@ -371,14 +372,19 @@ export default class Player {
                     switch (this.operator?.info.utility.name) {
                         case 'Compound Z8':
                             new Z8Projectile(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, 'g')
+                            this.utilCount--
                             break
                         case 'Grzmot Mine':
                             new GrzmotObject(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                            this.utilCount--
+                            break
+                        case 'M120 CREM':
+                            if (this.selectedWeapon!.name !== this.utilGun?.name) this.selectedWeapon = this.utilGun
+                            else this.selectedWeapon = this.primary
                             break
                         default:
                             break
                     }
-                    this.utilCount--
                 }
             }
             this.specialUtilityKeyDown = true
@@ -549,6 +555,11 @@ export default class Player {
             dead: this.dead,
             primary: this.primary?.serialize(),
             secondary: this.secondary?.serialize(),
+            utilGun: this.utilGun?.serialize(),
+            utility: this.operator?.info.utility,
+            utilCount: this.utilCount,
+            gadgetCount: this.gadgetCount,
+            gadget: this.operator?.gadget,
             selectedWeapon: this.selectedWeapon?.serialize(),
             kills: this.kills,
             deaths: this.deaths,

@@ -17,7 +17,7 @@ const z8Image = new Image()
 z8Image.src = 'img/physicsObjects/z8.png'
 
 const grzmotImage = new Image()
-grzmotImage.src = 'img/physicsObjects/z8.png'
+grzmotImage.src = 'img/physicsObjects/grzmot.png'
 
 function scaleImage(image: HTMLImageElement, scale: number) {
     const applyScale = () => {

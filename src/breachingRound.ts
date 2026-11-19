@@ -1,51 +1,27 @@
-import Bullet from "./bullet.js";
-import M120_CREM from "./m120Crem.js";
-import Player from "./player.js";
+import Grenade from "./grenade.js";
+import Match from "./match.js";
 
-export default class BreachingRound extends Bullet {
-    private stopped = false;
-    private wallImpactTime: number | null = null;
-    private detonated = false;
-    private readonly gun: M120_CREM;
+export default class BreachingRound extends Grenade {
+    detonateTime: number = 2 * 1000
+    maxDamage: number = 50
+    maxRange: number = 300
 
-    constructor(x: number, y: number, z: number, direction: number, owner: Player, fromGun: M120_CREM) {
-        super(x, y, z, direction, 900, 50, 50, 9999999, owner, fromGun)
-        this.gun = fromGun;
+    detonating = false
+
+    type = 'breachingRound'
+    name = 'Breaching Round'
+
+    constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match) {
+        super(x, y, z, floor, direction, startVelocity, match)
+        clearTimeout(this.detonateTimeout)
     }
 
-    override update(): void {
-        if (this.detonated) return;
+    update() {
+        if (!this.hasImpacted) super.update()
 
-        if (this.wallImpactTime !== null) {
-            if (Date.now() - this.wallImpactTime >= 2000) this.detonate();
-            return;
+        if (this.hasImpacted && !this.detonating) {
+            this.detonateTimeout = setTimeout(() => this.detonate(), this.detonateTime)
+            this.detonating = true
         }
-
-        if (!this.stopped) super.update();
-    }
-
-    hitPlayer(player: Player): void {
-        if (this.stopped || this.wallImpactTime !== null || this.detonated) return;
-
-        this.stopped = true;
-        (player as unknown as { takeDamage?: (damage: number) => void }).takeDamage?.(50);
-    }
-
-    hitWall(): void {
-        if (this.stopped || this.wallImpactTime !== null || this.detonated) return;
-
-        this.stopped = true;
-        this.wallImpactTime = Date.now();
-    }
-
-    private detonate(): void {
-        if (this.detonated) return;
-
-        this.detonated = true;
-        (this.gun as unknown as { explode?: (x: number, y: number, z: number) => void }).explode?.(
-            (this as unknown as { x: number }).x,
-            (this as unknown as { y: number }).y,
-            (this as unknown as { z: number }).z,
-        );
     }
 }

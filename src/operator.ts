@@ -1,5 +1,6 @@
 import { availableOperators, GadgetInfo, GunInfo, OperatorInfo } from "../shared/info.js"
 import Gun from "./gun.js"
+import M120_CREM from "./m120Crem.js"
 import Player from "./player.js"
 
 export class Operator {
@@ -34,6 +35,10 @@ export class Operator {
         for (let prop in this) {
             if (prop == 'info') continue
             (player as any)[prop] = this[prop as keyof this]
+        }
+
+        if (this.info.utility.name === 'M120 CREM') {
+            player.utilGun = new M120_CREM()
         }
     }
 
