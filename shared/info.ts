@@ -283,6 +283,75 @@ const blowUpGirl_info: OperatorInfo = {
     gadgets: [claymore_info, breachCharge_info]
 }
 
+const aphlaLion_info: OperatorInfo = {
+    name: 'Alpha Lion',
+    side: 'Attack',
+    origin: 'CBRN',
+    specialties: ['Intel', 'disturbence'],
+    difficulty: 2,
+    speed: 2,
+    health: 2,
+    utility: {
+        name: 'EE-ONE-D',
+        description: 'Aerial drone that pings defenders moving during its duration.'
+    },
+    primaries: [g36c_info, r4c_info],
+    secondaries: [fiveSeven_info, m45Meusoc_info],
+    gadgets: [claymore_info, breachCharge_info]
+}
+
+const fuze_info: OperatorInfo = {
+    name: 'Blow-up Girl',
+    side: 'Attack',
+    origin: 'SWAT',
+    specialties: ['Front Line', 'Breach'],
+    difficulty: 2,
+    speed: 2,
+    health: 2,
+    utility: {
+        name: 'M120 CREM',
+        description: 'Fires an explosive Breach Round that burrows into a surface and automatically detonates.'
+    },
+    primaries: [g36c_info, r4c_info],
+    secondaries: [fiveSeven_info, m45Meusoc_info],
+    gadgets: [claymore_info, breachCharge_info]
+}
+
+
+const tachanka_info: OperatorInfo = {
+    name: 'Smoker',
+    side: 'Defense',
+    origin: 'Nighthaven',
+    specialties: ['Area Denial', 'Support', 'Anchor'],
+    difficulty: 2,
+    speed: 1,
+    health: 3,
+    utility: {
+        name: 'Compound Z8',
+        description: 'Sets remote detonated toxic gas charges.'
+    },
+    primaries: [m500_info, fmg9_info],
+    secondaries: [p226_info, smg11_info],
+    gadgets: [barbedWire_info, proximityAlarm_info, deployableShield_info]
+}
+
+const thorn_info: OperatorInfo = {
+    name: 'Smoker',
+    side: 'Defense',
+    origin: 'Nighthaven',
+    specialties: ['Area Denial', 'Support', 'Anchor'],
+    difficulty: 2,
+    speed: 2,
+    health: 2,
+    utility: {
+        name: 'Compound Z8',
+        description: 'Sets remote detonated toxic gas charges.'
+    },
+    primaries: [m500_info, fmg9_info],
+    secondaries: [p226_info, smg11_info],
+    gadgets: [barbedWire_info, proximityAlarm_info, deployableShield_info]
+}
+
 const smoker_info: OperatorInfo = {
     name: 'Smoker',
     side: 'Defense',
