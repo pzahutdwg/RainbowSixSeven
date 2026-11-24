@@ -1002,7 +1002,9 @@ export default class Match {
                     player,
                     target,
                     this.stories[player.viewingZ!]!.walls.filter(w => !w.seeThrough)
-                )
+                ) &&
+                !target.inSmoke &&
+                !player.inSmoke
             ) ||
             (
                 this.winCondition !== 'FFA' &&
@@ -1020,7 +1022,7 @@ export default class Match {
         })
 
         // Only show bullets with line of sight
-        const visibleBullets = this.bullets.filter(bullet => bullet.z === player.z &&
+        const visibleBullets = player.inSmoke ? [] : this.bullets.filter(bullet => bullet.z === player.z &&
             hasLineOfSightToBullet(player, bullet, this.stories[player.viewingZ!]!.walls.filter(w => !w.seeThrough))
         ).map(b => b.serialize())
 

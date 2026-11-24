@@ -21,6 +21,7 @@ import ImpactGrenade from "./impactGrenade.js"
 import Z8Projectile from "./z8Projectile.js"
 import PhysicsObject from "./physicsObject.js"
 import GrzmotArea from "./grzmotArea.js"
+import SmokeGrenade from "./smokeGrenade.js"
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -357,8 +358,13 @@ export default class Player {
                             this.detonableGadget = foo
                             break
                         case 'Claymore':
+                            break
                         case 'Breach Charge':
+                            break
                         case 'Proximity Alarm':
+                            break
+                        case 'Smoke Grenade':
+                            new SmokeGrenade(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
                             break
                         default:
                             break

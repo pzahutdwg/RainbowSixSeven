@@ -101,6 +101,33 @@ const r4c_info: GunInfo = {
 }
 
 /*
+:::        ::::    ::::   ::::::::   ::::::::
+:+:        +:+:+: :+:+:+ :+:    :+: :+:    :+:
++:+        +:+ +:+:+ +:+ +:+        +:+
++#+        +#+  +:+  +#+ :#:        +#++:++#++
++#+        +#+       +#+ +#+   +#+#        +#+
+#+#        #+#       #+# #+#    #+# #+#    #+#
+########## ###       ###  ########   ########
+*/
+
+const t95_info: GunInfo = {
+    name: 'T-95 LSW',
+    closeDamage: 46,
+    farDamage: 29,
+    maximumEffectiveRange: 30,
+    destruction: 'Medium',
+    spread: 1,
+    fireRate: 650,
+    type: 'LMG',
+    magSize: 80,
+    fullAuto: true,
+    bulletCount: 1,
+    reloadTime: 2,
+    emptyReloadTime: 3,
+    maxAmmo: 160
+}
+
+/*
  ::::::::  :::    :::  :::::::: ::::::::::: ::::::::  :::    ::: ::::    :::  ::::::::
 :+:    :+: :+:    :+: :+:    :+:    :+:    :+:    :+: :+:    :+: :+:+:   :+: :+:    :+:
 +:+        +:+    +:+ +:+    +:+    +:+    +:+        +:+    +:+ :+:+:+  +:+ +:+
@@ -142,6 +169,23 @@ const fo12_info: GunInfo = {
     reloadTime: 2.34,
     emptyReloadTime: 3.293,
     maxAmmo: 40
+}
+
+const six12_info: GunInfo = {
+    name: 'SIX12',
+    closeDamage: 35,
+    farDamage: 24,
+    maximumEffectiveRange: 6,
+    destruction: 'High',
+    spread: 60,
+    fireRate: 200,
+    type: 'Mag-fed Shotgun',
+    magSize: 6,
+    fullAuto: false,
+    bulletCount: 8,
+    reloadTime: 2.608,
+    emptyReloadTime: 2.611,
+    maxAmmo: 30
 }
 
 /*
@@ -283,6 +327,40 @@ const rg15_info: GunInfo = {
     maxAmmo: 45
 }
 
+const q929_info: GunInfo = {
+    name: 'Q-929',
+    closeDamage: 60,
+    farDamage: 30,
+    maximumEffectiveRange: 12,
+    destruction: 'Low',
+    spread: 10,
+    fireRate: 550,
+    type: 'Handgun',
+    magSize: 10,
+    fullAuto: false,
+    bulletCount: 1,
+    reloadTime: 1.8,
+    emptyReloadTime: 2.1,
+    maxAmmo: 50
+}
+
+const reaperMk2_info: GunInfo = {
+    name: 'Reaper Mk2',
+    closeDamage: 31,
+    farDamage: 18,
+    maximumEffectiveRange: 20,
+    destruction: 'Low',
+    spread: 20,
+    fireRate: 765,
+    type: 'Machine Pistol',
+    magSize: 33,
+    fullAuto: true,
+    bulletCount: 1,
+    reloadTime: 0.34,
+    emptyReloadTime: 2.85,
+    maxAmmo: 133
+}
+
 /*
  ::::::::      :::     :::::::::   ::::::::  :::::::::: ::::::::::: ::::::::
 :+:    :+:   :+: :+:   :+:    :+: :+:    :+: :+:            :+:    :+:    :+:
@@ -313,10 +391,20 @@ const proximityAlarm_info: GadgetInfo = {
     description: 'Emits an alarm once an enemy enters its 3 meter radius, alerting Defenders to their general location.'
 }
 
-// const deployableShield_info: GadgetInfo = {
-//     name: 'Deployable Shield',
-//     description: 'Deployable crouch-height cover that blocks all weapon damage.'
-// }
+const smokeGrenade_info: GadgetInfo = {
+    name: 'Smoke Grenade',
+    description: 'Grenade that emits smoke which obscures vision.'
+}
+
+const hardBreach_info: GadgetInfo = {
+    name: 'Hard Breach Charge',
+    description: 'Deployable charge capable of breaching a medium hole in breakable and reinforced surfaces.'
+}
+
+const deployableShield_info: GadgetInfo = {
+    name: 'Deployable Shield',
+    description: 'Deployable crouch-height cover that blocks all weapon damage.'
+}
 
 const impactGrenade_info: GadgetInfo = {
     name: 'Impact Grenade',
@@ -354,6 +442,33 @@ const blowUpGirl_info: OperatorInfo = {
         },
         {
             gadget: breachCharge_info,
+            amount: 2
+        }
+    ]
+}
+
+const yang_info: OperatorInfo = {
+    name: 'Yang',
+    side: 'Attack',
+    origin: 'China',
+    specialties: ['Front Line', 'Breach'],
+    difficulty: 3,
+    speed: 2,
+    health: 2,
+    utility: {
+        name: 'Candela',
+        description: 'Cluster of flash charges that can either be anchored on a surface or rolled out like a grenade.',
+        amount: 4
+    },
+    primaries: [t95_info, six12_info],
+    secondaries: [q929_info, reaperMk2_info],
+    gadgets: [
+        {
+            gadget: smokeGrenade_info,
+            amount: 2
+        },
+        {
+            gadget: hardBreach_info,
             amount: 2
         }
     ]
@@ -421,5 +536,6 @@ const keller_info: OperatorInfo = {
 export const availableOperators: OperatorInfo[] = [
     blowUpGirl_info,
     smoker_info,
-    keller_info
+    keller_info,
+    yang_info
 ]

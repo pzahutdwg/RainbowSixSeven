@@ -364,6 +364,13 @@ function main() {
                     ctx.beginPath()
                     ctx.arc(effect.x - MainCamera.x, effect.y - MainCamera.y, effect.radius, 0, Math.PI * 2)
                     ctx.fill()
+                    break
+                case 'smoke':
+                    ctx.fillStyle = '#454545f3'
+                    ctx.beginPath()
+                    ctx.arc(effect.x - MainCamera.x, effect.y - MainCamera.y, effect.radius, 0, Math.PI * 2)
+                    ctx.fill()
+                    break
             }
         }
 
