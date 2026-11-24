@@ -1026,6 +1026,24 @@ export default class Match {
             hasLineOfSightToBullet(player, bullet, this.stories[player.viewingZ!]!.walls.filter(w => !w.seeThrough))
         ).map(b => b.serialize())
 
+        const defuserInSmoke = this.effects.some(effect =>
+            effect.type === 'smoke' &&
+            effect.z === this.defuserZ &&
+            Math.hypot(effect.x - this.defuserX, effect.y - this.defuserY) < effect.radius
+        )
+
+        const canSeeDefuser = (
+            this.defuserZ === player.viewingZ &&
+            ((
+                player.inGame &&
+                !player.inSmoke &&
+                hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) &&
+                !defuserInSmoke
+            )
+                || player.team == 'team1'
+            )
+        )
+
         return {
             creator: this.creator,
             timeCreated: this.timeCreated,
@@ -1033,10 +1051,10 @@ export default class Match {
             id: this.id,
             physicsObjects: this.physicsObjects.map(object => (object.serialize())),
             effects: this.effects.map(e => (e.serialize())),
-            defuserDropped: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserDropped : false,
-            defuserX: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserX : 0,
-            defuserY: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserY : 0,
-            defuserZ: this.defuserZ === player.viewingZ && (player.inGame && hasLineOfSight(player, { x: this.defuserX, y: this.defuserY, z: this.defuserZ }, this.stories[player.viewingZ]!.walls) || player.team == 'team1') ? this.defuserZ : -1,
+            defuserDropped: canSeeDefuser ? this.defuserDropped : false,
+            defuserX: canSeeDefuser ? this.defuserX : 0,
+            defuserY: canSeeDefuser ? this.defuserY : 0,
+            defuserZ: canSeeDefuser ? this.defuserZ : -1,
             defusing: this.defusing,
             disablingDefuser: this.disablingDefuser,
             defuserPlanted: this.defuserPlanted,

@@ -44,7 +44,6 @@ export default class FlashBang extends PhysicsObject {
             if (distanceToPlayer <= this.maxRange) player.flashBanged = 2.2 // Whiteness multiplier
         }
 
-        const index = this.match.physicsObjects.indexOf(this)
-        if (index !== -1) this.match.physicsObjects.splice(index, 1)
+        this.remove()
     }
 }

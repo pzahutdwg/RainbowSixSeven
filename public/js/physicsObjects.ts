@@ -4,7 +4,7 @@ droneImage.src = 'img/physicsObjects/drone.png'
 const flashImage = new Image()
 flashImage.src = 'img/physicsObjects/flash.png'
 
-const smokeImage = new Image()
+const smokeImage = new Image() //! Needs new image
 smokeImage.src = 'img/physicsObjects/smoke.png'
 
 const grenadeImage = new Image()
@@ -12,6 +12,9 @@ grenadeImage.src = 'img/physicsObjects/grenade.png'
 
 const impactImage = new Image()
 impactImage.src = 'img/physicsObjects/impact.png'
+
+const candelaImage = new Image() //! Needs new image
+candelaImage.src = 'img/physicsObjects/candela.png'
 
 const nitroImage = new Image()
 nitroImage.src = 'img/physicsObjects/nitro.png'
@@ -43,6 +46,7 @@ const physicsImages: Record<string, HTMLImageElement> = {
     'flash': flashImage,
     'grenade': grenadeImage,
     'smoke': smokeImage,
+    'candela': candelaImage,
     'impact': impactImage,
     'nitro': nitroImage,
     'z8': z8Image,

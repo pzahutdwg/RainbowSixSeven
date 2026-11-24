@@ -22,6 +22,7 @@ import Z8Projectile from "./z8Projectile.js"
 import PhysicsObject from "./physicsObject.js"
 import GrzmotArea from "./grzmotArea.js"
 import SmokeGrenade from "./smokeGrenade.js"
+import Candela from "./candela.js"
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -397,6 +398,10 @@ export default class Player {
                         case 'M120 CREM':
                             if (this.selectedWeapon!.name !== this.utilGun?.name) this.selectedWeapon = this.utilGun
                             else this.selectedWeapon = this.primary
+                            break
+                        case 'Candela':
+                            new Candela(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                            this.utilCount--
                             break
                         default:
                             break

@@ -337,12 +337,12 @@ function showLoadoutScreen() {
     primaryDamage.innerText = String(op.primaries[selectedPrimary]!.closeDamage)
     primaryFireRate.innerText = String(op.primaries[selectedPrimary]!.fullAuto ? op.primaries[selectedPrimary]!.fireRate + ' RPM' : 'SINGLE SHOT')
     primaryDestruction.innerText = String(op.primaries[selectedPrimary]!.destruction.toUpperCase())
-    primarySpread.innerText = String(op.primaries[selectedPrimary]!.spread)
+    primarySpread.innerText = `${op.primaries[selectedPrimary]!.spread}°`
 
     secondaryDamage.innerText = String(op.secondaries[selectedSecondary]!.closeDamage)
     secondaryFireRate.innerText = String(op.secondaries[selectedSecondary]!.fullAuto ? op.secondaries[selectedSecondary]!.fireRate + ' RPM' : 'SINGLE SHOT')
     secondaryDestruction.innerText = String(op.secondaries[selectedSecondary]!.destruction.toUpperCase())
-    secondarySpread.innerText = String(op.secondaries[selectedSecondary]!.spread)
+    secondarySpread.innerText = `${op.secondaries[selectedSecondary]!.spread}°`
 
     loadoutOpName.innerText = op.name
     loadoutOpOrigin.innerText = op.origin
