@@ -481,7 +481,7 @@ function main() {
         ctx.textBaseline = 'middle'
         ctx.font = '35px sans-serif'
 
-        let utilText = me.utility?.name === 'M120 CREM' ? `${me.utilGun?.bulletsInMag} / ${me.utilGun?.maxAmmo}` : me.utilCount
+        let utilText = (me.utility?.name === 'M120 CREM' || me.utility?.name === 'Skeleton Key') ? `${me.utilGun?.bulletsInMag} / ${me.utilGun?.maxAmmo}` : me.utilCount
 
         ctx.fillText(`${utilText}`, weaponPanelX + weaponPanelWidth / 2, topY - weaponPanelHeight - 20 + weaponPanelHeight / 2) // Util count
         ctx.fillText(`${me.gadgetCount}`, weaponPanelX - gadgetPanelWidth - gadgetPanelGap + gadgetPanelWidth / 2, topY + (weaponPanelHeight / 2)) // Gadget count

@@ -550,6 +550,34 @@ export default class Match {
         else if (this.overtimeTeam == 'team2') this.overtimeTeam = 'team1'
     }
 
+    resetPlayers() {
+        this.players.forEach(p => {
+            p.inGame = true
+            p.receivedMap = false
+            p.flashBanged = 0
+            p.ownedCams = []
+            p.activeCam = null
+            p.dead = false
+            p.keys = {}
+            p.leftMouseDown = false
+            p.leftMouseReset = true
+            p.xVel = 0
+            p.yVel = 0
+            p.hasDefuser = false
+            p.operator = assignOperatorByName(p.team!, p.operator?.name || null)
+            p.operator.choosePrimary(p.preferredPrimary)
+            p.operator.chooseSecondary(p.preferredSecondary)
+            p.operator.chooseGadget(p.preferredGadget)
+            p.gadgetCount = p.operator.gadgetCount
+            p.utilCount = p.operator.utilCount
+            p.operator.setProperties(p)
+            p.selectedWeapon = p.primary
+            p.primary?.beginRack()
+            p.canDetonateGadget = false
+            p.canDetonateUtil = false
+        })
+    }
+
     nextRound() {
         this.physicsObjects = []
         this.roundTransitionTimeout = null
@@ -576,30 +604,7 @@ export default class Match {
         this.bombDefuseTimeout = null
         this.disableDefuserTimeout = null
 
-        this.players.forEach(p => {
-            p.flashBanged = 0
-            p.ownedCams = []
-            p.activeCam = null
-            p.dead = false
-            p.inGame = true
-            p.keys = {}
-            p.leftMouseDown = false
-            p.leftMouseReset = true
-            p.xVel = 0
-            p.yVel = 0
-            p.hasDefuser = false
-            p.operator = assignOperatorByName(p.team!, p.operator?.name || null)
-            p.operator.choosePrimary(p.preferredPrimary)
-            p.operator.chooseSecondary(p.preferredSecondary)
-            p.operator.chooseGadget(p.preferredGadget)
-            p.gadgetCount = p.operator.gadgetCount
-            p.utilCount = p.operator.utilCount
-            p.operator.setProperties(p)
-            p.selectedWeapon = p.primary
-            p.primary?.beginRack()
-            p.canDetonateGadget = false
-            p.canDetonateUtil = false
-        })
+        this.resetPlayers()
 
         this.loadMap('clubhouse2')
         this.chooseSite()
@@ -855,23 +860,9 @@ export default class Match {
             this.roundTransitionTimeout = null
             this.chooseSite()
 
+            this.resetPlayers()
+
             this.players.forEach(p => {
-                p.receivedMap = false
-                p.dead = false
-                p.inGame = true
-                p.keys = {}
-                p.leftMouseDown = false
-                p.leftMouseReset = true
-                p.xVel = 0
-                p.yVel = 0
-                p.hasDefuser = false
-                p.operator = assignOperatorByName(p.team!, p.operator?.name || null)
-                p.operator.choosePrimary(p.preferredPrimary)
-                p.operator.chooseSecondary(p.preferredSecondary)
-                p.operator.chooseGadget(p.preferredGadget)
-                p.operator.setProperties(p)
-                p.selectedWeapon = p.primary
-                p.primary?.beginRack()
                 this.spawnPlayer(p)
                 p.socket.emit('gameState', this.serializeFor(p))
             })
@@ -1044,12 +1035,22 @@ export default class Match {
             )
         )
 
+        const visibleObjects = this.physicsObjects.filter(object =>
+            hasLineOfSight(player, { x: object.x, y: object.y, z: object.floor }, this.stories[player.viewingZ]!.walls) &&
+            !player.inSmoke &&
+            !this.effects.some(effect =>
+                effect.type === 'smoke' &&
+                effect.z === object.floor &&
+                Math.hypot(effect.x - object.x, effect.y - object.y) < effect.radius
+            )
+        ).map(object => (object.serialize()))
+
         return {
             creator: this.creator,
             timeCreated: this.timeCreated,
 
             id: this.id,
-            physicsObjects: this.physicsObjects.map(object => (object.serialize())),
+            physicsObjects: visibleObjects,
             effects: this.effects.map(e => (e.serialize())),
             defuserDropped: canSeeDefuser ? this.defuserDropped : false,
             defuserX: canSeeDefuser ? this.defuserX : 0,

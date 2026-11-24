@@ -1,4 +1,4 @@
-import { availableOperators, GadgetInfo, GunInfo, OperatorInfo } from "../shared/info.js"
+import { availableOperators, GadgetInfo, GunInfo, OperatorInfo, skeletonKey_info } from "../shared/info.js"
 import Gun from "./gun.js"
 import M120_CREM from "./m120Crem.js"
 import Player from "./player.js"
@@ -39,7 +39,9 @@ export class Operator {
 
         if (this.info.utility.name === 'M120 CREM') {
             player.utilGun = new M120_CREM()
-        }
+        } else if (this.info.utility.name === 'Skeleton Key') [
+            player.utilGun = new Gun(skeletonKey_info)
+        ]
     }
 
     choosePrimary(gun: string | null) {

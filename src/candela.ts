@@ -51,8 +51,12 @@ export default class Candela extends PhysicsObject {
 
             const distanceToPlayer = Math.hypot(player.x! - this.x, player.y! - this.y)
             if (distanceToPlayer <= this.maxRange) {
-                player.flashBanged += 0.75
-                player.flashBanged = Math.min(player.flashBanged, 3)
+                if (player.operator!.name === 'Yang') {
+                    player.flashBanged += 0.1
+                } else {
+                    player.flashBanged += 0.75
+                    player.flashBanged = Math.min(player.flashBanged, 3)
+                }
             }
         }
 

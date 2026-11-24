@@ -6,7 +6,7 @@ export default class SmokeCloud extends EffectRadius {
 
     constructor(x: number, y: number, z: number, radius: number, match: Match) {
         super(x, y, z, radius, match)
-        setTimeout(this.remove, 10 * 1000)
+        setTimeout(() => this.remove(), 10 * 1000)
     }
 
     update() {
@@ -15,5 +15,10 @@ export default class SmokeCloud extends EffectRadius {
         for (let player of this.getPlayers()) {
             player.inSmoke = true
         }
+    }
+
+    remove() {
+        this.match.players.forEach(p => p.inSmoke = false)
+        super.remove()
     }
 }

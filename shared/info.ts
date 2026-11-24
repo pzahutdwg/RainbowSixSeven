@@ -100,6 +100,23 @@ const r4c_info: GunInfo = {
     maxAmmo: 210
 }
 
+const c8sfw_info: GunInfo = {
+    name: 'C8-SFW',
+    closeDamage: 40,
+    farDamage: 24,
+    maximumEffectiveRange: 25,
+    destruction: 'Low',
+    spread: 2,
+    fireRate: 837,
+    type: 'Assault Rifle',
+    magSize: 30,
+    fullAuto: true,
+    bulletCount: 1,
+    reloadTime: 2.4,
+    emptyReloadTime: 2.9,
+    maxAmmo: 210
+}
+
 /*
 :::        ::::    ::::   ::::::::   ::::::::
 :+:        +:+:+: :+:+:+ :+:    :+: :+:    :+:
@@ -125,6 +142,33 @@ const t95_info: GunInfo = {
     reloadTime: 2,
     emptyReloadTime: 3,
     maxAmmo: 160
+}
+
+/*
+::::    ::::      :::     :::::::::  :::    ::: ::::::::  ::::    ::::      :::     ::::    :::
++:+:+: :+:+:+   :+: :+:   :+:    :+: :+:   :+: :+:    :+: +:+:+: :+:+:+   :+: :+:   :+:+:   :+:
++:+ +:+:+ +:+  +:+   +:+  +:+    +:+ +:+  +:+  +:+        +:+ +:+:+ +:+  +:+   +:+  :+:+:+  +:+
++#+  +:+  +#+ +#++:++#++: +#++:++#:  +#++:++   +#++:++#++ +#+  +:+  +#+ +#++:++#++: +#+ +:+ +#+
++#+       +#+ +#+     +#+ +#+    +#+ +#+  +#+         +#+ +#+       +#+ +#+     +#+ +#+  +#+#+#
+#+#       #+# #+#     #+# #+#    #+# #+#   #+# #+#    #+# #+#       #+# #+#     #+# #+#   #+#+#
+###       ### ###     ### ###    ### ###    ### ########  ###       ### ###     ### ###    ####
+*/
+
+const camrs_info: GunInfo = {
+    name: 'CAMRS',
+    closeDamage: 69,
+    farDamage: 48,
+    maximumEffectiveRange: 30,
+    destruction: 'Medium',
+    spread: 0,
+    fireRate: 450,
+    type: 'Marksman Rifle',
+    magSize: 20,
+    fullAuto: false,
+    bulletCount: 1,
+    reloadTime: 2.6,
+    emptyReloadTime: 3.4,
+    maxAmmo: 140
 }
 
 /*
@@ -185,6 +229,23 @@ const six12_info: GunInfo = {
     bulletCount: 8,
     reloadTime: 2.608,
     emptyReloadTime: 2.611,
+    maxAmmo: 30
+}
+
+export const skeletonKey_info: GunInfo = {
+    name: 'Skeleton Key',
+    closeDamage: 60,
+    farDamage: 14,
+    maximumEffectiveRange: 7,
+    destruction: 'High',
+    spread: 60,
+    fireRate: 220,
+    type: 'Mag-fed Shotgun',
+    magSize: 6,
+    fullAuto: false,
+    bulletCount: 8,
+    reloadTime: 2.5,
+    emptyReloadTime: 3,
     maxAmmo: 30
 }
 
@@ -361,6 +422,23 @@ const reaperMk2_info: GunInfo = {
     maxAmmo: 133
 }
 
+const mk1_9mm_info: GunInfo = {
+    name: 'Mk1 9mm',
+    closeDamage: 48,
+    farDamage: 27,
+    maximumEffectiveRange: 12,
+    destruction: 'Low',
+    spread: 10,
+    fireRate: 550,
+    type: 'Handgun',
+    magSize: 13,
+    fullAuto: false,
+    bulletCount: 1,
+    reloadTime: 1.6,
+    emptyReloadTime: 1.9,
+    maxAmmo: 52
+}
+
 /*
  ::::::::      :::     :::::::::   ::::::::  :::::::::: ::::::::::: ::::::::
 :+:    :+:   :+: :+:   :+:    :+: :+:    :+: :+:            :+:    :+:    :+:
@@ -406,6 +484,11 @@ const deployableShield_info: GadgetInfo = {
     description: 'Deployable crouch-height cover that blocks all weapon damage.'
 }
 
+const flashbang_info: GadgetInfo = {
+    name: 'Flash Grenade',
+    description: 'Delivers a non-lethal explosion that blinds nearby people.'
+}
+
 const impactGrenade_info: GadgetInfo = {
     name: 'Impact Grenade',
     description: 'Grenade that explodes on impact.'
@@ -442,7 +525,7 @@ const blowUpGirl_info: OperatorInfo = {
         },
         {
             gadget: breachCharge_info,
-            amount: 2
+            amount: 3
         }
     ]
 }
@@ -451,7 +534,7 @@ const yang_info: OperatorInfo = {
     name: 'Yang',
     side: 'Attack',
     origin: 'China',
-    specialties: ['Front Line', 'Breach'],
+    specialties: ['Front Line', 'Map Control'],
     difficulty: 3,
     speed: 2,
     health: 2,
@@ -469,6 +552,33 @@ const yang_info: OperatorInfo = {
         },
         {
             gadget: hardBreach_info,
+            amount: 2
+        }
+    ]
+}
+
+const animal_info: OperatorInfo = {
+    name: 'Animal',
+    side: 'Attack',
+    origin: 'Canadian Wilderness',
+    specialties: ['Soft Breach', 'Entry Frag'],
+    difficulty: 1,
+    speed: 2,
+    health: 2,
+    utility: {
+        name: 'Skeleton Key',
+        description: 'Toggles under-barrel shotgun attachment on his main weapon.',
+        amount: 1
+    },
+    primaries: [c8sfw_info, camrs_info],
+    secondaries: [mk1_9mm_info],
+    gadgets: [
+        {
+            gadget: claymore_info,
+            amount: 2
+        },
+        {
+            gadget: flashbang_info,
             amount: 2
         }
     ]
@@ -537,5 +647,6 @@ export const availableOperators: OperatorInfo[] = [
     blowUpGirl_info,
     smoker_info,
     keller_info,
-    yang_info
+    yang_info,
+    animal_info
 ]

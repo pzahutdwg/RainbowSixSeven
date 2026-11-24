@@ -121,8 +121,12 @@ export default class Gun {
 
         this.reloading = true
 
-        if (this.bulletInChamber) this.maxAmmo++
-        if (this.bulletInChamber) this.maxAmmo--
+        if (this.type !== 'Shotgun') {
+            const bulletsToReload = Math.min(this.magSize - this.bulletsInMag, this.maxAmmo)
+            this.bulletsInMag += bulletsToReload
+            this.maxAmmo -= bulletsToReload
+        }
+
         if (!continueShotgunReload && this.type !== 'Shotgun') {
             this.bulletsInMag = this.bulletInChamber ? 1 : 0
         }
@@ -138,9 +142,10 @@ export default class Gun {
                     return
                 }
             } else {
-                this.bulletsInMag = Math.min(this.magSize, this.maxAmmo)
+                const bulletsToReload = Math.min(this.magSize - this.bulletsInMag, this.maxAmmo)
+                this.bulletsInMag += bulletsToReload
             }
-            this.maxAmmo -= this.magSize - this.bulletsInMag
+
             if (!this.bulletInChamber) this.beginRack()
         }, this.reloadTime)
     }

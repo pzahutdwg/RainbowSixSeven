@@ -345,7 +345,7 @@ export default class Player {
             if (!this.gKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
                 if (this.gadgetCount > 0 && !this.canDetonateGadget) {
                     switch (this.operator!.gadget.name) {
-                        case 'Flashbang':
+                        case 'Flash Grenade':
                             new FlashBang(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
                             break
                         case 'Barbed Wire':
@@ -396,6 +396,7 @@ export default class Player {
                             this.utilCount--
                             break
                         case 'M120 CREM':
+                        case 'Skeleton Key':
                             if (this.selectedWeapon!.name !== this.utilGun?.name) this.selectedWeapon = this.utilGun
                             else this.selectedWeapon = this.primary
                             break

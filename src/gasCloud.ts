@@ -15,7 +15,7 @@ export default class GasCloud extends EffectRadius {
 
     update() {
         for (let player of this.getPlayers()) {
-            player.health -= 0.7
+            if (player.operator!.name !== 'Smoker') player.health -= 0.7
         }
     }
 }
