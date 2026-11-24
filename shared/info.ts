@@ -96,6 +96,38 @@ const r4c_info: GunInfo = {
     emptyReloadTime: 3.4
 }
 
+const v308_info: GunInfo = {
+    name: 'V308',
+    closeDamage: 44,
+    farDamage: 26,
+    maximumEffectiveRange: 200,
+    destruction: 'Low',
+    spread: 2,
+    fireRate: 700,
+    type: 'Assault Rifle',
+    magSize: 50,
+    fullAuto: true,
+    bulletCount: 1,
+    reloadTime: 2.6,
+    emptyReloadTime: 3.3
+}
+
+const FourOneSeven_info: GunInfo = {
+    name: '417',
+    closeDamage: 69,
+    farDamage: 48,
+    maximumEffectiveRange: 200,
+    destruction: 'Low',
+    spread: 2,
+    fireRate: 450,
+    type: 'Assault Rifle',
+    magSize: 20,
+    fullAuto: false,
+    bulletCount: 1,
+    reloadTime: 2.6,
+    emptyReloadTime: 3.3
+}
+
 /*
  ::::::::  :::    :::  :::::::: ::::::::::: ::::::::  :::    ::: ::::    :::  ::::::::
 :+:    :+: :+:    :+: :+:    :+:    :+:    :+:    :+: :+:    :+: :+:+:   :+: :+:    :+:
@@ -110,6 +142,22 @@ const m500_info: GunInfo = {
     name: 'M590A1',
     closeDamage: 48,
     farDamage: 21,
+    maximumEffectiveRange: 5,
+    destruction: 'High',
+    spread: 45,
+    fireRate: 85,
+    type: 'Shotgun',
+    magSize: 6,
+    fullAuto: false,
+    bulletCount: 8,
+    reloadTime: 1,
+    emptyReloadTime: 1
+}
+
+const sgcqb_info: GunInfo = {
+    name: 'SG-CQB',
+    closeDamage: 44,
+    farDamage: 19,
     maximumEffectiveRange: 5,
     destruction: 'High',
     spread: 45,
@@ -222,6 +270,38 @@ const p226_info: GunInfo = {
     emptyReloadTime: 2.1
 }
 
+const p9_info: GunInfo = {
+    name: 'P9',
+    closeDamage: 45,
+    farDamage: 45,
+    maximumEffectiveRange: 200,
+    destruction: 'Low',
+    spread: 10,
+    fireRate: 550,
+    type: 'Handgun',
+    magSize: 16,
+    fullAuto: false,
+    bulletCount: 1,
+    reloadTime: 1.8,
+    emptyReloadTime: 2.1
+}
+
+const lfp586_info: GunInfo = {
+    name: 'P9',
+    closeDamage: 45,
+    farDamage: 45,
+    maximumEffectiveRange: 200,
+    destruction: 'Low',
+    spread: 10,
+    fireRate: 550,
+    type: 'Handgun',
+    magSize: 16,
+    fullAuto: false,
+    bulletCount: 1,
+    reloadTime: 1.8,
+    emptyReloadTime: 2.1
+}
+
 /*
  ::::::::      :::     :::::::::   ::::::::  :::::::::: ::::::::::: ::::::::
 :+:    :+:   :+: :+:   :+:    :+: :+:    :+: :+:            :+:    :+:    :+:
@@ -287,7 +367,7 @@ const aphlaLion_info: OperatorInfo = {
     name: 'Alpha Lion',
     side: 'Attack',
     origin: 'CBRN',
-    specialties: ['Intel', 'disturbence'],
+    specialties: ['Intel', 'Map Control'],
     difficulty: 2,
     speed: 2,
     health: 2,
@@ -295,26 +375,26 @@ const aphlaLion_info: OperatorInfo = {
         name: 'EE-ONE-D',
         description: 'Aerial drone that pings defenders moving during its duration.'
     },
-    primaries: [g36c_info, r4c_info],
-    secondaries: [fiveSeven_info, m45Meusoc_info],
-    gadgets: [claymore_info, breachCharge_info]
+    primaries: [v308_info, FourOneSeven_info, sgcqb_info],
+    secondaries: [p9_info, lfp586_info],
+    gadgets: [claymore_info, breachCharge_info] //add flash, claymore, frag
 }
 
 const fuze_info: OperatorInfo = {
-    name: 'Blow-up Girl',
+    name: '=',
     side: 'Attack',
     origin: 'SWAT',
-    specialties: ['Front Line', 'Breach'],
+    specialties: ['Anti-Gadget', 'Area Denial'],
     difficulty: 2,
-    speed: 2,
-    health: 2,
+    speed: 1,
+    health: 3,
     utility: {
-        name: 'M120 CREM',
-        description: 'Fires an explosive Breach Round that burrows into a surface and automatically detonates.'
+        name: 'Cluster Charge',
+        description: 'Device that mounts into a surface and fires 5 mini frag grenades into the adjacent room.'
     },
-    primaries: [g36c_info, r4c_info],
+    primaries: [shield_info, 6p41_info, ak-12_info], //maybe shield
     secondaries: [fiveSeven_info, m45Meusoc_info],
-    gadgets: [claymore_info, breachCharge_info]
+    gadgets: [claymore_info, breachCharge_info] //breach, hard breach, smoke
 }
 
 
