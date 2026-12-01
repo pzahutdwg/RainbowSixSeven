@@ -392,8 +392,8 @@ const fuze_info: OperatorInfo = {
         name: 'Cluster Charge',
         description: 'Device that mounts into a surface and fires 5 mini frag grenades into the adjacent room.'
     },
-    primaries: [shield_info, 6p41_info, ak-12_info], //maybe shield
-    secondaries: [fiveSeven_info, m45Meusoc_info],
+    //primaries: [6p41_info, ak-12_info], //maybe shield
+    //secondaries: [pmm_info, gsh-18_info],
     gadgets: [claymore_info, breachCharge_info] //breach, hard breach, smoke
 }
 
