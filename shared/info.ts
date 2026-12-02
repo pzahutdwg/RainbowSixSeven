@@ -128,6 +128,22 @@ const FourOneSeven_info: GunInfo = {
     emptyReloadTime: 3.3
 }
 
+const ak12_info: GunInfo = {
+    name: 'AK-12',
+    closeDamage: 40,
+    farDamage: 24,
+    maximumEffectiveRange: 200,
+    destruction: 'Low',
+    spread: 2,
+    fireRate: 850,
+    type: 'Assault Rifle',
+    magSize: 30,
+    fullAuto: false,
+    bulletCount: 1,
+    reloadTime: 2.6,
+    emptyReloadTime: 3.4
+}
+
 /*
  ::::::::  :::    :::  :::::::: ::::::::::: ::::::::  :::    ::: ::::    :::  ::::::::
 :+:    :+: :+:    :+: :+:    :+:    :+:    :+:    :+: :+:    :+: :+:+:   :+: :+:    :+:
@@ -302,6 +318,38 @@ const lfp586_info: GunInfo = {
     emptyReloadTime: 2.1
 }
 
+const pmm_info: GunInfo = {
+    name: 'PMM',
+    closeDamage: 63,
+    farDamage: 29,
+    maximumEffectiveRange: 200,
+    destruction: 'Low',
+    spread: 10,
+    fireRate: 550,
+    type: 'Handgun',
+    magSize: 8,
+    fullAuto: false,
+    bulletCount: 1,
+    reloadTime: 1.4,
+    emptyReloadTime: 1.9
+}
+
+const gsh18_info: GunInfo = {
+    name: 'GSh-18',
+    closeDamage: 44,
+    farDamage: 24,
+    maximumEffectiveRange: 200,
+    destruction: 'Low',
+    spread: 10,
+    fireRate: 550,
+    type: 'Handgun',
+    magSize: 18,
+    fullAuto: false,
+    bulletCount: 1,
+    reloadTime: 2.1,
+    emptyReloadTime: 2.3
+}
+
 /*
  ::::::::      :::     :::::::::   ::::::::  :::::::::: ::::::::::: ::::::::
 :+:    :+:   :+: :+:   :+:    :+: :+:    :+: :+:            :+:    :+:    :+:
@@ -377,11 +425,11 @@ const aphlaLion_info: OperatorInfo = {
     },
     primaries: [v308_info, FourOneSeven_info, sgcqb_info],
     secondaries: [p9_info, lfp586_info],
-    gadgets: [claymore_info, breachCharge_info] //add flash, claymore, frag
+    gadgets: [claymore_info, breachCharge_info] //add flash and frag instead of breach charge
 }
 
 const fuze_info: OperatorInfo = {
-    name: '=',
+    name: 'Fuze Man',
     side: 'Attack',
     origin: 'SWAT',
     specialties: ['Anti-Gadget', 'Area Denial'],
@@ -392,16 +440,16 @@ const fuze_info: OperatorInfo = {
         name: 'Cluster Charge',
         description: 'Device that mounts into a surface and fires 5 mini frag grenades into the adjacent room.'
     },
-    //primaries: [6p41_info, ak-12_info], //maybe shield
-    //secondaries: [pmm_info, gsh-18_info],
+    primaries: [ak12_info], //maybe shield and 6p41 is a machine gun do later
+    secondaries: [pmm_info, gsh18_info],
     gadgets: [claymore_info, breachCharge_info] //breach, hard breach, smoke
 }
 
-
+//not done defenders
 const tachanka_info: OperatorInfo = {
-    name: 'Smoker',
+    name: 'Tachanka el Chonka',
     side: 'Defense',
-    origin: 'Nighthaven',
+    origin: '',
     specialties: ['Area Denial', 'Support', 'Anchor'],
     difficulty: 2,
     speed: 1,
@@ -416,9 +464,9 @@ const tachanka_info: OperatorInfo = {
 }
 
 const thorn_info: OperatorInfo = {
-    name: 'Smoker',
+    name: 'Woman',
     side: 'Defense',
-    origin: 'Nighthaven',
+    origin: '',
     specialties: ['Area Denial', 'Support', 'Anchor'],
     difficulty: 2,
     speed: 2,
