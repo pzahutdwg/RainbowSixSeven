@@ -449,18 +449,18 @@ const fuze_info: OperatorInfo = {
 const tachanka_info: OperatorInfo = {
     name: 'Tachanka el Chonka',
     side: 'Defense',
-    origin: '',
-    specialties: ['Area Denial', 'Support', 'Anchor'],
+    origin: 'Spentsnaz', //some russian unit
+    specialties: ['Area Denial', 'Anchor'],
     difficulty: 2,
     speed: 1,
     health: 3,
     utility: {
-        name: 'Compound Z8',
-        description: 'Sets remote detonated toxic gas charges.'
+        name: 'Shumikha Launcher',
+        description: 'Deploys a grenade launcher that fires up to 5 grenades that can bounce off surfaces and set the area ablaze.'
     },
-    primaries: [m500_info, fmg9_info],
-    secondaries: [p226_info, smg11_info],
-    gadgets: [barbedWire_info, proximityAlarm_info, deployableShield_info]
+    primaries: [m500_info, fmg9_info], //dp27 and 9x19vsn
+    secondaries: [p226_info, smg11_info], //both of fuzes and bearing 9
+    gadgets: [barbedWire_info, proximityAlarm_info, deployableShield_info] //this is done
 }
 
 const thorn_info: OperatorInfo = {
