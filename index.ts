@@ -11,6 +11,7 @@ import { io as createSocket } from 'socket.io-client';
 
 import Player from './src/player.js'
 import Match from './src/match.js'
+import { verifyFormbarToken } from './src/formbarAuth.js'
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -26,7 +27,7 @@ if (formbarApiUrl.protocol === 'http:' && !['localhost', '127.0.0.1', '::1'].inc
 }
 const formbarApiPath = formbarApiUrl.pathname.replace(/\/+$/, '')
 const FORMBAR_API = `${formbarApiUrl.origin}${formbarApiPath}`
-const FORMBAR_USER_API = `${FORMBAR_API}${formbarApiPath.endsWith('/api') ? '' : '/api'}/v1/user/me`
+const FORMBAR_CERTS = new URL('/certs', formbarApiUrl.origin).toString()
 const thisUrl = new URL(process.env.THIS_URL || `http://localhost:${PORT}`)
 if (['localhost', '127.0.0.1', '::1'].includes(thisUrl.hostname) && !thisUrl.port) {
     thisUrl.port = String(PORT)
@@ -55,30 +56,44 @@ app.use(express.urlencoded({ extended: false }))
 
 app.locals.oauthEnabled = OAUTH_ENABLED
 
-type FormbarUser = {
-    id: string | number
+let cachedFormbarPublicKey: { key: string; expiresAt: number } | undefined
+let formbarPublicKeyRequest: Promise<string> | undefined
+
+function getFormbarPublicKey(): Promise<string> {
+    if (cachedFormbarPublicKey && cachedFormbarPublicKey.expiresAt > Date.now()) {
+        return Promise.resolve(cachedFormbarPublicKey.key)
+    }
+
+    if (!formbarPublicKeyRequest) {
+        formbarPublicKeyRequest = (async () => {
+            const response = await fetch(FORMBAR_CERTS)
+            if (!response.ok) {
+                throw new Error(`Formbar public key request failed with status ${response.status}`)
+            }
+
+            const result = await response.json() as { publicKey?: unknown }
+            if (typeof result.publicKey !== 'string' || !result.publicKey.includes('BEGIN PUBLIC KEY')) {
+                throw new Error('Formbar public key response was invalid')
+            }
+
+            cachedFormbarPublicKey = {
+                key: result.publicKey,
+                expiresAt: Date.now() + 5 * 60 * 1000
+            }
+            return result.publicKey
+        })().finally(() => {
+            formbarPublicKeyRequest = undefined
+        })
+    }
+
+    return formbarPublicKeyRequest
 }
 
-async function getFormbarUser(token: string): Promise<FormbarUser | null> {
-    console.log(`[formbar] Validating token at ${FORMBAR_USER_API}`)
-    const response = await fetch(FORMBAR_USER_API, {
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
-    })
-
-    console.log(`[formbar] Token validation returned HTTP ${response.status}`)
-    if (response.status === 401 || response.status === 403) return null
-    if (!response.ok) {
-        throw new Error(`Formbar token validation failed with status ${response.status}`)
-    }
-
-    const result = await response.json() as { data?: { id?: unknown } }
-    if (typeof result.data?.id !== 'string' && typeof result.data?.id !== 'number') {
-        throw new Error('Formbar token validation returned an invalid user response')
-    }
-
-    return { id: result.data.id }
+async function getFormbarUser(token: string) {
+    const publicKey = await getFormbarPublicKey()
+    const user = verifyFormbarToken(token, publicKey)
+    if (user) console.log(`[formbar] OAuth token verified for user ${user.id}`)
+    return user
 }
 
 function formbarLoginUrl() {
@@ -143,7 +158,7 @@ async function requireFormbarLogin(req: Request, res: Response, next: NextFuncti
 
 if (OAUTH_ENABLED) {
     console.log(`[oauth] Enabled; OAuth URL: ${FORMBAR_OAUTH}; callback URL: ${THIS_URL}/login/callback`)
-    console.log(`[formbar] API URL: ${FORMBAR_USER_API}`)
+    console.log(`[formbar] Signing key URL: ${FORMBAR_CERTS}`)
     app.use(requireFormbarLogin)
 } else {
     console.log('[oauth] Disabled by OAUTH_ENABLED')

@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npx tsc --build --pretty false && node --test test/formbarAuth.test.js",
     "br": "npx tsc --build && node index.js"
   },
   "repository": {
