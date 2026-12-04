@@ -303,7 +303,7 @@ const p9_info: GunInfo = {
 }
 
 const lfp586_info: GunInfo = {
-    name: 'P9',
+    name: 'LFP586',
     closeDamage: 45,
     farDamage: 45,
     maximumEffectiveRange: 200,
@@ -425,7 +425,7 @@ const aphlaLion_info: OperatorInfo = {
     },
     primaries: [v308_info, FourOneSeven_info, sgcqb_info],
     secondaries: [p9_info, lfp586_info],
-    gadgets: [claymore_info, breachCharge_info] //add flash and frag instead of breach charge
+    gadgets: [claymore_info] //add flash and frag instead of breach charge
 }
 
 const fuze_info: OperatorInfo = {
@@ -442,7 +442,7 @@ const fuze_info: OperatorInfo = {
     },
     primaries: [ak12_info], //maybe shield and 6p41 is a machine gun do later
     secondaries: [pmm_info, gsh18_info],
-    gadgets: [claymore_info, breachCharge_info] //breach, hard breach, smoke
+    gadgets: [breachCharge_info] //breach, hard breach, smoke
 }
 
 //not done defenders
@@ -459,8 +459,8 @@ const tachanka_info: OperatorInfo = {
         description: 'Deploys a grenade launcher that fires up to 5 grenades that can bounce off surfaces and set the area ablaze.'
     },
     primaries: [m500_info, fmg9_info], //dp27 and 9x19vsn
-    secondaries: [p226_info, smg11_info], //both of fuzes and bearing 9
-    gadgets: [barbedWire_info, proximityAlarm_info, deployableShield_info] //this is done
+    secondaries: [pmm_info, gsh18_info, ], // bearing 9 is like an smg
+    gadgets: [barbedWire_info, proximityAlarm_info, deployableShield_info]
 }
 
 const thorn_info: OperatorInfo = {
@@ -500,5 +500,7 @@ const smoker_info: OperatorInfo = {
 //! Available Operators
 export const availableOperators: OperatorInfo[] = [
     blowUpGirl_info,
-    smoker_info
+    smoker_info,
+    aphlaLion_info,
+    fuze_info
 ]
