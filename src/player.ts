@@ -1,6 +1,7 @@
 import type { Socket } from "socket.io"
-import { matches, players } from "../index.js"
+import { matches, OAUTH_ENABLED, players } from "../index.js"
 import { findMatch } from "./match.js"
+import { hasPlayAccess } from "./playAccess.js"
 import Match from "./match.js"
 import Config from "./config.js"
 import Gun from "./gun.js"
@@ -164,11 +165,19 @@ export default class Player {
 
         this.socket.on('queueMatch', (mode = 1, winCondition = 'LMS') => {
             if (this.match || !mode) return
+            if (OAUTH_ENABLED && !this.canPlayWithPayment()) {
+                this.socket.emit('paymentRequired')
+                return
+            }
             let match = findMatch(mode, winCondition)
             if (match.join(this) && match.creator == 'unknown') match.creator = this.username || this.id
         })
 
         this.socket.on('joinSpecific', (id) => {
+            if (OAUTH_ENABLED && !this.canPlayWithPayment()) {
+                this.socket.emit('paymentRequired')
+                return
+            }
             let match = matches.find(m => m.id === id)
             if (!match) return
             match.join(this)
@@ -272,6 +281,11 @@ export default class Player {
                 this.socket.emit('loadMap', null);
             }
         })
+    }
+
+    private canPlayWithPayment(): boolean {
+        const userId = this.socket.data.formbarUser?.id
+        return (typeof userId === 'string' || typeof userId === 'number') && hasPlayAccess(userId)
     }
 
     resetSocketListeners() {

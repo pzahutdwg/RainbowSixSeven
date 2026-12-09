@@ -7,11 +7,11 @@ import { dirname } from 'path';
 import { createServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
 import type { Socket } from 'socket.io';
-import { io as createSocket } from 'socket.io-client';
 
 import Player from './src/player.js'
 import Match from './src/match.js'
-import { verifyFormbarToken } from './src/formbarAuth.js'
+import { verifyFormbarToken, type FormbarUser } from './src/formbarAuth.js'
+import { extendPlayAccess, getPlayAccessUntil } from './src/playAccess.js'
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -26,7 +26,7 @@ if (formbarApiUrl.protocol === 'http:' && !['localhost', '127.0.0.1', '::1'].inc
     formbarApiUrl.protocol = 'https:'
 }
 const formbarApiPath = formbarApiUrl.pathname.replace(/\/+$/, '')
-const FORMBAR_API = `${formbarApiUrl.origin}${formbarApiPath}`
+const FORMBAR_TRANSFER = new URL(`${formbarApiPath}/v1/digipogs/transfer`, formbarApiUrl.origin).toString()
 const FORMBAR_CERTS = new URL('/certs', formbarApiUrl.origin).toString()
 const thisUrl = new URL(process.env.THIS_URL || `http://localhost:${PORT}`)
 if (['localhost', '127.0.0.1', '::1'].includes(thisUrl.hostname) && !thisUrl.port) {
@@ -34,19 +34,14 @@ if (['localhost', '127.0.0.1', '::1'].includes(thisUrl.hostname) && !thisUrl.por
 }
 const THIS_URL = thisUrl.toString().replace(/\/+$/, '')
 const FORMBAR_API_KEY = process.env.FORMBAR_API_KEY || ''
-const OAUTH_ENABLED = process.env.OAUTH_ENABLED?.toLowerCase() !== 'false'
-const POOL_ID = process.env.POOL_ID || null
+export const OAUTH_ENABLED = process.env.OAUTH_ENABLED?.toLowerCase() !== 'false'
+const POOL_ID = process.env.POOL_ID?.trim() || null
+const PLAY_PRICE = Number(process.env.PLAY_PRICE ?? 0)
 
 const MAPMAKER_PIN = process.env.MAPMAKER_PIN?.trim() ?? ''
 const httpServer = createServer(app);
 const io = new SocketIOServer(httpServer, {
     maxHttpBufferSize: 25 * 1024 * 1024,
-})
-
-const FBSocket = createSocket(FORMBAR_API, {
-    extraHeaders: {
-        api: FORMBAR_API_KEY
-    }
 })
 
 // Set EJS as the view engine
@@ -55,6 +50,7 @@ app.set('view engine', 'ejs')
 app.use(express.urlencoded({ extended: false }))
 
 app.locals.oauthEnabled = OAUTH_ENABLED
+app.locals.playPrice = Number.isSafeInteger(PLAY_PRICE) && PLAY_PRICE > 0 ? PLAY_PRICE : 'not configured'
 
 let cachedFormbarPublicKey: { key: string; expiresAt: number } | undefined
 let formbarPublicKeyRequest: Promise<string> | undefined
@@ -165,21 +161,65 @@ if (OAUTH_ENABLED) {
 }
 app.use(express.static(publicDir))
 
-// How many matches a player can play with one purchase
-const PLAY_PURCHASE_COUNT = 3
+async function payForPlayTime(formbarUser: FormbarUser, pin: unknown): Promise<number> {
+    if (!Number.isSafeInteger(PLAY_PRICE) || PLAY_PRICE <= 0) {
+        throw new Error('Play price is not configured. Please contact the server administrator.')
+    }
+    if (!POOL_ID || !Number.isSafeInteger(Number(POOL_ID)) || Number(POOL_ID) < 0) {
+        throw new Error('The Digipog payment pool is not configured. Please contact the server administrator.')
+    }
+    if (!FORMBAR_API_KEY) {
+        throw new Error('Digipog payments are not configured. Please contact the server administrator.')
+    }
 
-async function pay(amount: number, pin: number, user: Player) {
-    if (!OAUTH_ENABLED) return
-    if (!POOL_ID) return
+    const pinString = typeof pin === 'number' ? String(pin) : pin
+    if (typeof pinString !== 'string' || !/^\d+$/.test(pinString) || !Number.isSafeInteger(Number(pinString))) {
+        throw new Error('Enter your numeric Formbar Digipog PIN.')
+    }
 
-    FBSocket.emit('transferDigipogs', {
-        from: user.id,
-        to: POOL_ID,
-        amount: amount * PLAY_PURCHASE_COUNT * 1.1,
-        reason: `Purchased ${amount * PLAY_PURCHASE_COUNT} plays for Rainbow Six Seven.`,
-        pin: pin,
-        pool: true
+    const response = await fetch(FORMBAR_TRANSFER, {
+        method: 'POST',
+        headers: {
+            API: FORMBAR_API_KEY,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            from: formbarUser.id,
+            to: { id: Number(POOL_ID), type: 'pool' },
+            amount: PLAY_PRICE,
+            pin: Number(pinString),
+            reason: 'Purchased 5 minutes of play time for Rainbow Six Seven.'
+        })
     })
+
+    let responseBody: unknown
+    try {
+        responseBody = await response.json()
+    } catch {
+        throw new Error(`Formbar returned an invalid payment response (HTTP ${response.status}).`)
+    }
+    if (typeof responseBody !== 'object' || responseBody === null || Array.isArray(responseBody)) {
+        throw new Error(`Formbar returned an invalid payment response (HTTP ${response.status}).`)
+    }
+    const result = responseBody as {
+        success?: unknown
+        message?: unknown
+        error?: unknown
+        data?: { success?: unknown; message?: unknown }
+    }
+
+    if (!response.ok || result.success !== true || result.data?.success !== true) {
+        const message = typeof result.data?.message === 'string'
+            ? result.data.message
+            : typeof result.message === 'string'
+                ? result.message
+                : typeof result.error === 'string'
+                    ? result.error
+                    : `Formbar payment failed (HTTP ${response.status}).`
+        throw new Error(message)
+    }
+
+    return extendPlayAccess(formbarUser.id)
 }
 
 function getCookieValue(cookieHeader: string | undefined, key: string) {
@@ -383,6 +423,25 @@ io.on('connection', (socket: Socket) => {
         authenticated = true;
         player.active = true;
         player.socket.emit('you', player.serialize());
+        const formbarUser = socket.data.formbarUser as FormbarUser | undefined
+        if (OAUTH_ENABLED && formbarUser) {
+            socket.emit('playTime', getPlayAccessUntil(formbarUser.id))
+        }
+        socket.on('payForPlayTime', async (pin: unknown) => {
+            if (!OAUTH_ENABLED || !formbarUser) {
+                socket.emit('paymentResult', { success: false, message: 'Sign in with Formbar to pay.' })
+                return
+            }
+
+            try {
+                const paidUntil = await payForPlayTime(formbarUser, pin)
+                socket.emit('paymentResult', { success: true, paidUntil })
+            } catch (error) {
+                const message = error instanceof Error ? error.message : 'Payment could not be completed.'
+                console.error(`[payment] Digipog payment failed for Formbar user ${formbarUser.id}:`, error)
+                socket.emit('paymentResult', { success: false, message })
+            }
+        })
         io.emit('playersOnline', players.filter(p => p.active).length);
         sendMatches()
         clearTimeout(authTimeout);

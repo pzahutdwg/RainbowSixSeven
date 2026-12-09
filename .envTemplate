@@ -6,5 +6,7 @@ THIS_URL=http://localhost:3000
 FORMBAR_API_KEY=
 PORT=3000
 OAUTH_ENABLED=true
+# Formbar pool ID that receives play-time payments.
 POOL_ID=
+# Digipog cost for each five-minute play-time purchase.
 PLAY_PRICE=0

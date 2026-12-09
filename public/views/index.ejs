@@ -16,6 +16,13 @@
 
 <body>
     <h1>Pew pew kapow</h1>
+    <% if (oauthEnabled) { %>
+        <section id="playAccess" aria-live="polite">
+            <p>Time until you need to pay: <strong id="playTimeRemaining">00:00</strong></p>
+            <button id="payForPlayTime">Pay <%= playPrice %> Digipogs to add 5 minutes</button>
+            <span id="paymentStatus"></span>
+        </section>
+    <% } %>
     <a href="/mapMaker">Map Maker</a>
     <p id="playerCount">You are the only person online, or you are not connected to the server.</p>
 

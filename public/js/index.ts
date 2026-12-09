@@ -1,6 +1,55 @@
 import { getCookie, me, setCookie, socket } from './requirements.js'
 const winCondition = document.getElementById('winCondition') as HTMLSelectElement
 
+const playTimeRemaining = document.getElementById('playTimeRemaining')
+const payButton = document.getElementById('payForPlayTime') as HTMLButtonElement | null
+const paymentStatus = document.getElementById('paymentStatus')
+let playTimeEndsAt = 0
+
+function renderPlayTime() {
+    if (!playTimeRemaining) return
+    const remaining = Math.max(0, playTimeEndsAt - Date.now())
+    const seconds = Math.ceil(remaining / 1000)
+    playTimeRemaining.textContent = seconds === 0
+        ? '00:00 (payment required)'
+        : `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
+}
+
+if (playTimeRemaining) setInterval(renderPlayTime, 1000)
+
+socket.on('playTime', (paidUntil: number) => {
+    playTimeEndsAt = paidUntil
+    renderPlayTime()
+})
+
+payButton?.addEventListener('click', () => {
+    const pin = window.prompt('Enter your Formbar Digipog PIN to pay:')
+    if (pin === null) return
+    if (!/^\d+$/.test(pin)) {
+        if (paymentStatus) paymentStatus.textContent = 'Enter your numeric Formbar Digipog PIN.'
+        return
+    }
+
+    payButton.disabled = true
+    if (paymentStatus) paymentStatus.textContent = 'Processing payment...'
+    socket.emit('payForPlayTime', Number(pin))
+})
+
+socket.on('paymentResult', (result: { success: boolean; paidUntil?: number; message?: string }) => {
+    if (payButton) payButton.disabled = false
+    if (result.success && typeof result.paidUntil === 'number') {
+        playTimeEndsAt = result.paidUntil
+        if (paymentStatus) paymentStatus.textContent = 'Payment successful.'
+        renderPlayTime()
+    } else if (paymentStatus) {
+        paymentStatus.textContent = result.message || 'Payment could not be completed.'
+    }
+})
+
+socket.on('paymentRequired', () => {
+    if (paymentStatus) paymentStatus.textContent = 'Pay to start or join a match.'
+})
+
 let gameMode = getCookie('gameMode')
 if (gameMode) winCondition.value = gameMode
 
