@@ -66,9 +66,9 @@ export class Operator {
 }
 
 
-export function assignOperatorByName(side: string, name: string | null): Operator {
+export function assignOperatorByName(side: string, gamemode: string, name: string | null): Operator {
     if (!name) return new Operator(availableOperators.find(op => (side == 'team1' && op.side == 'Attack') || (side == 'team2' && op.side == 'Defense'))!)
-    let o = availableOperators.find(o => o.name == name && ((side == 'team1' && o.side == 'Attack') || (side == 'team2' && o.side == 'Defense')))
+    let o = availableOperators.find(o => o.name == name && (gamemode === 'FFA' || (side == 'team1' && o.side == 'Attack') || (side == 'team2' && o.side == 'Defense')))
 
     return o ? new Operator(o) : new Operator(availableOperators.find(op => (side == 'team1' && op.side == 'Attack') || (side == 'team2' && op.side == 'Defense'))!)
 }

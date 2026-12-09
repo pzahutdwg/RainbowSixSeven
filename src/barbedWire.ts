@@ -14,7 +14,7 @@ export default class BarbedWire extends EffectRadius {
     }
 
     update() {
-        for (let player of this.getPlayers()) {
+        for (let player of this.getPlayers().filter(p => p.team === 'team1')) {
             if (Math.abs(player.xVel) > this.maxSpeed) {
                 player.xVel *= 0.7
             }

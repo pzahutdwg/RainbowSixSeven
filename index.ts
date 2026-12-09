@@ -343,7 +343,10 @@ export let players: Player[] = []
 export let matches: Match[] = []
 
 export function sendMatches() {
-    io.emit('match list', matches.filter(m => m.waiting || (m.winCondition == 'FFA' && m.players.length < m.mode) && m.players.length > 0).map(m => m.basicInfo()))
+    io.emit('match list', matches.filter(
+        m => (m.waiting && m.players.length > 0) ||
+            (m.winCondition == 'FFA' && m.players.length < m.mode)
+    ).map(m => m.basicInfo()))
 }
 
 io.on('connection', (socket: Socket) => {

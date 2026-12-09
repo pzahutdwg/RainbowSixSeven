@@ -132,8 +132,14 @@ export default class Player {
     */
     setupListeners() {
         this.socket.on('chooseOp', (opName) => {
-            if (this.match && this.team && (!this.inGame || this.match.roundTransition))
-                this.operator = assignOperatorByName(this.team, opName)
+            const match = this.match
+            if (!match || !this.team || (this.inGame && !match.roundTransition)) return
+
+            this.operator = assignOperatorByName(this.team, this.match?.winCondition || '', opName)
+
+            match.players.forEach(player => {
+                player.socket.emit('gameState', match.serializeFor(player))
+            })
         })
 
         this.socket.on('chooseSpawn', (spawn: string) => {

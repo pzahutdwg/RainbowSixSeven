@@ -23,6 +23,7 @@ export default class Gun {
     bulletInChamber: boolean = true
 
     maxAmmo: number
+    constantMaxAmmo: number
 
     shootCooldown: number
     fireTimeout: NodeJS.Timeout | null = null
@@ -61,6 +62,7 @@ export default class Gun {
         this.rackTime = 400
         this.destruction = 1
         this.maxAmmo = info.maxAmmo
+        this.constantMaxAmmo = info.maxAmmo
 
         switch (info.destruction) {
             case 'Medium':
@@ -111,6 +113,7 @@ export default class Gun {
     fillAmmo() {
         this.quitReload()
         this.bulletsInMag = this.magSize
+        this.maxAmmo = this.constantMaxAmmo
         this.bulletInChamber = false
     }
 

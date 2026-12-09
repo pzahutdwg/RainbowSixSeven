@@ -70,6 +70,8 @@ export default class PhysicsObject {
         if (hitWall) {
             this.hasImpacted = true
             this.rotationSpeed /= 2
+            this.xVelocity *= 0.8
+            this.yVelocity *= 0.8
             const hitX = this.x + (nextX - this.x) * hitTime
             const hitY = this.y + (nextY - this.y) * hitTime
             const rectangle = hitWall.toRectangle()

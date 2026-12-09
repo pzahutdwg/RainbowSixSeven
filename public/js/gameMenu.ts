@@ -1,4 +1,5 @@
 import type { OperatorInfo } from "../../shared/info.js"
+import type GameState from "../../shared/gameState.js"
 import { canvas, gameState } from "./main.js"
 import { me, socket } from "./requirements.js"
 
@@ -148,7 +149,9 @@ function showOperatorsScreen() {
 
     opsDiv.innerHTML = ''
 
-    for (let op of gameState.availableOperators.filter(operator => (operator.side == 'Attack' && me.team == 'team1') || operator.side == 'Defense' && me.team == 'team2')) {
+    for (let op of gameState.availableOperators.filter(operator =>
+        (operator.side == 'Attack' && me.team == 'team1') || operator.side == 'Defense' && me.team == 'team2' || gameState!.winCondition === 'FFA')
+    ) {
         const opBox = document.createElement('div')
         opBox.id = op.name
         opBox.style.backgroundImage = `url("img/icons/operators/${op.name.toLowerCase().replace(/\s/g, "_")}.png")`
@@ -417,9 +420,13 @@ function showReadyScreen() {
     readyScreen.classList.remove('hidden')
     readySelector.classList.add('selected')
 
+    renderReadyPlayers(gameState)
+}
+
+function renderReadyPlayers(state: GameState) {
     readyScreen.innerHTML = ''
 
-    for (let player of gameState!.playersInfo.filter(p => p.team === me.team && p.operator)) {
+    for (let player of state.playersInfo.filter(p => p.team === me.team && p.operator)) {
 
         const opProfile = document.createElement('div')
         opProfile.classList.add('readyOpProfile')
@@ -449,6 +456,10 @@ function showReadyScreen() {
         readyScreen.appendChild(opProfile)
     }
 }
+
+socket.on('gameState', (state: GameState) => {
+    if (!readyScreen.classList.contains('hidden')) renderReadyPlayers(state)
+})
 
 locationsSelector.addEventListener('click', () => showLocationsScreen())
 operatorsSelector.addEventListener('click', () => showOperatorsScreen())

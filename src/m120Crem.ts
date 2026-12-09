@@ -24,8 +24,6 @@ export default class M120_CREM extends Gun {
             emptyReloadTime: 2,
             maxAmmo: 2
         })
-
-        this.beginRack()
     }
 
     fire(from: Player) {

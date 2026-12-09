@@ -17,9 +17,11 @@ import PhysicsObject from "./physicsObject.js"
 import Drone from "./drone.js"
 import EffectRadius from "./effectRadius.js"
 
+export type WinConditions = 'LMS' | 'bomb' | 'FFA'
+
 export default class Match {
     mode: number // Amount of players per team or max players in FFA
-    winCondition: string
+    winCondition: WinConditions
 
     id: number = 0
     creator: number | string = 'unknown'
@@ -97,7 +99,7 @@ export default class Match {
     prepPhaseTime: number = 45 * 1000
     prepPhaseTimeout: NodeJS.Timeout | null = null
 
-    constructor(mode: number, winCondition: string) {
+    constructor(mode: number, winCondition: WinConditions) {
         this.timeCreated = new Date().toString()
         this.mode = mode // Represents the amount of players on one team. For example, mode would be 1 if you are playing a 1v1.
         this.winCondition = winCondition
@@ -564,7 +566,7 @@ export default class Match {
             p.xVel = 0
             p.yVel = 0
             p.hasDefuser = false
-            p.operator = assignOperatorByName(p.team!, p.operator?.name || null)
+            p.operator = assignOperatorByName(p.team!, this.winCondition, p.operator?.name || null)
             p.operator.choosePrimary(p.preferredPrimary)
             p.operator.chooseSecondary(p.preferredSecondary)
             p.operator.chooseGadget(p.preferredGadget)
@@ -1234,7 +1236,7 @@ function rayIntersectsCircle(x1: number, y1: number, x2: number, y2: number, cx:
     return distSq <= r * r;
 }
 
-export function findMatch(mode: number, winCondition: string): Match {
+export function findMatch(mode: number, winCondition: WinConditions): Match {
     // Find a match that isn't full and is the right kind and is still waiting to start
     let foo = matches.find(m => m.mode == mode && (m.waiting || m.winCondition == 'FFA') && m.players.length < m.mode * 2 && m.winCondition == winCondition)
 

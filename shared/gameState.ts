@@ -7,6 +7,7 @@ import PlayerInfo from './playerInfo.js'
 import Story from './story.js'
 import { MapInfo, OperatorInfo } from './info.js'
 import { SerializedEffect } from '../src/effectRadius.js'
+import { WinConditions } from '../src/match.js'
 
 export default interface GameState {
     physicsObjects: Array<{
@@ -42,7 +43,7 @@ export default interface GameState {
     roundTransition: boolean
     teamSwitchRequests: Array<{ id: number, username: string }>
     teamsSwitched: boolean
-    winCondition: string
+    winCondition: WinConditions
     mapInfo: MapInfo
     availableOperators: OperatorInfo[]
 }
