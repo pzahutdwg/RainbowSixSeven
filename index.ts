@@ -92,7 +92,6 @@ function getFormbarPublicKey(): Promise<string> {
 async function getFormbarUser(token: string) {
     const publicKey = await getFormbarPublicKey()
     const user = verifyFormbarToken(token, publicKey)
-    if (user) console.log(`[formbar] OAuth token verified for user ${user.id}`)
     return user
 }
 
@@ -114,14 +113,12 @@ function clearFormbarCookie(res: Response) {
 
 app.get('/login/callback', async (req, res, next) => {
     const token = typeof req.query.token === 'string' ? req.query.token : null
-    console.log(`[oauth] Callback received; token present: ${Boolean(token)}`)
     if (!token) return res.status(400).send('Missing Formbar token')
 
     try {
         const user = await getFormbarUser(token)
         if (!user) return res.status(401).send('Invalid Formbar token')
 
-        console.log(`Formbar login successful for user ${user.id}`)
         setFormbarCookie(res, token)
         return res.redirect('/')
     } catch (error) {
@@ -134,7 +131,6 @@ async function requireFormbarLogin(req: Request, res: Response, next: NextFuncti
     const token = getCookieValue(req.headers.cookie, 'formbar_jwt')
     if (!token) {
         const loginUrl = formbarLoginUrl()
-        console.log(`[oauth] No Formbar cookie for ${req.method} ${req.path}; redirecting to ${loginUrl}`)
         return res.redirect(loginUrl)
     }
 
@@ -142,12 +138,10 @@ async function requireFormbarLogin(req: Request, res: Response, next: NextFuncti
         const user = await getFormbarUser(token)
         if (!user) {
             const loginUrl = formbarLoginUrl()
-            console.log(`[oauth] Formbar rejected cookie for ${req.method} ${req.path}; redirecting to ${loginUrl}`)
             clearFormbarCookie(res)
             return res.redirect(loginUrl)
         }
 
-        console.log(`[oauth] Authenticated Formbar user ${user.id} for ${req.method} ${req.path}`)
         res.locals.formbarUser = user
         return next()
     } catch (error) {
@@ -325,6 +319,7 @@ app.post('/mapMaker/logout', (req, res) => {
 if (OAUTH_ENABLED) {
     io.use(async (socket, next) => {
         const token = getCookieValue(socket.handshake.headers.cookie, 'formbar_jwt')
+        socket.data.formbar_jwt = token
         if (!token) return next(new Error('Formbar login required'))
 
         try {
@@ -360,7 +355,7 @@ io.on('connection', (socket: Socket) => {
         // Ensure only one Player per id
         let player = players.find(p => p.id == id);
         if (!player) {
-            player = new Player(id, socket);
+            player = new Player(id, socket, socket.data.formbarUser);
         } else {
             // If player was connected elsewhere, disconnect old socket
             if (player.socket && player.socket !== socket) {
@@ -368,6 +363,7 @@ io.on('connection', (socket: Socket) => {
             }
             player.socket = socket;
             player.active = true;
+            if (socket.data.formbarUser) player.setFormbarUser(socket.data.formbarUser);
             player.resetSocketListeners();
             player.socket.emit('you', player.serialize())
             player.receivedMap = false

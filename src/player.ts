@@ -5,6 +5,7 @@ import Match from "./match.js"
 import Config from "./config.js"
 import Gun from "./gun.js"
 import { assignOperatorByName, Operator } from "./operator.js"
+import type { FormbarUser } from "./formbarAuth.js"
 import SerializedPlayer from "../shared/serializedPlayer.js"
 import PlayerInfo from "../shared/playerInfo.js"
 import Map from "./map.js"
@@ -36,6 +37,9 @@ export default class Player {
     id: number
     socket: Socket
     active: boolean
+
+    formbarID: string | number | null = null
+    formbarName: string = ''
 
     inGame: boolean
     match: Match | null = null
@@ -108,7 +112,7 @@ export default class Player {
 
     receivedMap: boolean = false
 
-    constructor(id: number, socket: any) {
+    constructor(id: number, socket: Socket, formbarUser?: FormbarUser) {
         this.id = id
         this.username = ''
         this.socket = socket
@@ -118,9 +122,18 @@ export default class Player {
 
         this.keys = {}
 
+        if (formbarUser) this.setFormbarUser(formbarUser)
+
         this.setupListeners()
         players.push(this)
     }
+
+    setFormbarUser(user: FormbarUser) {
+        this.formbarID = user.id
+        this.formbarName = user.displayName
+        if (!this.username) this.username = this.formbarName
+    }
+
     /*
      ::::::::   ::::::::   ::::::::  :::    ::: :::::::::: :::::::::::
     :+:    :+: :+:    :+: :+:    :+: :+:   :+:  :+:            :+:

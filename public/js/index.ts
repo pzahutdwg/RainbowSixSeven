@@ -49,6 +49,7 @@ const sendUsername = document.getElementById('sendUsername') as HTMLButtonElemen
 let foo = getCookie('username')
 
 socket.once('you', (me) => {
+    console.log(me)
     username.placeholder = `Playing as "${foo || me.username || me.id}"`
     if (foo) {
         socket.emit('changeUsername', foo)
