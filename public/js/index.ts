@@ -18,8 +18,6 @@ document.getElementById('ffa')?.addEventListener('click', () => {
     socket.emit('queueMatch', 10, 'FFA')
 })
 
-function joinSpecific(id: number) { socket.emit('joinSpecific', id) }
-
 const playerCount = document.getElementById('playerCount')
 socket.on('playersOnline', amount => {
     if (amount <= 1) return playerCount!.innerText = 'You are the only person online, or you are not connected to the server.'
@@ -37,8 +35,9 @@ socket.on('match list', (matches) => {
         matchList.appendChild(matchLine)
 
         const joinBtn = matchLine.querySelector('.joinBtn') as HTMLButtonElement
+
         joinBtn.addEventListener('click', () => {
-            joinSpecific(parseInt(joinBtn.id))
+            socket.emit('joinSpecific', Number(joinBtn.id))
         })
     }
 })

@@ -19,25 +19,28 @@
     <a href="/mapMaker">Map Maker</a>
     <p id="playerCount">You are the only person online, or you are not connected to the server.</p>
 
-    <button id="1v1" href="/game">Queue 1v1</button>
-    <button id="2v2" href="/game">Queue 2v2</button>
-    <button id="ffa" href="/game">Queue FFA</button>
+    <label> Input your username: <input type="text" placeholder="Input a username" id="username"> </label>
+    <button id="sendUsername">Submit</button>
 
-    <label for="wc">Choose a gamemode:</label>
-    <select id="winCondition" name="wc">
-        <option value="LMS">Last Man Standing</option>
-        <option value="bomb">Bomb</option>
-    </select>
+    <form method="post" action="/queue">
+        <label>Players per team: <input type="number" name="playerCount" required id="playerCount"></label>
+        <label>Game Mode:
+            <select required id="winCondition">
+                <option value="bomb">Bomb</option>
+                <option value="FFA">Free For All</option>
+                <option value="LMS">Last Man/Team Standing</option>
+            </select>
+        </label>
+        <button type="submit">Queue</button>
+    </form>
 
-    <label for="username"> Input your username </label>
-    <input type="text" placeholder="Input a username" id="username" name="username">
-    <button id="sendUsername">okay</button>
-
+    <hr />
     <h2>How to Play:</h2>
     <p>W A S D to move.</p>
     <p>1 & 2 to change between weapons, R to reload.</p>
     <p>F to plant, pickup, or disable the defuser.</p>
     <p>X to drop the defuser.</p>
+    <hr />
     <h3>Gameplay:</h3>
     <p>Red team has a bomb inside the building. Blue team needs to get inside and plant the defuser before 2 minutes is
         up.</p>
@@ -47,6 +50,7 @@
     <p>If the bombs are defused, blue team wins.</p>
     <p>If the defuser is disabled, red team wins.</p>
 
+    <hr />
     <h2>Matches:</h2>
     <div id="matchList"></div>
 </body>
