@@ -1,7 +1,7 @@
 MAPMAKER_PIN=
 ADMIN_IDS=1
-FORMBAR_OAUTH=https://formbar.yorktechapps.com/oauth
-FORMBAR_API=http://formbar.yorktechapps.com/api
+FORMBAR_FRONTEND=https://formbeta.yorktechapps.com
+FORMBAR_API=http://formbarapi.yorktechapps.com/api/v1
 THIS_URL=http://localhost:3000
 FORMBAR_API_KEY=
 PORT=3000

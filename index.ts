@@ -1,6 +1,6 @@
 
 import 'dotenv/config';
-import express, { NextFunction, Request, Response } from 'express';
+import express, { NextFunction, Request, response, Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
@@ -21,7 +21,11 @@ const app = express();
 
 const PORT = process.env.PORT || 3000;
 const FORMBAR_FRONTEND = process.env.FORMBAR_FRONTEND as string
-const FORMBAR_API = process.env.FORMBAR_API as string
+const formbarApiUrl = new URL(process.env.FORMBAR_API as string)
+if (formbarApiUrl.protocol === 'http:' && !['localhost', '127.0.0.1', '::1'].includes(formbarApiUrl.hostname)) {
+    formbarApiUrl.protocol = 'https:'
+}
+const FORMBAR_API = `${formbarApiUrl.origin}${formbarApiUrl.pathname.replace(/\/+$/, '')}`
 const THIS_URL = process.env.THIS_URL as string
 const FORMBAR_API_KEY = process.env.FORMBAR_API_KEY || '' as string
 const OAUTH_ENABLED = process.env.OAUTH_ENABLED?.toLowerCase() !== 'false'
@@ -60,21 +64,27 @@ async function loggedIn(req: Request, res: Response, next: Callback) {
             Authorization: `Bearer ${token}`
         }
     }).then(r => r.json())
+    console.log(response)
 
-    if (!response.success) return res.redirect(`${FORMBAR_FRONTEND}/oauth?redirectURL=${encodeURIComponent(`${THIS_URL}/login/callback`)}`)
+    if (!response.success) res.redirect('/')
 
-    else next()
+    return next()
 }
 
 app.get('/login/callback', (req, res) => {
-    console.log('callback')
     const token = req.query.token
-    if (typeof token !== 'string' || !token.trim()) return res.redirect(`${FORMBAR_FRONTEND}/oauth?redirectURL=${encodeURIComponent(`${THIS_URL}/login/callback`)}`)
-    res.cookie('formbar_jwt', token.trim(), { httpOnly: true, sameSite: 'lax', secure: req.secure })
-    res.redirect('/')
-})
+    if (typeof token !== 'string' || !token.trim()) {
+        console.warn('[oauth] Callback did not include a token')
+        return res.status(400).send('Formbar OAuth callback did not include a token.')
+    }
 
-app.use(loggedIn)
+    res.cookie('formbar_jwt', token.trim(), {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: new URL(THIS_URL).protocol === 'https:'
+    })
+    return res.redirect('/')
+})
 
 function getCookieValue(cookieHeader: string | undefined, key: string) {
     if (!cookieHeader) return null
@@ -97,7 +107,7 @@ function hasValidMapMakerPin(cookieHeader: string | undefined) {
 }
 
 
-app.get('/', (req, res) => {
+app.get('/', loggedIn, (req, res) => {
     // Redirect to game if player is already in an active game
     let id = req.headers.cookie?.split(';').find(c => c.trim().startsWith('id='))
 
