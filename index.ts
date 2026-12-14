@@ -20,20 +20,10 @@ const publicDir = path.join(__dirname, 'public')
 const app = express();
 
 const PORT = process.env.PORT || 3000;
-const FORMBAR_OAUTH = process.env.FORMBAR_OAUTH || 'https://formbar.yorktechapps.com/oauth'
-const formbarApiUrl = new URL(process.env.FORMBAR_API || 'https://formbar.yorktechapps.com/api')
-if (formbarApiUrl.protocol === 'http:' && !['localhost', '127.0.0.1', '::1'].includes(formbarApiUrl.hostname)) {
-    formbarApiUrl.protocol = 'https:'
-}
-const formbarApiPath = formbarApiUrl.pathname.replace(/\/+$/, '')
-const FORMBAR_API = `${formbarApiUrl.origin}${formbarApiPath}`
-const FORMBAR_CERTS = new URL('/certs', formbarApiUrl.origin).toString()
-const thisUrl = new URL(process.env.THIS_URL || `http://localhost:${PORT}`)
-if (['localhost', '127.0.0.1', '::1'].includes(thisUrl.hostname) && !thisUrl.port) {
-    thisUrl.port = String(PORT)
-}
-const THIS_URL = thisUrl.toString().replace(/\/+$/, '')
-const FORMBAR_API_KEY = process.env.FORMBAR_API_KEY || ''
+const FORMBAR_FRONTEND = process.env.FORMBAR_FRONTEND as string
+const FORMBAR_API = process.env.FORMBAR_API as string
+const THIS_URL = process.env.THIS_URL as string
+const FORMBAR_API_KEY = process.env.FORMBAR_API_KEY || '' as string
 const OAUTH_ENABLED = process.env.OAUTH_ENABLED?.toLowerCase() !== 'false'
 const POOL_ID = process.env.POOL_ID || null
 
@@ -43,12 +33,6 @@ const io = new SocketIOServer(httpServer, {
     maxHttpBufferSize: 25 * 1024 * 1024,
 })
 
-const FBSocket = createSocket(FORMBAR_API, {
-    extraHeaders: {
-        api: FORMBAR_API_KEY
-    }
-})
-
 // Set EJS as the view engine
 app.set('views', path.join(publicDir, 'views'))
 app.set('view engine', 'ejs')
@@ -56,125 +40,41 @@ app.use(express.urlencoded({ extended: false }))
 
 app.locals.oauthEnabled = OAUTH_ENABLED
 
-let cachedFormbarPublicKey: { key: string; expiresAt: number } | undefined
-let formbarPublicKeyRequest: Promise<string> | undefined
-
-function getFormbarPublicKey(): Promise<string> {
-    if (cachedFormbarPublicKey && cachedFormbarPublicKey.expiresAt > Date.now()) {
-        return Promise.resolve(cachedFormbarPublicKey.key)
-    }
-
-    if (!formbarPublicKeyRequest) {
-        formbarPublicKeyRequest = (async () => {
-            const response = await fetch(FORMBAR_CERTS)
-            if (!response.ok) {
-                throw new Error(`Formbar public key request failed with status ${response.status}`)
-            }
-
-            const result = await response.json() as { publicKey?: unknown }
-            if (typeof result.publicKey !== 'string' || !result.publicKey.includes('BEGIN PUBLIC KEY')) {
-                throw new Error('Formbar public key response was invalid')
-            }
-
-            cachedFormbarPublicKey = {
-                key: result.publicKey,
-                expiresAt: Date.now() + 5 * 60 * 1000
-            }
-            return result.publicKey
-        })().finally(() => {
-            formbarPublicKeyRequest = undefined
-        })
-    }
-
-    return formbarPublicKeyRequest
-}
-
-async function getFormbarUser(token: string) {
-    const publicKey = await getFormbarPublicKey()
-    const user = verifyFormbarToken(token, publicKey)
-    return user
-}
-
-function formbarLoginUrl() {
-    const loginUrl = new URL(FORMBAR_OAUTH)
-    loginUrl.searchParams.set('redirectURL', `${THIS_URL}/login/callback`)
-    return loginUrl.toString()
-}
-
-function setFormbarCookie(res: Response, token: string) {
-    const secure = new URL(THIS_URL).protocol === 'https:' ? '; Secure' : ''
-    res.setHeader('Set-Cookie', `formbar_jwt=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax${secure}`)
-}
-
-function clearFormbarCookie(res: Response) {
-    const secure = new URL(THIS_URL).protocol === 'https:' ? '; Secure' : ''
-    res.setHeader('Set-Cookie', `formbar_jwt=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`)
-}
-
-app.get('/login/callback', async (req, res, next) => {
-    const token = typeof req.query.token === 'string' ? req.query.token : null
-    if (!token) return res.status(400).send('Missing Formbar token')
-
-    try {
-        const user = await getFormbarUser(token)
-        if (!user) return res.status(401).send('Invalid Formbar token')
-
-        setFormbarCookie(res, token)
-        return res.redirect('/')
-    } catch (error) {
-        console.error('[oauth] Callback token validation failed:', error)
-        return next(error)
-    }
-})
-
-async function requireFormbarLogin(req: Request, res: Response, next: NextFunction) {
-    const token = getCookieValue(req.headers.cookie, 'formbar_jwt')
-    if (!token) {
-        const loginUrl = formbarLoginUrl()
-        return res.redirect(loginUrl)
-    }
-
-    try {
-        const user = await getFormbarUser(token)
-        if (!user) {
-            const loginUrl = formbarLoginUrl()
-            clearFormbarCookie(res)
-            return res.redirect(loginUrl)
-        }
-
-        res.locals.formbarUser = user
-        return next()
-    } catch (error) {
-        console.error(`[oauth] Authentication failed for ${req.method} ${req.path}:`, error)
-        return next(error)
-    }
-}
-
-if (OAUTH_ENABLED) {
-    console.log(`[oauth] Enabled; OAuth URL: ${FORMBAR_OAUTH}; callback URL: ${THIS_URL}/login/callback`)
-    console.log(`[formbar] Signing key URL: ${FORMBAR_CERTS}`)
-    app.use(requireFormbarLogin)
-} else {
-    console.log('[oauth] Disabled by OAUTH_ENABLED')
-}
 app.use(express.static(publicDir))
 
-// How many matches a player can play with one purchase
-const PLAY_PURCHASE_COUNT = 3
+type Callback = (data?: any) => any // Typescript annoying fr
 
-async function pay(amount: number, pin: number, user: Player) {
-    if (!OAUTH_ENABLED) return
-    if (!POOL_ID) return
+async function loggedIn(req: Request, res: Response, next: Callback) {
+    if (!OAUTH_ENABLED) return next()
+    // The callback supplies the JWT cookie, so it cannot require that cookie itself.
+    if (req.path === '/login/callback') return next()
 
-    FBSocket.emit('transferDigipogs', {
-        from: user.id,
-        to: POOL_ID,
-        amount: amount * PLAY_PURCHASE_COUNT * 1.1,
-        reason: `Purchased ${amount * PLAY_PURCHASE_COUNT} plays for Rainbow Six Seven.`,
-        pin: pin,
-        pool: true
-    })
+    const token = getCookieValue(req.headers.cookie, 'formbar_jwt')?.trim()
+    if (!token) {
+        return res.redirect(`${FORMBAR_FRONTEND}/oauth?redirectURL=${encodeURIComponent(`${THIS_URL}/login/callback`)}`)
+    }
+
+    const response = await fetch(`${FORMBAR_API}/user/me`, {
+        method: 'GET',
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    }).then(r => r.json())
+
+    if (!response.success) return res.redirect(`${FORMBAR_FRONTEND}/oauth?redirectURL=${encodeURIComponent(`${THIS_URL}/login/callback`)}`)
+
+    else next()
 }
+
+app.get('/login/callback', (req, res) => {
+    console.log('callback')
+    const token = req.query.token
+    if (typeof token !== 'string' || !token.trim()) return res.redirect(`${FORMBAR_FRONTEND}/oauth?redirectURL=${encodeURIComponent(`${THIS_URL}/login/callback`)}`)
+    res.cookie('formbar_jwt', token.trim(), { httpOnly: true, sameSite: 'lax', secure: req.secure })
+    res.redirect('/')
+})
+
+app.use(loggedIn)
 
 function getCookieValue(cookieHeader: string | undefined, key: string) {
     if (!cookieHeader) return null
@@ -315,24 +215,6 @@ app.post('/mapMaker/logout', (req, res) => {
     res.setHeader('Set-Cookie', 'mapmaker_pin=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0')
     return res.redirect('/')
 })
-
-if (OAUTH_ENABLED) {
-    io.use(async (socket, next) => {
-        const token = getCookieValue(socket.handshake.headers.cookie, 'formbar_jwt')
-        socket.data.formbar_jwt = token
-        if (!token) return next(new Error('Formbar login required'))
-
-        try {
-            const user = await getFormbarUser(token)
-            if (!user) return next(new Error('Invalid Formbar token'))
-
-            socket.data.formbarUser = user
-            return next()
-        } catch (error) {
-            return next(error instanceof Error ? error : new Error(String(error)))
-        }
-    })
-}
 
 export let players: Player[] = []
 export let matches: Match[] = []
