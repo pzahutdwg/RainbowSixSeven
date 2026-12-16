@@ -363,7 +363,7 @@ export default class Player {
 
         if (this.keys.e) {
             if (Number.isFinite(this.activeCam)) {
-                if (this.activeCam as number < this.ownedCams.length + 1) {
+                if (this.activeCam as number < this.ownedCams.length - 1) {
                     (this.activeCam as number)++
                 }
             }
