@@ -16,8 +16,10 @@ import { availableOperators, MapInfo } from "../shared/info.js"
 import PhysicsObject from "./physicsObject.js"
 import Drone from "./drone.js"
 import EffectRadius from "./effectRadius.js"
+import BlackEye from "./blackEye.js"
 
 export type WinConditions = 'LMS' | 'bomb' | 'FFA'
+export type Cameras = Array<Drone | BlackEye>
 
 export default class Match {
     mode: number // Amount of players per team or max players in FFA
@@ -63,7 +65,7 @@ export default class Match {
     stories: Story[] = []
     currentSiteGroup: string = ''
 
-    cameras: Drone[] = []
+    cameras: Cameras = []
 
     defuserDropped: boolean = false
     defuserX: number = 0

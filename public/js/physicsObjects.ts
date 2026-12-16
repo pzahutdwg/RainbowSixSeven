@@ -25,6 +25,9 @@ z8Image.src = 'img/physicsObjects/z8.png'
 const grzmotImage = new Image()
 grzmotImage.src = 'img/physicsObjects/grzmot.png'
 
+const blackEyeImage = new Image()
+blackEyeImage.src = 'img/physicsObjects/blackEye.png'
+
 function scaleImage(image: HTMLImageElement, scale: number) {
     const applyScale = () => {
         image.width = image.naturalWidth * scale
@@ -50,7 +53,8 @@ const physicsImages: Record<string, HTMLImageElement> = {
     'impact': impactImage,
     'nitro': nitroImage,
     'z8': z8Image,
-    'grzmot': grzmotImage
+    'grzmot': grzmotImage,
+    'blackEye': blackEyeImage
 }
 
 export default physicsImages

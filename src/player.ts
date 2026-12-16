@@ -1,6 +1,6 @@
 import type { Socket } from "socket.io"
 import { matches, players } from "../index.js"
-import { findMatch } from "./match.js"
+import { Cameras, findMatch } from "./match.js"
 import Match from "./match.js"
 import Config from "./config.js"
 import Gun from "./gun.js"
@@ -24,6 +24,7 @@ import PhysicsObject from "./physicsObject.js"
 import GrzmotArea from "./grzmotArea.js"
 import SmokeGrenade from "./smokeGrenade.js"
 import Candela from "./candela.js"
+import BlackEye from "./blackEye.js"
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -60,7 +61,7 @@ export default class Player {
     utilGun: Gun | null = null
 
     activeCam: number | null = null
-    ownedCams: Drone[] = []
+    ownedCams: Cameras = []
 
     detonableUtil: Z8Projectile | null = null
     detonableGadget: NitroCell | null = null
@@ -360,6 +361,22 @@ export default class Player {
             this.vKeyDown = false
         }
 
+        if (this.keys.e) {
+            if (Number.isFinite(this.activeCam)) {
+                if (this.activeCam as number < this.ownedCams.length + 1) {
+                    (this.activeCam as number)++
+                }
+            }
+        }
+
+        if (this.keys.q) {
+            if (Number.isFinite(this.activeCam)) {
+                if (this.activeCam as number > 0) {
+                    (this.activeCam as number)--
+                }
+            }
+        }
+
         if (this.keys.g && !this.dead) {
             if (!this.gKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
                 if (this.gadgetCount > 0 && !this.canDetonateGadget) {
@@ -422,6 +439,9 @@ export default class Player {
                         case 'Candela':
                             new Candela(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
                             this.utilCount--
+                            break
+                        case 'Black Eye':
+                            new BlackEye(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, this.match!.cameras.length + 1)
                             break
                         default:
                             break

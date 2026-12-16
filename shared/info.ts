@@ -232,6 +232,23 @@ const six12_info: GunInfo = {
     maxAmmo: 30
 }
 
+const spas12_info: GunInfo = {
+    name: 'SPAS-12',
+    closeDamage: 35,
+    farDamage: 27,
+    maximumEffectiveRange: 4,
+    destruction: 'High',
+    spread: 60,
+    fireRate: 200,
+    type: 'Shotgun',
+    magSize: 6,
+    fullAuto: false,
+    bulletCount: 8,
+    reloadTime: 1,
+    emptyReloadTime: 1,
+    maxAmmo: 29
+}
+
 export const skeletonKey_info: GunInfo = {
     name: 'Skeleton Key',
     closeDamage: 60,
@@ -308,6 +325,23 @@ const scorpionEvo_info: GunInfo = {
     reloadTime: 2.1,
     emptyReloadTime: 3,
     maxAmmo: 210
+}
+
+const mpx_info: GunInfo = {
+    name: 'MPX',
+    closeDamage: 26,
+    farDamage: 15,
+    maximumEffectiveRange: 20,
+    destruction: 'Low',
+    spread: 10,
+    fireRate: 830,
+    type: 'Submachine Gun',
+    magSize: 30,
+    fullAuto: true,
+    bulletCount: 1,
+    reloadTime: 2.4,
+    emptyReloadTime: 3.1,
+    maxAmmo: 150
 }
 
 /*
@@ -439,6 +473,23 @@ const mk1_9mm_info: GunInfo = {
     maxAmmo: 52
 }
 
+const d50_info: GunInfo = {
+    name: 'D-50',
+    closeDamage: 71,
+    farDamage: 35,
+    maximumEffectiveRange: 12,
+    destruction: 'High',
+    spread: 5,
+    fireRate: 550,
+    type: 'Handgun',
+    magSize: 7,
+    fullAuto: false,
+    bulletCount: 1,
+    reloadTime: 2,
+    emptyReloadTime: 2.5,
+    maxAmmo: 35
+}
+
 /*
  ::::::::      :::     :::::::::   ::::::::  :::::::::: ::::::::::: ::::::::
 :+:    :+:   :+: :+:   :+:    :+: :+:    :+: :+:            :+:    :+:    :+:
@@ -493,6 +544,12 @@ const impactGrenade_info: GadgetInfo = {
     name: 'Impact Grenade',
     description: 'Grenade that explodes on impact.'
 }
+
+const nitrocell_info: GadgetInfo = {
+    name: 'Nitro CEll',
+    description: 'Remote detonation C4 explosive.'
+}
+
 /*
  ::::::::  :::::::::   ::::::::
 :+:    :+: :+:    :+: :+:    :+:
@@ -642,11 +699,39 @@ const keller_info: OperatorInfo = {
     ]
 }
 
+const viking_info: OperatorInfo = {
+    name: 'Viking',
+    side: 'Defense',
+    origin: 'Navy POLRBRZ',
+    specialties: ['Intel', 'Support'],
+    difficulty: 2,
+    speed: 2,
+    health: 2,
+    utility: {
+        name: 'Black Eye',
+        description: 'Can set up "Black Eye" cameras, feed accessible by whole team via observation tools.',
+        amount: 3
+    },
+    primaries: [mpx_info, spas12_info],
+    secondaries: [d50_info],
+    gadgets: [
+        {
+            gadget: impactGrenade_info,
+            amount: 2
+        },
+        {
+            gadget: nitrocell_info,
+            amount: 1
+        }
+    ]
+}
+
 //! Available Operators
 export const availableOperators: OperatorInfo[] = [
     blowUpGirl_info,
     smoker_info,
     keller_info,
     yang_info,
-    animal_info
+    animal_info,
+    viking_info
 ]
