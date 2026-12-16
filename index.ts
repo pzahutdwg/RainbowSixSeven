@@ -30,6 +30,7 @@ const THIS_URL = process.env.THIS_URL as string
 const FORMBAR_API_KEY = process.env.FORMBAR_API_KEY || '' as string
 const OAUTH_ENABLED = process.env.OAUTH_ENABLED?.toLowerCase() !== 'false'
 const POOL_ID = process.env.POOL_ID || null
+const PLAY_PRICE = process.env.PLAY_PRICE
 
 const MAPMAKER_PIN = process.env.MAPMAKER_PIN?.trim() ?? ''
 const httpServer = createServer(app);
@@ -43,6 +44,7 @@ app.set('view engine', 'ejs')
 app.use(express.urlencoded({ extended: false }))
 
 app.locals.oauthEnabled = OAUTH_ENABLED
+app.locals.playPrice = PLAY_PRICE
 
 app.use(express.static(publicDir))
 
@@ -50,23 +52,16 @@ type Callback = (data?: any) => any // Typescript annoying fr
 
 async function loggedIn(req: Request, res: Response, next: Callback) {
     if (!OAUTH_ENABLED) return next()
-    // The callback supplies the JWT cookie, so it cannot require that cookie itself.
-    if (req.path === '/login/callback') return next()
 
+    const oauthUrl = `${FORMBAR_FRONTEND}/oauth?redirectURL=${encodeURIComponent(`${THIS_URL}/login/callback`)}`
     const token = getCookieValue(req.headers.cookie, 'formbar_jwt')?.trim()
     if (!token) {
-        return res.redirect(`${FORMBAR_FRONTEND}/oauth?redirectURL=${encodeURIComponent(`${THIS_URL}/login/callback`)}`)
+        return res.redirect(oauthUrl)
     }
 
-    const response = await fetch(`${FORMBAR_API}/user/me`, {
-        method: 'GET',
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
-    }).then(r => r.json())
-    console.log(response)
+    const user = await getFormbarUser(token)
 
-    if (!response.success) res.redirect('/')
+    if (!user) return res.redirect(oauthUrl)
 
     return next()
 }
@@ -85,6 +80,17 @@ app.get('/login/callback', (req, res) => {
     })
     return res.redirect('/')
 })
+
+async function getFormbarUser(jwt: string) {
+    const response = await fetch(`${FORMBAR_API}/user/me`, {
+        method: 'GET',
+        headers: {
+            Authorization: `Bearer ${jwt}`
+        }
+    }).then(r => r.json())
+
+    return response.success && response.data ? response.data : null
+}
 
 function getCookieValue(cookieHeader: string | undefined, key: string) {
     if (!cookieHeader) return null
@@ -126,7 +132,57 @@ app.get('/', loggedIn, (req, res) => {
     res.render('index')
 })
 
-app.get('/lobby', (req, res) => {
+app.get('/pay', loggedIn, (req, res) => {
+    res.render('pay')
+})
+
+app.post('/pay', async (req, res) => {
+    const { pin } = req.body
+
+    const token = getCookieValue(req.headers.cookie, 'formbar_jwt')
+    if (!token) return res.redirect('/')
+
+    const user = await getFormbarUser(token)
+
+    const to = {
+        'id': Number(POOL_ID),
+        'type': 'pool',
+        'request': {}
+    }
+
+    const from = {
+        "id": Number(user.id),
+        "type": "user",
+        "offer": {
+            "0": Number(PLAY_PRICE)
+        },
+        "pin": Number(pin)
+    }
+
+    const body = {
+        to: to,
+        from: from,
+        reason: 'Rainbow 67 Payment'
+    }
+
+    console.log(body)
+
+    const response = await fetch(`${FORMBAR_API}/exchanges`, {
+        method: 'POST',
+        headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+
+    }).then(r => r.json())
+
+    res.send(response)
+})
+
+app.get('/queue', loggedIn)
+
+app.get('/lobby', loggedIn, (req, res) => {
     // Redirect to game if player is already in an active game
     let id = req.headers.cookie?.split(';').find(c => c.trim().startsWith('id='))
 
@@ -149,7 +205,7 @@ function getPlayerById(id: number) {
     return players.find(p => p.id == id);
 }
 
-app.get('/game', (req, res) => {
+app.get('/game', loggedIn, (req, res) => {
     // Get id from cookie
     let id = req.headers.cookie?.split(';').find(c => c.trim().startsWith('id='))
 
@@ -170,7 +226,7 @@ app.get('/game', (req, res) => {
     res.redirect('/')
 })
 
-app.get('/mapMaker', (req, res) => {
+app.get('/mapMaker', loggedIn, (req, res) => {
     if (!hasValidMapMakerPin(req.headers.cookie)) {
         return res.redirect('/mapMaker/login')
     }
@@ -178,7 +234,7 @@ app.get('/mapMaker', (req, res) => {
     res.render('mapMaker')
 })
 
-app.get('/mapMaker/login', (req, res) => {
+app.get('/mapMaker/login', loggedIn, (req, res) => {
     if (!MAPMAKER_PIN) {
         return res.status(503).send('Map maker PIN is not configured on the server.')
     }
