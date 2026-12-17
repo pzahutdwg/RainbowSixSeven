@@ -46,7 +46,8 @@ export default class Player {
     match: Match | null = null
     team: string | null = null
 
-    keys: Record<string, boolean>
+    keys: Record<string, boolean> = {}
+    resetKeys: Record<string, boolean> = {}
 
     x: number | null = null
     y: number | null = null
@@ -120,8 +121,6 @@ export default class Player {
         this.active = true
 
         this.inGame = false
-
-        this.keys = {}
 
         if (formbarUser) this.setFormbarUser(formbarUser)
 
@@ -200,6 +199,9 @@ export default class Player {
                 if (Number.isFinite(input.mouseX)) this.mouseX = input.mouseX
                 if (Number.isFinite(input.mouseY)) this.mouseY = input.mouseY
                 this.aimDir = input.aimDir
+                for (let key in this.keys) {
+                    if (this.keys[key] === false) this.resetKeys[key] = true
+                }
             } else {
                 this.keys = input ?? {}
             }
@@ -294,6 +296,19 @@ export default class Player {
         })
     }
 
+    resetKey(key: string) {
+        this.resetKeys[key] = false
+    }
+
+    keyDown(key: string) {
+        if (this.keys[key] && this.resetKeys[key]) {
+            this.resetKeys[key] = false
+            return true
+        }
+
+        return false
+    }
+
     resetSocketListeners() {
         this.socket.removeAllListeners()
         this.setupListeners()
@@ -361,17 +376,17 @@ export default class Player {
             this.vKeyDown = false
         }
 
-        if (this.keys.e) {
+        if (this.keyDown('e')) {
             if (Number.isFinite(this.activeCam)) {
-                if (this.activeCam as number < this.ownedCams.length - 1) {
+                if (this.activeCam as number < this.ownedCams.length) {
                     (this.activeCam as number)++
                 }
             }
         }
 
-        if (this.keys.q) {
+        if (this.keyDown('q')) {
             if (Number.isFinite(this.activeCam)) {
-                if (this.activeCam as number > 0) {
+                if (this.activeCam as number > 1) {
                     (this.activeCam as number)--
                 }
             }
