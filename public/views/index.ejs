@@ -2,57 +2,61 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rainbow Six Seven</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rainbow Six Seven</title>
 
-    <style>
-        .noMouse {
-            cursor: none;
-        }
-    </style>
+  <style>
+    .noMouse {
+      cursor: none;
+    }
+  </style>
 
 </head>
 
 <body>
-    <h1>Pew pew kapow</h1>
-    <a href="/mapMaker">Map Maker</a>
-    <p id="playerCount">You are the only person online, or you are not connected to the server.</p>
+  <h1>Pew pew kapow</h1>
+  <a href="/mapMaker">Map Maker</a>
+  <p id="playerCount">You are the only person online, or you are not connected to the server.</p>
 
-    <button id="1v1" href="/game">Queue 1v1</button>
-    <button id="2v2" href="/game">Queue 2v2</button>
-    <button id="ffa" href="/game">Queue FFA</button>
+  <button id="1v1" href="/game">Queue 1v1</button>
+  <button id="2v2" href="/game">Queue 2v2</button>
+  <button id="ffa" href="/game">Queue FFA</button>
+  <a href="/queue">Queue 1v1 bomb</a>
 
-    <label for="wc">Choose a gamemode:</label>
-    <select id="winCondition" name="wc">
-        <option value="LMS">Last Man Standing</option>
-        <option value="bomb">Bomb</option>
-    </select>
+  <label for="wc">Choose a gamemode:</label>
+  <select id="winCondition" name="wc">
+    <option value="LMS">Last Man Standing</option>
+    <option value="bomb">Bomb</option>
+  </select>
 
-    <label for="username"> Input your username </label>
-    <input type="text" placeholder="Input a username" id="username" name="username">
-    <button id="sendUsername">okay</button>
+  <label for="username"> Input your username </label>
+  <input type="text" placeholder="Input a username" id="username" name="username">
+  <button id="sendUsername">okay</button>
 
-    <h2>How to Play:</h2>
-    <p>W A S D to move.</p>
-    <p>1 & 2 to change between weapons, R to reload.</p>
-    <p>F to plant, pickup, or disable the defuser.</p>
-    <p>X to drop the defuser.</p>
-    <h3>Gameplay:</h3>
-    <p>Red team has a bomb inside the building. Blue team needs to get inside and plant the defuser before 2 minutes is
-        up.</p>
-    <p>Once the defuser is planted, red team needs to disable the defuser before 30 seconds is up.</p>
-    <p>If blue team is eliminated before the defuser is planted, they lose.</p>
-    <p>If red team is eliminated, they lose.</p>
-    <p>If the bombs are defused, blue team wins.</p>
-    <p>If the defuser is disabled, red team wins.</p>
+  <h2>How to Play:</h2>
+  <p>W A S D to move.</p>
+  <p>1 & 2 to change between weapons, R to reload.</p>
+  <p>F to plant, pickup, or disable the defuser.</p>
+  <p>X to drop the defuser.</p>
+  <h3>Gameplay:</h3>
+  <p>Red team has a bomb inside the building. Blue team needs to get inside and plant the defuser before 2 minutes is
+    up.</p>
+  <p>Once the defuser is planted, red team needs to disable the defuser before 30 seconds is up.</p>
+  <p>If blue team is eliminated before the defuser is planted, they lose.</p>
+  <p>If red team is eliminated, they lose.</p>
+  <p>If the bombs are defused, blue team wins.</p>
+  <p>If the defuser is disabled, red team wins.</p>
 
-    <h2>Matches:</h2>
-    <div id="matchList"></div>
+  <h2>Matches:</h2>
+  <div id="matchList"></div>
 </body>
 
 <%- include('partials/requirements.ejs') %>
 
-    <script src="js/index.js" type="module"></script>
+<script>
+  window.oauthEnabled = <%- JSON.stringify(oauthEnabled) %>
+</script>
+<script src="js/index.js" type="module"></script>
 
 </html>

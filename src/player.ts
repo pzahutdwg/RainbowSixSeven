@@ -1,6 +1,6 @@
 import type { Socket } from "socket.io"
 import { matches, players } from "../index.js"
-import { Cameras, findMatch } from "./match.js"
+import { Cameras, findMatch, WinConditions } from "./match.js"
 import Match from "./match.js"
 import Config from "./config.js"
 import Gun from "./gun.js"
@@ -181,12 +181,6 @@ export default class Player {
             this.socket.emit('gameState', this.match.serializeFor(this))
         })
 
-        this.socket.on('queueMatch', (mode = 1, winCondition = 'LMS') => {
-            if (this.match || !mode) return
-            let match = findMatch(mode, winCondition)
-            if (match.join(this) && match.creator == 'unknown') match.creator = this.username || this.id
-        })
-
         this.socket.on('joinSpecific', (id) => {
             let match = matches.find(m => m.id === id)
             if (!match) return
@@ -294,6 +288,12 @@ export default class Player {
                 this.socket.emit('loadMap', null);
             }
         })
+    }
+
+    queueMatch(mode: number, winCondition: WinConditions) {
+        if (this.match || !mode) return
+        let match = findMatch(mode, winCondition)
+        if (match.join(this) && match.creator == 'unknown') match.creator = this.username || this.id
     }
 
     resetKey(key: string) {

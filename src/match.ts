@@ -1240,7 +1240,13 @@ function rayIntersectsCircle(x1: number, y1: number, x2: number, y2: number, cx:
 
 export function findMatch(mode: number, winCondition: WinConditions): Match {
     // Find a match that isn't full and is the right kind and is still waiting to start
-    let foo = matches.find(m => m.mode == mode && (m.waiting || m.winCondition == 'FFA') && m.players.length < m.mode * 2 && m.winCondition == winCondition)
+    let foo = matches.find(m => {
+        if (m.mode != mode || m.winCondition != winCondition) return false
+        if (!m.waiting && m.winCondition != 'FFA') return false
+
+        const capacity = m.winCondition == 'FFA' ? m.mode : m.mode * 2
+        return m.players.length < capacity
+    })
 
     if (!foo) foo = new Match(mode, winCondition) // Make a new match if none found
     return foo

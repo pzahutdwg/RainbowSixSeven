@@ -4,17 +4,35 @@ const winCondition = document.getElementById('winCondition') as HTMLSelectElemen
 let gameMode = getCookie('gameMode')
 if (gameMode) winCondition.value = gameMode
 
+declare global {
+    interface Window {
+        oauthEnabled: boolean
+    }
+}
+
 document.getElementById('1v1')?.addEventListener('click', () => {
+    if (window.oauthEnabled) {
+        window.location.href = `/pay?mode=1&winCondition=${encodeURIComponent(winCondition.value)}`
+        return
+    }
     socket.emit('queueMatch', 1, winCondition.value)
     setCookie('gameMode', winCondition.value, 5)
 })
 
 document.getElementById('2v2')?.addEventListener('click', () => {
+    if (window.oauthEnabled) {
+        window.location.href = `/pay?mode=2&winCondition=${encodeURIComponent(winCondition.value)}`
+        return
+    }
     socket.emit('queueMatch', 2, winCondition.value)
     setCookie('gameMode', winCondition.value, 5)
 })
 
 document.getElementById('ffa')?.addEventListener('click', () => {
+    if (window.oauthEnabled) {
+        window.location.href = '/pay?mode=10&winCondition=FFA'
+        return
+    }
     socket.emit('queueMatch', 10, 'FFA')
 })
 

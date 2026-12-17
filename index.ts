@@ -10,7 +10,7 @@ import type { Socket } from 'socket.io';
 import { io as createSocket } from 'socket.io-client';
 
 import Player from './src/player.js'
-import Match from './src/match.js'
+import Match, { WinConditions } from './src/match.js'
 import { verifyFormbarToken } from './src/formbarAuth.js'
 
 const __filename = fileURLToPath(import.meta.url);
@@ -21,6 +21,7 @@ const app = express();
 
 const PORT = process.env.PORT || 3000;
 const FORMBAR_FRONTEND = process.env.FORMBAR_FRONTEND as string
+// Idk why but this stops that weird loop thing
 const formbarApiUrl = new URL(process.env.FORMBAR_API as string)
 if (formbarApiUrl.protocol === 'http:' && !['localhost', '127.0.0.1', '::1'].includes(formbarApiUrl.hostname)) {
     formbarApiUrl.protocol = 'https:'
@@ -133,16 +134,46 @@ app.get('/', loggedIn, (req, res) => {
 })
 
 app.get('/pay', loggedIn, (req, res) => {
-    res.render('pay')
+    if (!OAUTH_ENABLED) return res.redirect('/')
+
+    const mode = req.query.mode === undefined ? 1 : Number(req.query.mode)
+    const winCondition = typeof req.query.winCondition === 'string'
+        ? req.query.winCondition as WinConditions
+        : 'bomb'
+
+    if (!Number.isInteger(mode) || mode < 1 ||
+        !['LMS', 'bomb', 'FFA'].includes(winCondition)) {
+        return res.redirect('/')
+    }
+
+    const formAction = `/pay?mode=${encodeURIComponent(String(mode))}&winCondition=${encodeURIComponent(winCondition)}`
+    return res.render('pay', { formAction })
 })
 
 app.post('/pay', async (req, res) => {
+    if (!OAUTH_ENABLED) return res.redirect('/')
+
     const { pin } = req.body
+    const mode = req.query.mode === undefined ? 1 : Number(req.query.mode)
+    const winCondition = typeof req.query.winCondition === 'string'
+        ? req.query.winCondition as WinConditions
+        : 'bomb'
+
+    if (!Number.isInteger(mode) || mode < 1 ||
+        !['LMS', 'bomb', 'FFA'].includes(winCondition)) {
+        return res.redirect('/')
+    }
 
     const token = getCookieValue(req.headers.cookie, 'formbar_jwt')
     if (!token) return res.redirect('/')
 
+    const playerId = Number(getCookieValue(req.headers.cookie, 'id'))
+    if (!Number.isInteger(playerId) || !players.some(player => player.id === playerId)) {
+        return res.redirect('/')
+    }
+
     const user = await getFormbarUser(token)
+    if (!user) return res.redirect('/')
 
     const to = {
         'id': Number(POOL_ID),
@@ -177,10 +208,46 @@ app.post('/pay', async (req, res) => {
 
     }).then(r => r.json())
 
-    res.send(response)
+    if (!response.success) {
+        return res.redirect(`/pay?mode=${encodeURIComponent(String(mode))}&winCondition=${encodeURIComponent(winCondition)}`)
+    }
+
+    if (!Number.isFinite(playerId) || !queueMatch(playerId, mode, winCondition)) {
+        return res.redirect('/')
+    }
+
+    return res.redirect('/lobby')
 })
 
-app.get('/queue', loggedIn)
+function queueMatch(playerId: number, mode: number, winCondition: WinConditions): boolean {
+    const player = players.find(p => p.id === playerId)
+    if (!player) return false
+    if (player.match) return true
+
+    player.queueMatch(mode, winCondition)
+    return player.match !== null
+}
+
+app.get('/queue', loggedIn, (req, res) => {
+    const playerId = Number(getCookieValue(req.headers.cookie, 'id'))
+    const mode = req.query.mode === undefined ? 1 : Number(req.query.mode)
+    const winCondition = typeof req.query.winCondition === 'string'
+        ? req.query.winCondition as WinConditions
+        : 'bomb'
+
+    if (OAUTH_ENABLED) return res.redirect(`/pay?mode=${mode}&winCondition=${winCondition}`)
+
+    if (!Number.isInteger(mode) || mode < 1 ||
+        !['LMS', 'bomb', 'FFA'].includes(winCondition)) {
+        return res.redirect('/')
+    }
+
+    if (!Number.isFinite(playerId) || !queueMatch(playerId, mode, winCondition)) {
+        return res.redirect('/')
+    }
+
+    return res.redirect('/lobby')
+})
 
 app.get('/lobby', loggedIn, (req, res) => {
     // Redirect to game if player is already in an active game
@@ -299,9 +366,15 @@ io.on('connection', (socket: Socket) => {
     // Ask client to authenticate
     socket.emit('auth');
 
-    socket.once('auth', (id: number) => {
+    socket.once('auth', (rawId: number | string) => {
+        const id = Number(rawId)
+        if (!Number.isInteger(id) || id < 1) {
+            socket.disconnect(true)
+            return
+        }
+
         // Ensure only one Player per id
-        let player = players.find(p => p.id == id);
+        let player = players.find(p => p.id === id);
         if (!player) {
             player = new Player(id, socket, socket.data.formbarUser);
         } else {

@@ -11,10 +11,13 @@
     <h1>Input your pin to play. Cost is
         <%= playPrice %> Digipogs
     </h1>
-    <form method="post">
+    <form method="post" action="<%= formAction %>">
         <input type="password" id="pin" name="pin" placeholder="Enter your pin">
-        <input type='submit'>
+        <button id="submitPayment" type="submit" disabled>Connecting...</button>
     </form>
 </body>
+
+<%- include('partials/requirements.ejs') %>
+<script src="js/pay.js" type="module"></script>
 
 </html>
