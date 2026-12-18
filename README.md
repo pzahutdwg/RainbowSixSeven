@@ -1,3 +1,13 @@
+## Launching 
+```
+npm run br
+```
+or
+```
+npx tsc --build
+node app
+```
+
 ## Issues
 Feel free to add issues to the repo! Any feedback helps.
 
