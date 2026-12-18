@@ -33,6 +33,11 @@ const OAUTH_ENABLED = process.env.OAUTH_ENABLED?.toLowerCase() !== 'false'
 const POOL_ID = process.env.POOL_ID || null
 const PLAY_PRICE = process.env.PLAY_PRICE
 
+const ADMIN_IDS = (process.env.ADMIN_IDS || '')
+    .split(',')
+    .map(id => Number(id.trim()))
+    .filter(id => Number.isInteger(id) && id > 0)
+
 const MAPMAKER_PIN = process.env.MAPMAKER_PIN?.trim() ?? ''
 const httpServer = createServer(app);
 const io = new SocketIOServer(httpServer, {
@@ -133,8 +138,16 @@ app.get('/', loggedIn, (req, res) => {
     res.render('index')
 })
 
-app.get('/pay', loggedIn, (req, res) => {
+app.get('/pay', loggedIn, async (req, res) => {
     if (!OAUTH_ENABLED) return res.redirect('/')
+
+    const token = getCookieValue(req.headers.cookie, 'formbar_jwt')
+    if (token) {
+        const user = await getFormbarUser(token)
+        if (user && ADMIN_IDS.includes(Number(user.id))) {
+            return res.redirect('/')
+        }
+    }
 
     const mode = req.query.mode === undefined ? 1 : Number(req.query.mode)
     const winCondition = typeof req.query.winCondition === 'string'
@@ -190,6 +203,15 @@ app.post('/pay', async (req, res) => {
 
     const user = await getFormbarUser(token)
     if (!user) return res.redirect('/')
+
+    if (ADMIN_IDS.includes(Number(user.id))) {
+        const queued = matchIdProvided
+            ? queueSpecific(playerId, id!)
+            : queueMatch(playerId, mode, winCondition)
+
+        if (!queued) return res.redirect('/')
+        return res.redirect('/lobby')
+    }
 
     const to = {
         'id': Number(POOL_ID),
@@ -263,7 +285,7 @@ function queueSpecific(playerId: number, matchId: number) {
     return player.match !== null
 }
 
-app.get('/queue', loggedIn, (req, res) => {
+app.get('/queue', loggedIn, async (req, res) => {
     const playerId = Number(getCookieValue(req.headers.cookie, 'id'))
     const mode = req.query.mode === undefined ? 1 : Number(req.query.mode)
     const winCondition = typeof req.query.winCondition === 'string'
@@ -284,6 +306,19 @@ app.get('/queue', loggedIn, (req, res) => {
     }
 
     if (OAUTH_ENABLED) {
+        const token = getCookieValue(req.headers.cookie, 'formbar_jwt')
+        if (token) {
+            const user = await getFormbarUser(token)
+            if (user && ADMIN_IDS.includes(Number(user.id))) {
+                const queued = matchIdProvided
+                    ? queueSpecific(playerId, matchId!)
+                    : queueMatch(playerId, mode, winCondition)
+
+                if (!Number.isFinite(playerId) || !queued) return res.redirect('/')
+                return res.redirect('/lobby')
+            }
+        }
+
         return res.redirect(`/pay?mode=${encodeURIComponent(String(mode))}&winCondition=${encodeURIComponent(winCondition)}${matchIdProvided ? `&id=${encodeURIComponent(String(matchId))}` : ''}`)
     }
 
