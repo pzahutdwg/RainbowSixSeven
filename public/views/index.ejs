@@ -19,17 +19,26 @@
   <a href="/mapMaker">Map Maker</a>
   <p id="playerCount">You are the only person online, or you are not connected to the server.</p>
 
-  <a href="/queue">Queue 1v1 bomb</a>
+  <div>
+    <label for="username"> Input your username: </label>
+    <input type="text" placeholder="Input a username" id="username" name="username">
+    <button id="sendUsername">okay</button>
+  </div>
 
-  <label for="wc">Choose a gamemode:</label>
+  <label for="wc">Choose a gamemode: </label>
   <select id="winCondition" name="wc">
-    <option value="LMS">Last Man Standing</option>
     <option value="bomb">Bomb</option>
+    <option value="FFA">Free For All</option>
+    <option value="LMS">Last Man Standing</option>
   </select>
 
-  <label for="username"> Input your username </label>
-  <input type="text" placeholder="Input a username" id="username" name="username">
-  <button id="sendUsername">okay</button>
+  <label>Choose a team size: <input id='mode' type="number" min="1" value="1"></label>
+
+  <button id="queue">Queue Match</button>
+
+  <br>
+
+
 
   <h2>How to Play:</h2>
   <p>W A S D to move.</p>

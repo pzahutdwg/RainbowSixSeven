@@ -1,5 +1,6 @@
 import { getCookie, me, setCookie, socket } from './requirements.js'
 const winCondition = document.getElementById('winCondition') as HTMLSelectElement
+const mode = document.getElementById('mode') as HTMLInputElement
 
 let gameMode = getCookie('gameMode')
 if (gameMode) winCondition.value = gameMode
@@ -24,7 +25,7 @@ socket.on('match list', (matches) => {
     matchList.innerHTML = ''
     for (let match of matches) {
         const matchLine = document.createElement('div')
-        matchLine.innerHTML = `<p><strong>id: ${match.id}</strong> - ${match.winCondition} (${match.playerCount} / ${match.mode * 2}) - Created ${match.timeCreated} by <strong>${match.creator}</strong><button style="margin-left:2em" class="joinBtn" id="${match.id}">Join</button></p>`
+        matchLine.innerHTML = `<p><strong>id: ${match.id}</strong> - ${match.winCondition} (${match.playerCount} / ${match.winCondition === 'FFA' ? match.mode : match.mode * 2}) - Created ${match.timeCreated} by <strong>${match.creator}</strong><button style="margin-left:2em" class="joinBtn" id="${match.id}">Join</button></p>`
         matchList.appendChild(matchLine)
 
         const joinBtn = matchLine.querySelector('.joinBtn') as HTMLButtonElement
@@ -54,4 +55,11 @@ sendUsername.addEventListener('click', () => {
     setCookie('username', newUsername, 5)
 
     foo = newUsername
+})
+
+const queueButton = document.getElementById('queue') as HTMLButtonElement
+
+queueButton.addEventListener('click', () => {
+    let lobbySize = Number(mode.value)
+    window.location.href = `/queue?mode=${lobbySize}&winCondition=${winCondition.value}`
 })

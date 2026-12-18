@@ -51,7 +51,7 @@ const matchStatusHeader = document.getElementById('matchStatus') as HTMLHeadElem
 
 const leaveButton = document.getElementById('leave') as HTMLButtonElement
 leaveButton.addEventListener('click', (e) => {
-    socket.emit('leaveLobby')
+    if (window.confirm('Are you sure? Rejoining a match or creating a new one will make you pay again.')) socket.emit('leaveLobby')
 })
 
 socket.on('starting', () => {
