@@ -34,6 +34,17 @@ function getGoodID(): number {
     return id
 }
 
+function isSafeUsername(name: unknown): name is string {
+    if (typeof name !== 'string') return false
+
+    const trimmedName = name.trim()
+    if (!trimmedName || trimmedName.length > 32) return false
+
+    // Reject markup characters and control characters. This prevents names
+    // from becoming HTML and avoids malformed text from untrusted input.
+    return !/[<>&"'`]/u.test(trimmedName) && !/[\u0000-\u001F\u007F]/u.test(trimmedName)
+}
+
 export default class Player {
     id: number
     socket: Socket
@@ -130,7 +141,7 @@ export default class Player {
 
     setFormbarUser(user: FormbarUser) {
         this.formbarID = user.id
-        this.formbarName = user.displayName
+        this.formbarName = isSafeUsername(user.displayName) ? user.displayName.trim() : ''
         if (!this.username) this.username = this.formbarName
     }
 
@@ -235,7 +246,8 @@ export default class Player {
         })
 
         this.socket.on('changeUsername', (name) => {
-            this.username = name
+            if (!isSafeUsername(name)) return
+            this.username = name.trim()
         })
 
         this.socket.on('ping', () => this.socket.emit('ping'))
