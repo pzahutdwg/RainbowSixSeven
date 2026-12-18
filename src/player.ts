@@ -1,21 +1,30 @@
 import type { Socket } from "socket.io"
 import { matches, players } from "../index.js"
-import { findMatch } from "./match.js"
+import { Cameras, findMatch, WinConditions } from "./match.js"
 import Match from "./match.js"
 import Config from "./config.js"
 import Gun from "./gun.js"
-import SerializedGun from "../shared/serializedGun.js"
 import { assignOperatorByName, Operator } from "./operator.js"
+import type { FormbarUser } from "./formbarAuth.js"
 import SerializedPlayer from "../shared/serializedPlayer.js"
 import PlayerInfo from "../shared/playerInfo.js"
 import Map from "./map.js"
-import Grenade from "./grenade.js"
 import saveMap from "./saveMap.js"
 import path from "path"
 import fs from 'fs';
-import ImpactGrenade from "./impactGrenade.js"
-import FlashBang from "./flashbang.js"
 import Drone from "./drone.js"
+import GrzmotObject from "./grzmotObject.js"
+import Grenade from "./grenade.js"
+import BarbedWire from "./barbedWire.js"
+import FlashBang from "./flashbang.js"
+import NitroCell from "./nitroCell.js"
+import ImpactGrenade from "./impactGrenade.js"
+import Z8Projectile from "./z8Projectile.js"
+import PhysicsObject from "./physicsObject.js"
+import GrzmotArea from "./grzmotArea.js"
+import SmokeGrenade from "./smokeGrenade.js"
+import Candela from "./candela.js"
+import BlackEye from "./blackEye.js"
 let takenPromptIDs: number[] = []
 
 function getGoodID(): number {
@@ -30,11 +39,15 @@ export default class Player {
     socket: Socket
     active: boolean
 
+    formbarID: string | number | null = null
+    formbarName: string = ''
+
     inGame: boolean
     match: Match | null = null
     team: string | null = null
 
-    keys: Record<string, boolean>
+    keys: Record<string, boolean> = {}
+    resetKeys: Record<string, boolean> = {}
 
     x: number | null = null
     y: number | null = null
@@ -42,25 +55,38 @@ export default class Player {
     xVel: number = 0
     yVel: number = 0
 
-    viewingX: number | null = null
-    viewingY: number | null = null
-    viewingZ: number | null = null
+    viewingX: number = 0
+    viewingY: number = 0
+    viewingZ: number = 0
+
+    utilGun: Gun | null = null
 
     activeCam: number | null = null
-    ownedCams: Drone[] = []
+    ownedCams: Cameras = []
+
+    detonableUtil: Z8Projectile | null = null
+    detonableGadget: NitroCell | null = null
 
     defaultThrowSpeed: number = 40
     flashBanged: number = 0 // Represents the alpha amount to cover the screen with white
+    inSmoke: boolean = false
 
     aimDir: number = 0
     mouseX: number = 0
     mouseY: number = 0
+
+    utilCount: number = 0
+    gadgetCount: number = 0
 
     kills: number = 0
     deaths: number = 0
 
     leftMouseDown: boolean = false
     leftMouseReset: boolean = true
+    middleMouseDown: boolean = false
+
+    canDetonateUtil: boolean = false
+    canDetonateGadget: boolean = false
 
     primary: Gun | null = null
     secondary: Gun | null = null
@@ -82,12 +108,13 @@ export default class Player {
     hasDefuser: boolean = false
     vKeyDown: boolean = false
     gKeyDown: boolean = false
+    specialUtilityKeyDown: boolean = false
     fiveKeyDown: boolean = false
     canDefuse: boolean = false
 
     receivedMap: boolean = false
 
-    constructor(id: number, socket: any) {
+    constructor(id: number, socket: Socket, formbarUser?: FormbarUser) {
         this.id = id
         this.username = ''
         this.socket = socket
@@ -95,11 +122,18 @@ export default class Player {
 
         this.inGame = false
 
-        this.keys = {}
+        if (formbarUser) this.setFormbarUser(formbarUser)
 
         this.setupListeners()
         players.push(this)
     }
+
+    setFormbarUser(user: FormbarUser) {
+        this.formbarID = user.id
+        this.formbarName = user.displayName
+        if (!this.username) this.username = this.formbarName
+    }
+
     /*
      ::::::::   ::::::::   ::::::::  :::    ::: :::::::::: :::::::::::
     :+:    :+: :+:    :+: :+:    :+: :+:   :+:  :+:            :+:
@@ -111,8 +145,14 @@ export default class Player {
     */
     setupListeners() {
         this.socket.on('chooseOp', (opName) => {
-            if (this.match && this.team && (!this.inGame || this.match.roundTransition))
-                this.operator = assignOperatorByName(this.team, opName)
+            const match = this.match
+            if (!match || !this.team || (this.inGame && !match.roundTransition)) return
+
+            this.operator = assignOperatorByName(this.team, this.match?.winCondition || '', opName)
+
+            match.players.forEach(player => {
+                player.socket.emit('gameState', match.serializeFor(player))
+            })
         })
 
         this.socket.on('chooseSpawn', (spawn: string) => {
@@ -141,40 +181,43 @@ export default class Player {
             this.socket.emit('gameState', this.match.serializeFor(this))
         })
 
-        this.socket.on('queueMatch', (mode = 1, winCondition = 'LMS') => {
-            if (this.match || !mode) return
-            let match = findMatch(mode, winCondition)
-            if (match.join(this) && match.creator == 'unknown') match.creator = this.username || this.id
-        })
-
-        this.socket.on('joinSpecific', (id) => {
-            let match = matches.find(m => m.id === id)
-            if (!match) return
-            match.join(this)
-        })
-
         this.socket.on('updateInput', input => {
             if (input && typeof input === 'object' && 'keys' in input) {
                 this.keys = input.keys ?? {}
                 if (Number.isFinite(input.mouseX)) this.mouseX = input.mouseX
                 if (Number.isFinite(input.mouseY)) this.mouseY = input.mouseY
                 this.aimDir = input.aimDir
+                for (let key in this.keys) {
+                    if (this.keys[key] === false) this.resetKeys[key] = true
+                }
             } else {
                 this.keys = input ?? {}
             }
         })
 
         this.socket.on('mousedown', (data) => {
-            if (!(data.button == 0)) return
-            this.leftMouseDown = true
-            this.aimDir = data.direction
+            if (data.button == 0) {
+                this.leftMouseDown = true
+                this.aimDir = data.direction
+            }
+
+            if (data.button == 1) {
+                this.middleMouseDown = true
+                this.aimDir = data.direction
+            }
         })
 
         this.socket.on('mouseup', (data) => {
-            if (!(data.button == 0)) return
-            this.leftMouseDown = false
-            this.aimDir = data.direction
-            this.leftMouseReset = true
+            if (data.button == 0) {
+                this.leftMouseDown = false
+                this.aimDir = data.direction
+                this.leftMouseReset = true
+            }
+
+            if (data.button == 1) {
+                this.middleMouseDown = false
+                this.aimDir = data.direction
+            }
         })
 
         this.socket.on('noReceive', () => this.receivedMap = false)
@@ -241,6 +284,19 @@ export default class Player {
         })
     }
 
+    resetKey(key: string) {
+        this.resetKeys[key] = false
+    }
+
+    keyDown(key: string) {
+        if (this.keys[key] && this.resetKeys[key]) {
+            this.resetKeys[key] = false
+            return true
+        }
+
+        return false
+    }
+
     resetSocketListeners() {
         this.socket.removeAllListeners()
         this.setupListeners()
@@ -279,6 +335,7 @@ export default class Player {
         // Check if alive
         if (this.health <= 0) {
             this.dead = true
+            this.activeCam = null
             this.health = 0
 
             if (this.match?.winCondition == 'FFA' && !this.respawning) {
@@ -289,7 +346,6 @@ export default class Player {
 
                 this.respawning = true
             }
-
         }
 
         if (this.dead || this.keys.x) {
@@ -308,13 +364,99 @@ export default class Player {
             this.vKeyDown = false
         }
 
+        if (this.keyDown('e')) {
+            if (Number.isFinite(this.activeCam)) {
+                if (this.activeCam as number < this.ownedCams.length) {
+                    (this.activeCam as number)++
+                }
+            }
+        }
+
+        if (this.keyDown('q')) {
+            if (Number.isFinite(this.activeCam)) {
+                if (this.activeCam as number > 1) {
+                    (this.activeCam as number)--
+                }
+            }
+        }
+
         if (this.keys.g && !this.dead) {
             if (!this.gKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
-                new FlashBang(this.x, this.y, 5, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                if (this.gadgetCount > 0 && !this.canDetonateGadget) {
+                    switch (this.operator!.gadget.name) {
+                        case 'Flash Grenade':
+                            new FlashBang(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                            break
+                        case 'Barbed Wire':
+                            new BarbedWire(this.x, this.y, this.z, this.match)
+                            break
+                        case 'Impact Grenade':
+                            new ImpactGrenade(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                            break
+                        case 'Nitro Cell':
+                            let foo = new NitroCell(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this)
+                            this.detonableGadget = foo
+                            break
+                        case 'Claymore':
+                            break
+                        case 'Breach Charge':
+                            break
+                        case 'Proximity Alarm':
+                            break
+                        case 'Smoke Grenade':
+                            new SmokeGrenade(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                            break
+                        default:
+                            break
+                    }
+
+                    this.gadgetCount--
+                } else {
+                    this.detonableGadget?.detonate()
+                    this.detonableGadget = null
+                }
             }
             this.gKeyDown = true
         } else {
             this.gKeyDown = false
+        }
+
+        if (this.middleMouseDown && !this.dead) {
+            if (!this.specialUtilityKeyDown && this.match && this.x !== null && this.y !== null && this.z !== null) {
+                if (this.utilCount > 0 && !this.canDetonateUtil) {
+                    switch (this.operator?.info.utility.name) {
+                        case 'Compound Z8':
+                            let foo = new Z8Projectile(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this)
+                            this.detonableUtil = foo
+                            this.utilCount--
+                            break
+                        case 'Grzmot Mine':
+                            new GrzmotObject(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                            this.utilCount--
+                            break
+                        case 'M120 CREM':
+                        case 'Skeleton Key':
+                            if (this.selectedWeapon!.name !== this.utilGun?.name) this.selectedWeapon = this.utilGun
+                            else this.selectedWeapon = this.primary
+                            break
+                        case 'Candela':
+                            new Candela(this.x, this.y, 20, this.z, this.aimDir, this.defaultThrowSpeed, this.match)
+                            this.utilCount--
+                            break
+                        case 'Black Eye':
+                            new BlackEye(this.x, this.y, this.z, this.aimDir, this.defaultThrowSpeed, this.match, this, this.match!.cameras.length + 1)
+                            break
+                        default:
+                            break
+                    }
+                } else {
+                    this.detonableUtil?.detonate()
+                    this.detonableUtil = null
+                }
+            }
+            this.specialUtilityKeyDown = true
+        } else {
+            this.specialUtilityKeyDown = false
         }
 
         if (this.match) {
@@ -440,9 +582,9 @@ export default class Player {
 
         // Camera stick to player or drone
         if (this.activeCam === null) {
-            this.viewingX = this.x
-            this.viewingY = this.y
-            this.viewingZ = this.z
+            this.viewingX = this.x!
+            this.viewingY = this.y!
+            this.viewingZ = this.z!
         } else {
             let drone = this.ownedCams.find(d => d.camId === this.activeCam)
             if (drone) {
@@ -451,9 +593,9 @@ export default class Player {
                 this.viewingZ = drone.floor
             } else {
                 // Fallback so no breaky
-                this.viewingX = this.x
-                this.viewingY = this.y
-                this.viewingZ = this.z
+                this.viewingX = this.x!
+                this.viewingY = this.y!
+                this.viewingZ = this.z!
             }
         }
 
@@ -480,6 +622,11 @@ export default class Player {
             dead: this.dead,
             primary: this.primary?.serialize(),
             secondary: this.secondary?.serialize(),
+            utilGun: this.utilGun?.serialize(),
+            utility: this.operator?.info.utility,
+            utilCount: this.utilCount,
+            gadgetCount: this.gadgetCount,
+            gadget: this.operator?.gadget,
             selectedWeapon: this.selectedWeapon?.serialize(),
             kills: this.kills,
             deaths: this.deaths,

@@ -1,6 +1,7 @@
 import Player from "./player.js";
 import Gun from "./gun.js";
 import Wall from "./wall.js";
+import PhysicsObject from "./physicsObject.js";
 
 interface Segment {
     x1: number
@@ -35,6 +36,33 @@ function intersectsPlayer(player: Player, segment: Segment) {
     return distanceSquared <= (50 ** 2);
 } // Thank you random from stack <3
 
+
+function intersectsObject(object: PhysicsObject, segment: Segment) {
+    if (!object.destructible) return
+    if (!Number.isFinite(object.x) || !Number.isFinite(object.y)) return
+    // 1. Get vector components
+    const dx = segment.x2 - segment.x1;
+    const dy = segment.y2 - segment.y1;
+
+    // 2. Find the dot product t (normalized projection length)
+    // t = [(cx-x1)*dx + (cy-y1)*dy] / length_squared
+    let t = ((object.x! - segment.x1) * dx + (object.y! - segment.y1) * dy) / (dx * dx + dy * dy);
+
+    // 3. Clamp t to the range [0, 1] to stay on the segment
+    t = Math.max(0, Math.min(1, t));
+
+    // 4. Find the closest point on the segment
+    const closestX = segment.x1 + t * dx;
+    const closestY = segment.y1 + t * dy;
+
+    // 5. Calculate distance from closest point to object center
+    const distDX = object.x! - closestX;
+    const distDY = object.y! - closestY;
+    const distanceSquared = distDX * distDX + distDY * distDY;
+
+    // 6. Intersection occurs if distance is within the radius
+    return distanceSquared <= (20 ** 2);
+} // Thank you random from stack <3
 
 // Returns true if a segment (x1,y1)-(x2,y2) intersects an axis-aligned rectangle {xMin, yMin, xMax, yMax}
 function intersectsRectangle(segment: Segment, rect: { xMin: number, yMin: number, xMax: number, yMax: number }) {
@@ -202,6 +230,23 @@ export default class Bullet {
 
                 player.health -= damage
                 if (player.health <= 0) player.deaths++; this.owner.kills++
+                return this.remove()
+
+            }
+        }
+
+        for (let object of this.owner.match!.physicsObjects.filter(o => o.destructible)) {
+            if (object.floor !== this.z) continue // You can't shoot yourself or objects on a different floor
+
+            if (intersectsObject(object, segment)) {
+                // Do not damage a object if a wall is between the bullet and object.
+                const dx = segment.x2 - segment.x1
+                const dy = segment.y2 - segment.y1
+                const objectEntry = ((object.x! - segment.x1) * dx + (object.y! - segment.y1) * dy) / (dx * dx + dy * dy)
+                if (hitWall && closestEntry <= objectEntry) continue
+
+                object.disabled = true
+                object.remove()
                 return this.remove()
 
             }

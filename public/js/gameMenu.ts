@@ -1,4 +1,5 @@
 import type { OperatorInfo } from "../../shared/info.js"
+import type GameState from "../../shared/gameState.js"
 import { canvas, gameState } from "./main.js"
 import { me, socket } from "./requirements.js"
 
@@ -148,7 +149,9 @@ function showOperatorsScreen() {
 
     opsDiv.innerHTML = ''
 
-    for (let op of gameState.availableOperators.filter(operator => (operator.side == 'Attack' && me.team == 'team1') || operator.side == 'Defense' && me.team == 'team2')) {
+    for (let op of gameState.availableOperators.filter(operator =>
+        (operator.side == 'Attack' && me.team == 'team1') || operator.side == 'Defense' && me.team == 'team2' || gameState!.winCondition === 'FFA')
+    ) {
         const opBox = document.createElement('div')
         opBox.id = op.name
         opBox.style.backgroundImage = `url("img/icons/operators/${op.name.toLowerCase().replace(/\s/g, "_")}.png")`
@@ -228,7 +231,7 @@ function showOperatorsScreen() {
 
         const name = document.createElement('p')
         name.classList.add('tool-name')
-        name.innerText = gadget.name.toUpperCase()
+        name.innerText = gadget.gadget.name.toUpperCase()
 
         el.appendChild(type)
         el.appendChild(name)
@@ -332,17 +335,17 @@ function showLoadoutScreen() {
     const gadget = op.gadgets[selectedGadget]
     if (!gadget) return
 
-    gadgetName.innerText = gadget.name
+    gadgetName.innerText = gadget.gadget.name
 
     primaryDamage.innerText = String(op.primaries[selectedPrimary]!.closeDamage)
     primaryFireRate.innerText = String(op.primaries[selectedPrimary]!.fullAuto ? op.primaries[selectedPrimary]!.fireRate + ' RPM' : 'SINGLE SHOT')
     primaryDestruction.innerText = String(op.primaries[selectedPrimary]!.destruction.toUpperCase())
-    primarySpread.innerText = String(op.primaries[selectedPrimary]!.spread)
+    primarySpread.innerText = `${op.primaries[selectedPrimary]!.spread}°`
 
     secondaryDamage.innerText = String(op.secondaries[selectedSecondary]!.closeDamage)
     secondaryFireRate.innerText = String(op.secondaries[selectedSecondary]!.fullAuto ? op.secondaries[selectedSecondary]!.fireRate + ' RPM' : 'SINGLE SHOT')
     secondaryDestruction.innerText = String(op.secondaries[selectedSecondary]!.destruction.toUpperCase())
-    secondarySpread.innerText = String(op.secondaries[selectedSecondary]!.spread)
+    secondarySpread.innerText = `${op.secondaries[selectedSecondary]!.spread}°`
 
     loadoutOpName.innerText = op.name
     loadoutOpOrigin.innerText = op.origin
@@ -352,7 +355,7 @@ confirmLoadoutBtn.addEventListener('click', () => {
     let op = getOpInfo(selectedOp)!
     socket.emit('choosePrimary', op.primaries[selectedPrimary]?.name)
     socket.emit('chooseSecondary', op.secondaries[selectedSecondary]?.name)
-    socket.emit('chooseGadget', op.gadgets[selectedGadget]?.name)
+    socket.emit('chooseGadget', op.gadgets[selectedGadget]?.gadget.name)
     showReadyScreen()
 })
 
@@ -417,9 +420,13 @@ function showReadyScreen() {
     readyScreen.classList.remove('hidden')
     readySelector.classList.add('selected')
 
+    renderReadyPlayers(gameState)
+}
+
+function renderReadyPlayers(state: GameState) {
     readyScreen.innerHTML = ''
 
-    for (let player of gameState!.playersInfo.filter(p => p.team === me.team && p.operator)) {
+    for (let player of state.playersInfo.filter(p => p.team === me.team && p.operator)) {
 
         const opProfile = document.createElement('div')
         opProfile.classList.add('readyOpProfile')
@@ -449,6 +456,10 @@ function showReadyScreen() {
         readyScreen.appendChild(opProfile)
     }
 }
+
+socket.on('gameState', (state: GameState) => {
+    if (!readyScreen.classList.contains('hidden')) renderReadyPlayers(state)
+})
 
 locationsSelector.addEventListener('click', () => showLocationsScreen())
 operatorsSelector.addEventListener('click', () => showOperatorsScreen())

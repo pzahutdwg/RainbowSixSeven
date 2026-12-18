@@ -3,15 +3,16 @@ import PhysicsObject from "./physicsObject.js";
 import Player from "./player.js";
 
 export default class FlashBang extends PhysicsObject {
-    detonateTime: number = 4 * 1000
+    detonateTime: number = 3 * 1000
     maxRange: number = 1000
+
+    type: string = 'flash'
+    name = 'Flashbang'
 
     detonateTimeout: NodeJS.Timeout
 
     constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match) {
         super(x, y, floor, direction, startVelocity, match)
-
-        this.type = 'flash'
 
         this.detonateTimeout = setTimeout(() => this.detonate(), this.detonateTime)
     }
@@ -40,10 +41,9 @@ export default class FlashBang extends PhysicsObject {
             if (blocked) continue
 
             const distanceToPlayer = Math.hypot(player.x! - this.x, player.y! - this.y)
-            if (distanceToPlayer <= this.maxRange) player.flashBanged = 2.5 // Whiteness multiplier
+            if (distanceToPlayer <= this.maxRange) player.flashBanged = 2.2 // Whiteness multiplier
         }
 
-        const index = this.match.physicsObjects.indexOf(this)
-        if (index !== -1) this.match.physicsObjects.splice(index, 1)
+        this.remove()
     }
 }

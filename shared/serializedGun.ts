@@ -8,4 +8,5 @@ export default interface SerializedGun {
     reloadTime: number
     racking: boolean
     rackTime: number
+    maxAmmo: number
 }

@@ -1,3 +1,17 @@
+export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
+export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
+ctx.imageSmoothingEnabled = false
+
+
+function resizeCanvas() {
+    ctx.imageSmoothingEnabled = false
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
 import { me, socket } from "./requirements.js"
 import type GameState from "../../shared/gameState.js";
 import Player from "./player.js"
@@ -5,26 +19,13 @@ import Camera from "./camera.js";
 import Bullet from "./bullet.js";
 import Gun from "./gun.js";
 import Wall from "./wall.js";
-import Map from "../../src/map.js";
 import Bomb from "./bomb.js";
 import FloorArea from "./floorArea.js";
 import { keys } from "./control.js";
 import HydratedStory from "../../shared/hydratedStory.js";
-import Story from "../../shared/story.js";
-import Timer from "./timer.js";
 import drawHUD from "./overlay.js";
 import Mouse from "./mouse.js";
-
-export const canvas = document.getElementById('canvas') as HTMLCanvasElement;
-export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
-
-function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-}
-
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
+import physicsImages from "./physicsObjects.js";
 
 export let players: Player[] = []
 export let bullets: Bullet[] = []
@@ -35,6 +36,10 @@ let alerted = false //! Change later
 export const mouse = new Mouse(document)
 
 socket.emit('noReceive')
+
+document.addEventListener('wheel', (event) => {
+    if (event.ctrlKey) event.preventDefault()
+}, { passive: false })
 
 socket.on('gameState', (state: GameState) => {
 
@@ -80,7 +85,7 @@ socket.on('gameState', (state: GameState) => {
             clientPlayer.viewingZ = player.viewingZ
 
             // Go through the primary gun and secondary gun and apply the properties from the game-state
-            for (const slot of ['primary', 'secondary'] as const) {
+            for (const slot of ['primary', 'secondary', 'utilGun'] as const) {
                 const serializedGun = player[slot]
 
                 if (!serializedGun) {
@@ -99,7 +104,8 @@ socket.on('gameState', (state: GameState) => {
                         serializedGun.reloading,
                         serializedGun.reloadTime,
                         serializedGun.racking,
-                        serializedGun.rackTime
+                        serializedGun.rackTime,
+                        serializedGun.maxAmmo
                     )
                 } else {
                     clientGun.magSize = serializedGun.magSize
@@ -120,6 +126,8 @@ socket.on('gameState', (state: GameState) => {
                 clientPlayer.selectedWeapon = clientPlayer.primary
             } else if (player.selectedWeapon?.name === clientPlayer.secondary?.name) {
                 clientPlayer.selectedWeapon = clientPlayer.secondary
+            } else if (player.selectedWeapon?.name === clientPlayer.utilGun?.name) {
+                clientPlayer.selectedWeapon = clientPlayer.utilGun
             } else {
                 clientPlayer.selectedWeapon = null
             }
@@ -304,35 +312,67 @@ function main() {
                 wall.draw(MainCamera)
         }
 
-        for (let floorArea of stories[me.viewingZ!]!.floorAreas) floorArea.draw(MainCamera)
+        if (me.viewingZ !== null) for (let floorArea of stories[me.viewingZ!]!.floorAreas) floorArea.draw(MainCamera)
         for (let wall of stories[me.viewingZ!]!.walls) wall.draw(MainCamera)
 
+        // Draw physics objects
         for (let object of gameState.physicsObjects.filter(o => o.floor === me.viewingZ)) {
-            if (object.type === 'grenade' || object.type === 'flash') {
-                ctx.fillStyle = 'grey'
-                ctx.strokeStyle = 'black'
-                ctx.beginPath()
-                ctx.arc(object.x - MainCamera.x, object.y - MainCamera.y, 5, 0, Math.PI * 2)
-                ctx.fill()
-                ctx.stroke()
-            } else if (object.type === 'shell') {
+            if (object.type === 'shell' || object.type === 'breachingRound') {
                 ctx.fillStyle = 'yellow'
                 ctx.strokeStyle = 'black'
-                drawShell(object.x, object.y, object.rotation, 5, 20)
+                drawShell(object.x, object.y, object.rotation, 2 + object.z / 4, 10 + object.z / 4)
             } else if (object.type === 'shotgun shell') {
                 ctx.fillStyle = 'red'
                 ctx.strokeStyle = 'black'
-                drawShell(object.x, object.y, object.rotation, 10, 20)
-            } else if (object.type === 'drone') {
-                ctx.fillStyle = 'grey'
-                ctx.strokeStyle = 'black'
-                drawShell(object.x, object.y, object.rotation, 20 + object.z, 40 + object.z)
+                drawShell(object.x, object.y, object.rotation, 5 + object.z / 4, 10 + object.z / 4)
+            } else {
+                ctx.imageSmoothingEnabled = false
+                let image = physicsImages[object.type]!
+                const width = image.width * MainCamera.scale
+                const height = image.height * MainCamera.scale
+                ctx.save()
+                ctx.translate(
+                    (object.x - MainCamera.x) * MainCamera.scale,
+                    (object.y - MainCamera.y) * MainCamera.scale
+                )
+                let rotation = object.rotation + (90 * (Math.PI / 180))
+                ctx.rotate(rotation)
+                let scaleFactor = 40
+                ctx.scale((object.z / scaleFactor) + 1, (object.z / scaleFactor) + 1)
+                ctx.drawImage(image, -width / 2, -height / 2, width, height)
+                ctx.restore()
+                ctx.imageSmoothingEnabled = true
             }
         }
 
         for (let bomb of stories[me.viewingZ!]!.bombs) bomb.draw(MainCamera)
         for (let bullet of bullets) bullet.draw(MainCamera)
         for (let player of players) if (player.z == me.viewingZ) player.draw(MainCamera)
+
+        for (let effect of gameState.effects.filter(e => e.z === me.viewingZ)) {
+            switch (effect.type) {
+                case 'z8':
+                    ctx.fillStyle = '#958624cf'
+                    ctx.strokeStyle = '#5c4113'
+                    ctx.beginPath()
+                    ctx.arc(effect.x - MainCamera.x, effect.y - MainCamera.y, effect.radius, 0, Math.PI * 2)
+                    ctx.fill()
+                    ctx.stroke()
+                    break
+                case 'barbed wire':
+                    ctx.fillStyle = '#64696c79'
+                    ctx.beginPath()
+                    ctx.arc(effect.x - MainCamera.x, effect.y - MainCamera.y, effect.radius, 0, Math.PI * 2)
+                    ctx.fill()
+                    break
+                case 'smoke':
+                    ctx.fillStyle = '#454545f3'
+                    ctx.beginPath()
+                    ctx.arc(effect.x - MainCamera.x, effect.y - MainCamera.y, effect.radius, 0, Math.PI * 2)
+                    ctx.fill()
+                    break
+            }
+        }
 
         for (let i = 0; i < stories.length; i++) {
             if (i <= me.viewingZ!) continue
@@ -407,29 +447,69 @@ function main() {
             ctx.fillText('defuser', defuserScreenX, defuserScreenY)
         }
 
-        // Show guns & ammo
-        ctx.fillStyle = meObj?.selectedWeapon!.name == meObj?.primary!.name ? '#ffffff3f' : '#00000015'
-        ctx.fillRect(canvas.width - 255, canvas.height - 150, 100, 100)
-        ctx.fillStyle = meObj?.selectedWeapon!.name == meObj?.secondary!.name ? '#ffffff3f' : '#00000015'
-        ctx.fillRect(canvas.width - 150, canvas.height - 150, 100, 100)
+        // Show guns, ammo, gadgets, and util
+        const weaponPanelWidth = 200
+        const weaponPanelHeight = 65
+        const weaponPanelRightOffset = 25
+        const primaryPanelBottomOffset = 175
+        const secondaryPanelBottomOffset = 100
+        const weaponImageWidth = weaponPanelWidth / 3
+        const weaponImageInset = 10
+        const gadgetPanelWidth = 180
+        const gadgetPanelGap = 25
+        const topY = canvas.height - primaryPanelBottomOffset
+        const weaponPanelX = canvas.width - weaponPanelRightOffset - weaponPanelWidth
+        const secondaryTop = canvas.height - secondaryPanelBottomOffset
 
-        ctx.imageSmoothingEnabled = false
-        let primary = meObj!.primary!.image
-        let secondary = meObj!.secondary!.image
-        ctx.drawImage(primary, canvas.width - 253, canvas.height - 148, 96, primary.height * (96 / primary.width))
-        ctx.drawImage(secondary, canvas.width - 148, canvas.height - 148, 96, secondary.height * (96 / secondary.width))
-        ctx.imageSmoothingEnabled = true
+        // Draw panels
+        ctx.fillStyle = meObj?.selectedWeapon?.name == meObj?.primary!.name ? '#ffffffa4' : '#00000098'
+        ctx.fillRect(weaponPanelX, topY, weaponPanelWidth, weaponPanelHeight)
 
-        ctx.fillStyle = '#00000075'
-        ctx.fillRect(canvas.width - 255, canvas.height - 50, 100, 25)
-        ctx.fillRect(canvas.width - 150, canvas.height - 50, 100, 25)
+        ctx.fillStyle = meObj?.selectedWeapon?.name == meObj?.secondary!.name ? '#ffffffa4' : '#00000098'
+        ctx.fillRect(weaponPanelX, secondaryTop, weaponPanelWidth, weaponPanelHeight)
+
+        // Util & gadgets
+        ctx.fillStyle = '#00000098'
+        if (me.utilGun && me.selectedWeapon?.name === me.utilGun?.name) ctx.fillStyle = '#ffffffa4'
+        ctx.fillRect(weaponPanelX, topY - weaponPanelHeight - 20, weaponPanelWidth, weaponPanelHeight) // Util
+        ctx.fillStyle = '#00000098'
+        ctx.fillRect(weaponPanelX - gadgetPanelWidth - gadgetPanelGap, topY, gadgetPanelWidth, weaponPanelHeight) // Gadget
+        ctx.fillRect(weaponPanelX - gadgetPanelWidth - gadgetPanelGap, secondaryTop, gadgetPanelWidth, weaponPanelHeight) // Drones
 
         ctx.fillStyle = '#ffffff'
-        ctx.font = '16px sans-serif'
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
-        ctx.fillText(`${meObj?.primary?.bulletsInMag}/${meObj!.primary!.magSize}`, canvas.width - 205, canvas.height - 37.5)
-        ctx.fillText(`${meObj?.secondary?.bulletsInMag}/${meObj!.secondary!.magSize}`, canvas.width - 105, canvas.height - 37.5)
+        ctx.font = '35px sans-serif'
+
+        let utilText = (me.utility?.name === 'M120 CREM' || me.utility?.name === 'Skeleton Key') ? `${me.utilGun?.bulletsInMag} / ${me.utilGun?.maxAmmo}` : me.utilCount
+
+        ctx.fillText(`${utilText}`, weaponPanelX + weaponPanelWidth / 2, topY - weaponPanelHeight - 20 + weaponPanelHeight / 2) // Util count
+        ctx.fillText(`${me.gadgetCount}`, weaponPanelX - gadgetPanelWidth - gadgetPanelGap + gadgetPanelWidth / 2, topY + (weaponPanelHeight / 2)) // Gadget count
+
+        let primary = meObj!.primary!.image
+        let secondary = meObj!.secondary!.image
+
+        // Images
+        const primaryImageHeight = primary.height * (weaponImageWidth / primary.width)
+        const secondaryImageHeight = secondary.height * (weaponImageWidth / secondary.width)
+        ctx.drawImage(primary, weaponPanelX + weaponImageInset, topY + (weaponPanelHeight - primaryImageHeight) / 2, weaponImageWidth, primaryImageHeight)
+        ctx.drawImage(secondary, weaponPanelX + weaponImageInset, secondaryTop + (weaponPanelHeight - secondaryImageHeight) / 2, weaponImageWidth, secondaryImageHeight)
+
+        // Ammo
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'bottom'
+
+        ctx.font = '35px sans-serif'
+        ctx.fillStyle = meObj?.selectedWeapon!.name == meObj?.primary!.name ? '#000000' : '#ffffff'
+        ctx.fillText(`${meObj?.primary?.bulletsInMag}`, weaponPanelX + weaponPanelWidth / 2, topY + weaponPanelHeight - 5)
+        ctx.fillStyle = meObj?.selectedWeapon!.name == meObj?.secondary!.name ? '#000000' : '#ffffff'
+        ctx.fillText(`${meObj?.secondary?.bulletsInMag}`, weaponPanelX + weaponPanelWidth / 2, secondaryTop + weaponPanelHeight - 5)
+
+        ctx.font = '28px sans-serif'
+        ctx.fillStyle = meObj?.selectedWeapon!.name == meObj?.primary!.name ? '#000000' : '#ffffff'
+        ctx.fillText(`${me?.primary?.maxAmmo}`, weaponPanelX + weaponPanelWidth / 2 + 50, topY + weaponPanelHeight - 5)
+        ctx.fillStyle = meObj?.selectedWeapon!.name == meObj?.secondary!.name ? '#000000' : '#ffffff'
+        ctx.fillText(`${me?.secondary?.maxAmmo}`, weaponPanelX + weaponPanelWidth / 2 + 50, secondaryTop + weaponPanelHeight - 5)
 
         // Show health bar
         ctx.fillStyle = '#00000094'
@@ -441,6 +521,7 @@ function main() {
         ctx.font = '32px sans-serif'
         ctx.fillText(`${Math.ceil(meObj!.health!)} / ${meObj!.maxHealth!}`, 50, canvas.height - 100)
 
+        // Tooltips
         if (gameState.winCondition == 'bomb' && me.hasDefuser) {
             ctx.font = '20px sans-serif'
             ctx.textAlign = 'left'
@@ -456,8 +537,7 @@ function main() {
             ctx.fillText('Hold F to defuse.', 600, canvas.height - 70)
         }
 
-        // Flash bang white overlay
-        console.log(me.flashBanged)
+        // Flashbang white overlay
         if (me.flashBanged > 0) {
             ctx.fillStyle = `rgba(255, 255, 255, ${me.flashBanged})`
             ctx.fillRect(0, 0, canvas.width, canvas.height)

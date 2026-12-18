@@ -20,7 +20,10 @@ export default class Gun {
     bulletCount: number
     bulletVelocity: number
     bulletSpread: number
-    bulletInChamber: boolean = false
+    bulletInChamber: boolean = true
+
+    maxAmmo: number
+    constantMaxAmmo: number
 
     shootCooldown: number
     fireTimeout: NodeJS.Timeout | null = null
@@ -58,6 +61,8 @@ export default class Gun {
         this.emptyReloadTime = info.emptyReloadTime * 1000 // ms
         this.rackTime = 400
         this.destruction = 1
+        this.maxAmmo = info.maxAmmo
+        this.constantMaxAmmo = info.maxAmmo
 
         switch (info.destruction) {
             case 'Medium':
@@ -108,13 +113,23 @@ export default class Gun {
     fillAmmo() {
         this.quitReload()
         this.bulletsInMag = this.magSize
+        this.maxAmmo = this.constantMaxAmmo
         this.bulletInChamber = false
     }
 
     beginReload(continueShotgunReload = false) {
         if (this.reloading || (this.bulletsInMag >= this.magSize && !this.bulletInChamber)) return
+        if (this.maxAmmo <= 0) return
+        if (this.racking) return
 
         this.reloading = true
+
+        if (this.type !== 'Shotgun') {
+            const bulletsToReload = Math.min(this.magSize - this.bulletsInMag, this.maxAmmo)
+            this.bulletsInMag += bulletsToReload
+            this.maxAmmo -= bulletsToReload
+        }
+
         if (!continueShotgunReload && this.type !== 'Shotgun') {
             this.bulletsInMag = this.bulletInChamber ? 1 : 0
         }
@@ -122,15 +137,18 @@ export default class Gun {
         this.reloadingTimeout = setTimeout(() => {
             this.reloading = false
             if (this.type === 'Shotgun') {
+                if (this.maxAmmo <= 0) return
                 this.bulletsInMag++
+                if (!this.bulletInChamber) this.beginRack(true)
                 if (this.bulletsInMag < this.magSize || (this.bulletInChamber && (this.bulletsInMag < this.magSize + 1))) {
                     this.beginReload(true)
                     return
                 }
             } else {
-                this.bulletsInMag = this.magSize
-                if (this.bulletInChamber) this.bulletsInMag++
+                const bulletsToReload = Math.min(this.magSize - this.bulletsInMag, this.maxAmmo)
+                this.bulletsInMag += bulletsToReload
             }
+
             if (!this.bulletInChamber) this.beginRack()
         }, this.reloadTime)
     }
@@ -140,7 +158,7 @@ export default class Gun {
         this.reloading = false
     }
 
-    beginRack() {
+    beginRack(continueAfter: boolean = false) {
         if (this.racking) return
 
         this.racking = true
@@ -149,6 +167,8 @@ export default class Gun {
             this.racking = false
             if (this.bulletInChamber) this.bulletsInMag
             this.bulletInChamber = true
+
+            if (continueAfter) this.beginReload(true)
         }, this.rackTime)
     }
 
@@ -162,7 +182,8 @@ export default class Gun {
             reloading: this.reloading,
             reloadTime: this.reloadTime,
             racking: this.racking,
-            rackTime: this.rackTime
+            rackTime: this.rackTime,
+            maxAmmo: this.maxAmmo
         }
     }
 }

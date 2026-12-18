@@ -31,11 +31,16 @@ export const socket = io()
 
 socket.on('auth', () => {
   if (!getCookie('id')) {
-    let id = Math.floor(Math.random() * 1000000)
+    let id = Math.floor(Math.random() * 1000000) + 1
     setCookie('id', id, 365)
     socket.emit('auth', id)
   } else {
-    socket.emit('auth', getCookie('id'))
+    const id = Number(getCookie('id'))
+    if (!Number.isInteger(id) || id < 1) {
+      socket.disconnect()
+      return
+    }
+    socket.emit('auth', id)
   }
 })
 

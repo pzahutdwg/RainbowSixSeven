@@ -1,5 +1,6 @@
 import FloorLink from "../shared/floorLink.js"
 import Config from "./config.js"
+import FloorArea from "./floorArea.js"
 import Match from "./match.js"
 
 export default class PhysicsObject {
@@ -8,13 +9,17 @@ export default class PhysicsObject {
     z: number = 5
 
     type: string = 'any'
+    name: string = 'basic'
+
+    destructible: boolean = false
+    disabled: boolean = false
 
     xVelocity: number
     yVelocity: number
     zVelocity: number = 1.5
 
     rotation: number
-    rotationSpeed: number = 0
+    rotationSpeed: number = Math.random()
 
     maxZ: number = 40
     lowWallHeight: number = 5
@@ -64,6 +69,9 @@ export default class PhysicsObject {
 
         if (hitWall) {
             this.hasImpacted = true
+            this.rotationSpeed /= 2
+            this.xVelocity *= 0.8
+            this.yVelocity *= 0.8
             const hitX = this.x + (nextX - this.x) * hitTime
             const hitY = this.y + (nextY - this.y) * hitTime
             const rectangle = hitWall.toRectangle()
@@ -120,22 +128,31 @@ export default class PhysicsObject {
 
 
         if (this.z <= 0) {
-            this.hasImpacted = true
-            if (this.onGround) {
-                this.xVelocity *= 0.95
-                this.yVelocity *= 0.95
+
+            const onFloorArea = intersectsFloorAreas(this.x, this.y, this.match.stories[this.floor]!.floorAreas)
+
+            if (onFloorArea) {
+
+                this.hasImpacted = true
+                this.rotationSpeed = 0
+                if (this.onGround) {
+                    this.xVelocity *= 0.95
+                    this.yVelocity *= 0.95
+                }
+
+                this.onGround = true
+                this.z = 0
+
+                if (!this.hasTouchedGround) {
+                    this.xVelocity *= this.rollSpeedMultiplier
+                    this.yVelocity *= this.rollSpeedMultiplier
+                }
+
+                this.hasTouchedGround = true
+            } else {
+                this.z = this.maxZ - 1
+                this.floor = Math.max(0, this.floor - 1)
             }
-
-            this.onGround = true
-            this.z = 0
-
-
-            if (!this.hasTouchedGround) {
-                this.xVelocity *= this.rollSpeedMultiplier
-                this.yVelocity *= this.rollSpeedMultiplier
-            }
-
-            this.hasTouchedGround = true
         }
 
         if (this.z >= this.maxZ) {
@@ -156,6 +173,11 @@ export default class PhysicsObject {
         this.zVelocity -= 0.1 //! GRAVITY WOW!
     }
 
+    remove() {
+        const index = this.match.physicsObjects.indexOf(this)
+        if (index !== -1) this.match.physicsObjects.splice(index, 1)
+    }
+
     serialize() {
         return {
             x: this.x,
@@ -166,4 +188,20 @@ export default class PhysicsObject {
             rotation: this.rotation
         }
     }
+}
+
+function intersectsFloorAreas(
+    x: number,
+    y: number,
+    floorAreas: FloorArea[]
+): boolean {
+    return floorAreas.some(floorArea => {
+        const xMin = floorArea.x1 * Config.gridCellSize
+        const xMax = (floorArea.x2 + 1) * Config.gridCellSize
+        const yMin = floorArea.y1 * Config.gridCellSize
+        const yMax = (floorArea.y2 + 1) * Config.gridCellSize
+
+        return x <= xMax && x >= xMin &&
+            y <= yMax && y >= yMin
+    })
 }

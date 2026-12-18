@@ -11,6 +11,8 @@ export default class Grenade extends PhysicsObject {
 
     detonateTimeout: NodeJS.Timeout
 
+    name = 'Grenade'
+
     constructor(x: number, y: number, z: number, floor: number, direction: number, startVelocity: number, match: Match) {
         super(x, y, floor, direction, startVelocity, match)
 
@@ -81,7 +83,6 @@ export default class Grenade extends PhysicsObject {
             this.match.players.forEach(player => player.receivedMap = false)
         }
 
-        const index = this.match.physicsObjects.indexOf(this)
-        if (index !== -1) this.match.physicsObjects.splice(index, 1)
+        this.remove()
     }
 }

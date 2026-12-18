@@ -1,3 +1,4 @@
+import type { GadgetInfo, UtilityInfo } from '../../shared/info.js'
 import Camera from './camera.js'
 import Gun from './gun.js'
 import { canvas, ctx, gameState, players } from './main.js'
@@ -14,6 +15,11 @@ export default class Player {
     dead: boolean = false
     primary: Gun | null = null
     secondary: Gun | null = null
+    utilGun: Gun | null = null
+    gadget: GadgetInfo | undefined
+    utility: UtilityInfo | undefined
+    utilCount: number = 0
+    gadgetCount: number = 0
     selectedWeapon: Gun | null = null
     id: number
     username: string = ''

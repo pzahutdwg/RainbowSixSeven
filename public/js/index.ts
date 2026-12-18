@@ -4,21 +4,13 @@ const winCondition = document.getElementById('winCondition') as HTMLSelectElemen
 let gameMode = getCookie('gameMode')
 if (gameMode) winCondition.value = gameMode
 
-document.getElementById('1v1')?.addEventListener('click', () => {
-    socket.emit('queueMatch', 1, winCondition.value)
-    setCookie('gameMode', winCondition.value, 5)
-})
+declare global {
+    interface Window {
+        oauthEnabled: boolean
+    }
+}
 
-document.getElementById('2v2')?.addEventListener('click', () => {
-    socket.emit('queueMatch', 2, winCondition.value)
-    setCookie('gameMode', winCondition.value, 5)
-})
-
-document.getElementById('ffa')?.addEventListener('click', () => {
-    socket.emit('queueMatch', 10, 'FFA')
-})
-
-function joinSpecific(id: number) { socket.emit('joinSpecific', id) }
+function joinSpecific(id: number) { window.location.href = `/queue?id=${id}` }
 
 const playerCount = document.getElementById('playerCount')
 socket.on('playersOnline', amount => {
@@ -27,7 +19,6 @@ socket.on('playersOnline', amount => {
 })
 
 const matchList = document.getElementById('matchList') as HTMLDivElement
-
 
 socket.on('match list', (matches) => {
     matchList.innerHTML = ''
@@ -49,6 +40,7 @@ const sendUsername = document.getElementById('sendUsername') as HTMLButtonElemen
 let foo = getCookie('username')
 
 socket.once('you', (me) => {
+    console.log(me)
     username.placeholder = `Playing as "${foo || me.username || me.id}"`
     if (foo) {
         socket.emit('changeUsername', foo)
