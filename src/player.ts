@@ -181,12 +181,6 @@ export default class Player {
             this.socket.emit('gameState', this.match.serializeFor(this))
         })
 
-        this.socket.on('joinSpecific', (id) => {
-            let match = matches.find(m => m.id === id)
-            if (!match) return
-            match.join(this)
-        })
-
         this.socket.on('updateInput', input => {
             if (input && typeof input === 'object' && 'keys' in input) {
                 this.keys = input.keys ?? {}
@@ -288,12 +282,6 @@ export default class Player {
                 this.socket.emit('loadMap', null);
             }
         })
-    }
-
-    queueMatch(mode: number, winCondition: WinConditions) {
-        if (this.match || !mode) return
-        let match = findMatch(mode, winCondition)
-        if (match.join(this) && match.creator == 'unknown') match.creator = this.username || this.id
     }
 
     resetKey(key: string) {

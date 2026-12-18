@@ -10,33 +10,7 @@ declare global {
     }
 }
 
-document.getElementById('1v1')?.addEventListener('click', () => {
-    if (window.oauthEnabled) {
-        window.location.href = `/pay?mode=1&winCondition=${encodeURIComponent(winCondition.value)}`
-        return
-    }
-    socket.emit('queueMatch', 1, winCondition.value)
-    setCookie('gameMode', winCondition.value, 5)
-})
-
-document.getElementById('2v2')?.addEventListener('click', () => {
-    if (window.oauthEnabled) {
-        window.location.href = `/pay?mode=2&winCondition=${encodeURIComponent(winCondition.value)}`
-        return
-    }
-    socket.emit('queueMatch', 2, winCondition.value)
-    setCookie('gameMode', winCondition.value, 5)
-})
-
-document.getElementById('ffa')?.addEventListener('click', () => {
-    if (window.oauthEnabled) {
-        window.location.href = '/pay?mode=10&winCondition=FFA'
-        return
-    }
-    socket.emit('queueMatch', 10, 'FFA')
-})
-
-function joinSpecific(id: number) { socket.emit('joinSpecific', id) }
+function joinSpecific(id: number) { window.location.href = `/queue?id=${id}` }
 
 const playerCount = document.getElementById('playerCount')
 socket.on('playersOnline', amount => {
@@ -45,7 +19,6 @@ socket.on('playersOnline', amount => {
 })
 
 const matchList = document.getElementById('matchList') as HTMLDivElement
-
 
 socket.on('match list', (matches) => {
     matchList.innerHTML = ''

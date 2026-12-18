@@ -10,7 +10,7 @@ import type { Socket } from 'socket.io';
 import { io as createSocket } from 'socket.io-client';
 
 import Player from './src/player.js'
-import Match, { WinConditions } from './src/match.js'
+import Match, { findMatch, WinConditions } from './src/match.js'
 import { verifyFormbarToken } from './src/formbarAuth.js'
 
 const __filename = fileURLToPath(import.meta.url);
@@ -140,13 +140,21 @@ app.get('/pay', loggedIn, (req, res) => {
     const winCondition = typeof req.query.winCondition === 'string'
         ? req.query.winCondition as WinConditions
         : 'bomb'
+    const matchIdProvided = req.query.id !== undefined
+    const id = typeof req.query.id === 'string' && req.query.id.trim() !== ''
+        ? Number(req.query.id)
+        : null
 
-    if (!Number.isInteger(mode) || mode < 1 ||
-        !['LMS', 'bomb', 'FFA'].includes(winCondition)) {
+    if (matchIdProvided && (!Number.isInteger(id) || id! < 0)) {
         return res.redirect('/')
     }
 
-    const formAction = `/pay?mode=${encodeURIComponent(String(mode))}&winCondition=${encodeURIComponent(winCondition)}`
+    if (!matchIdProvided && (!Number.isInteger(mode) || mode < 1 ||
+        !['LMS', 'bomb', 'FFA'].includes(winCondition))) {
+        return res.redirect('/')
+    }
+
+    const formAction = `/pay?mode=${encodeURIComponent(String(mode))}&winCondition=${encodeURIComponent(winCondition)}${matchIdProvided ? `&id=${encodeURIComponent(String(id))}` : ''}`
     return res.render('pay', { formAction })
 })
 
@@ -155,12 +163,20 @@ app.post('/pay', async (req, res) => {
 
     const { pin } = req.body
     const mode = req.query.mode === undefined ? 1 : Number(req.query.mode)
+    const matchIdProvided = req.query.id !== undefined
+    const id = typeof req.query.id === 'string' && req.query.id.trim() !== ''
+        ? Number(req.query.id)
+        : null
     const winCondition = typeof req.query.winCondition === 'string'
         ? req.query.winCondition as WinConditions
         : 'bomb'
 
-    if (!Number.isInteger(mode) || mode < 1 ||
-        !['LMS', 'bomb', 'FFA'].includes(winCondition)) {
+    if (matchIdProvided && (!Number.isInteger(id) || id! < 0)) {
+        return res.redirect('/')
+    }
+
+    if (!matchIdProvided && (!Number.isInteger(mode) || mode < 1 ||
+        !['LMS', 'bomb', 'FFA'].includes(winCondition))) {
         return res.redirect('/')
     }
 
@@ -209,22 +225,41 @@ app.post('/pay', async (req, res) => {
     }).then(r => r.json())
 
     if (!response.success) {
-        return res.redirect(`/pay?mode=${encodeURIComponent(String(mode))}&winCondition=${encodeURIComponent(winCondition)}`)
+        return res.redirect(`/pay?mode=${encodeURIComponent(String(mode))}&winCondition=${encodeURIComponent(winCondition)}${matchIdProvided ? `&id=${encodeURIComponent(String(id))}` : ''}`)
     }
 
-    if (!Number.isFinite(playerId) || !queueMatch(playerId, mode, winCondition)) {
+    const queued = matchIdProvided
+        ? queueSpecific(playerId, id!)
+        : queueMatch(playerId, mode, winCondition)
+
+    if (!Number.isFinite(playerId) || !queued) {
         return res.redirect('/')
     }
 
     return res.redirect('/lobby')
 })
 
-function queueMatch(playerId: number, mode: number, winCondition: WinConditions): boolean {
+function queueMatch(playerId: number, mode: number, winCondition: WinConditions) {
     const player = players.find(p => p.id === playerId)
     if (!player) return false
     if (player.match) return true
 
-    player.queueMatch(mode, winCondition)
+    if (player.match || !mode) return
+    let match = findMatch(mode, winCondition)
+    if (match.join(player) && match.creator == 'unknown') match.creator = player.username || player.id
+
+    return player.match !== null
+}
+
+function queueSpecific(playerId: number, matchId: number) {
+    const player = players.find(p => p.id === playerId)
+    if (!player) return false
+    if (player.match) return player.match.id === matchId
+
+    let match = matches.find(m => m.id === matchId)
+    if (!match) return false
+    match.join(player)
+
     return player.match !== null
 }
 
@@ -234,15 +269,29 @@ app.get('/queue', loggedIn, (req, res) => {
     const winCondition = typeof req.query.winCondition === 'string'
         ? req.query.winCondition as WinConditions
         : 'bomb'
+    const matchIdProvided = req.query.id !== undefined
+    const matchId = typeof req.query.id === 'string' && req.query.id.trim() !== ''
+        ? Number(req.query.id)
+        : null
 
-    if (OAUTH_ENABLED) return res.redirect(`/pay?mode=${mode}&winCondition=${winCondition}`)
-
-    if (!Number.isInteger(mode) || mode < 1 ||
-        !['LMS', 'bomb', 'FFA'].includes(winCondition)) {
+    if (matchIdProvided && (!Number.isInteger(matchId) || matchId! < 0)) {
         return res.redirect('/')
     }
 
-    if (!Number.isFinite(playerId) || !queueMatch(playerId, mode, winCondition)) {
+    if (!matchIdProvided && (!Number.isInteger(mode) || mode < 1 ||
+        !['LMS', 'bomb', 'FFA'].includes(winCondition))) {
+        return res.redirect('/')
+    }
+
+    if (OAUTH_ENABLED) {
+        return res.redirect(`/pay?mode=${encodeURIComponent(String(mode))}&winCondition=${encodeURIComponent(winCondition)}${matchIdProvided ? `&id=${encodeURIComponent(String(matchId))}` : ''}`)
+    }
+
+    const queued = matchIdProvided
+        ? queueSpecific(playerId, matchId!)
+        : queueMatch(playerId, mode, winCondition)
+
+    if (!Number.isFinite(playerId) || !queued) {
         return res.redirect('/')
     }
 
